@@ -60,6 +60,11 @@ export const essentialOpen = (progress, index, e) => deepStatus(progress, index,
 // Si con el nivel no cabe en una línea (STEP_LABEL_MAX), solo «Sigue: Goya». Con progress, el nivel solo se dice si ya se
 // puede jugar: si no, el botón lleva antes al nivel 1 del pintor (essentialRoute) y prometer «nivel 2» engaña.
 export const STEP_LABEL_MAX = 38;
+// «Sigue: Tiziano · nivel 3»; si no cabe en STEP_LABEL_MAX, «Sigue: Tiziano». Nunca el nombre de la etapa a secas.
+export const levelStepLabel = (name, level) => {
+  const full = `Sigue: ${name} · nivel ${level}`;
+  return full.length <= STEP_LABEL_MAX ? full : `Sigue: ${name}`;
+};
 export const essentialStepLabel = (index, e, progress = null) => {
   const a = index.artist(e.artistId);
   const name = `Sigue: ${a.short || a.name}`;

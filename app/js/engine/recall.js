@@ -22,6 +22,10 @@ export const CONFUSION_MIN = 2;
 // Espera: lo jugado en las últimas RECALL_WAIT_ROUNDS rondas (un pintor, su época, una sala…) no se propone repasar aún: se
 // acaba de ver. Entre medias, la guía propone otra cosa (progress.recent: las claves de cada ronda, la última al final).
 export const RECALL_WAIT_ROUNDS = 2;
+// La guía nunca propone más de SAME_ARTIST_MAX lecciones seguidas del mismo pintor (engine/alternate.js), y lo cuenta con
+// este mismo registro: guarda las RECENT_ROUNDS últimas rondas.
+export const SAME_ARTIST_MAX = 2;
+export const RECENT_ROUNDS = Math.max(RECALL_WAIT_ROUNDS, SAME_ARTIST_MAX);
 
 export const ARTIST = 'artist';
 export const MOVEMENT = 'movement';
@@ -128,9 +132,9 @@ export function confusedWith(progress, index, stat) {
   return null;
 }
 
-// Registro de las últimas rondas: [[clave, …], …] (recallKey), como mucho RECALL_WAIT_ROUNDS.
+// Registro de las últimas rondas: [[clave, …], …] (recallKey), como mucho RECENT_ROUNDS.
 export function cleanRecent(list) {
-  return (Array.isArray(list) ? list : []).filter(Array.isArray).map((keys) => keys.filter((k) => typeof k === 'string')).slice(-RECALL_WAIT_ROUNDS);
+  return (Array.isArray(list) ? list : []).filter(Array.isArray).map((keys) => keys.filter((k) => typeof k === 'string')).slice(-RECENT_ROUNDS);
 }
 
 // Lo que toca una ronda terminada: su pintor y su época (ronda de pintor), su época (sala, Prueba de época) o lo repasado.
@@ -147,7 +151,7 @@ export function roundKeys(index, result) {
 export const noteRound = (list, keys) => cleanRecent([...cleanRecent(list), keys]);
 
 // Claves jugadas hace muy poco (en espera).
-export const waitingKeys = (progress) => new Set(cleanRecent(progress.recent).flat());
+export const waitingKeys = (progress) => new Set(cleanRecent(progress.recent).slice(-RECALL_WAIT_ROUNDS).flat());
 
 // Lo que más se le olvida: { type, id, slips, confused } o null. A igualdad, el que era la respuesta antes que el elegido. Nunca el
 // último que recordó (progress.recall.last) ni lo jugado en las últimas rondas (RECALL_WAIT_ROUNDS).
