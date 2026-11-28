@@ -21,11 +21,10 @@ export function seenWorks(progress, artistId) {
   return new Set(Array.isArray(list) ? list.filter((id) => typeof id === 'string') : []);
 }
 
-// Obras que hay que haber visto para dominar el nivel: todas las del nivel 1 (las con firma o
-// atribución dudosa están en «Conoce a», se ven al jugar) y las preguntables de un «a fondo».
+// Obras que hay que haber visto para completar el nivel: solo las que pueden salir. En el nivel 1, las de «Conoce a» (se
+// ven al jugar, aunque lleven firma o atribución dudosa) y las preguntables; en un «a fondo», las preguntables.
 export function requiredWorks(index, artistId, level = 1) {
-  const works = index.levelWorks(artistId, level);
-  return level === 1 ? works : works.filter((w) => !noAuthorQuestion(w));
+  return index.levelWorks(artistId, level).filter((w) => (level === 1 && w.role === 'learn') || !noAuthorQuestion(w));
 }
 
 // Lo visto en sus rondas y lo respondido en cualquier otra (repasos, salas, retos…): lo que el planificador ya no da por nuevo.

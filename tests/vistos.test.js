@@ -124,3 +124,22 @@ test('el catálogo no tiene la misma obra con dos ids (ni id, ni imagen, ni pint
   assert.deepEqual(dup((w) => `${w.artistId}|${w.title}|${w.year}`), []);
   for (const oldId of Object.keys(MOVED_WORKS)) assert.ok(!works.some((w) => w.id === oldId), `${oldId} fuera del catálogo`);
 });
+
+test('todo cuadro que cuenta para completar un nivel acaba saliendo en sus rondas (ninguno imposible de ver)', async () => {
+  const { planStage, subjectOf } = await import('../app/js/engine/planner.js');
+  const { requiredWorks } = await import('../app/js/engine/levels.js');
+  const met = index.path.map((a) => a.id);
+  const stuck = [];
+  for (const a of index.artists) {
+    for (const level of [1, ...index.deepLevels(a.id).map((l) => l.id)]) {
+      const req = requiredWorks(index, a.id, level).map((w) => w.id);
+      const seen = new Set(level === 1 ? index.learnWorks(a.id).map((w) => w.id) : []);
+      for (let r = 0; r < 12 && !req.every((id) => seen.has(id)); r++) {
+        const plan = planStage(index, a.id, `r${r}`, { level, seen: [...seen], met });
+        for (const q of plan?.questions || []) { const s = subjectOf(q); if (index.artwork(s)?.artistId === a.id) seen.add(s); }
+      }
+      stuck.push(...req.filter((id) => !seen.has(id)).map((id) => `${a.id}:${level}:${id}`));
+    }
+  }
+  assert.deepEqual(stuck, []);
+});
