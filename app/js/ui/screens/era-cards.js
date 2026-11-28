@@ -107,7 +107,8 @@ export function eraMore(ctx, movementId, label = '') {
 // (more: { label, go }; por defecto, eraMore). skip: como paso
 // del camino, «Saltar» va directo a lo siguiente. Se llama antes de que la pantalla se pinte (sin salto); si llega tarde (red
 // muy lenta), late la monta con un fundido suave.
-export function mountEraCards(ctx, root, movementId, cards, { late = false, skip = false, more } = {}) {
+// questions: { ready, go } de las preguntas de concepto (deck-nav.js wireDeck), o null.
+export function mountEraCards(ctx, root, movementId, cards, { late = false, skip = false, questions = null, more } = {}) {
   const body = $('.welcome-body', root);
   if (!body || !root.isConnected || $('.era-track', root)) return;
   const enter = $('[data-action="enter"]', body);
@@ -144,6 +145,7 @@ export function mountEraCards(ctx, root, movementId, cards, { late = false, skip
     onEnd: () => enter.click(),
     onSkip: skip ? () => enter.click() : null,
     more: more === undefined ? eraMore(ctx, movementId) : more,
+    questions,
     onClose: () => ctx.go('inicio'),
     onShare: async () => {
       ctx.audio.sfx('tap');
