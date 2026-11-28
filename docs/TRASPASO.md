@@ -46,7 +46,9 @@ Documento para el agente que continúa el proyecto en Claude Code. Las reglas pe
   da 404 a lo que no existe (sin ella Pages devolvería la portada con 200). Pages quita el `.html` de las URL con una
   redirección 308 (`/privacidad.html` → `/privacidad`): funciona igual. Todo se gestiona con el conector de Cloudflare
   (API de Pages: despliegues, registros de construcción, ajustes del proyecto). ~7.000 archivos (límite 20.000).
-- **DNS:** CNAME `sfumato` → `sfumato.pages.dev`, con proxy de Cloudflare; Pages emite el certificado.
+- **DNS:** CNAME `sfumato` → `sfumato.pages.dev` en la zona dibulios.com de Cloudflare, **solo DNS (sin proxy)**: con
+  proxy, la caché de la zona ponía `max-age=14400` a JS y CSS y pisaba el no-cache de `app/_headers`. Pages emite el
+  certificado.
 - **Render (parado):** static site `sfumato-arte` (`srv-dc309qd6e07s738cruo0`), sin autodespliegue, se quedó en
   9b97455 al acabarse los minutos de construcción del mes. No se ha borrado; `render.yaml` sigue en el repo por él.
 - **Dirección antigua:** sfumato-arte.onrender.com redirige sola al dominio nuevo llevándose el progreso

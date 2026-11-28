@@ -537,7 +537,8 @@ general en `tests/itinerario.test.js`.
   tokens). Mientras no esté, publica la integración de Git, limitada a cambios en `app/*` y `tools/*` y sin vistas
   previas; el flujo la apaga solo en su primera subida.
 - `app/_headers` porta las cabeceras de `render.yaml`; `app/404.html` da 404 a lo que no existe.
-- DNS: el CNAME `sfumato` de la zona dibulios.com (Cloudflare) apunta a `sfumato.pages.dev`, con proxy. Render queda
+- DNS: el CNAME `sfumato` de la zona dibulios.com (Cloudflare) apunta a `sfumato.pages.dev`, solo DNS: con
+  proxy, la caché de la zona ponía 4 h de caché a JS y CSS y pisaba el no-cache. Render queda
   sin autodespliegue y sin borrar. Supabase no cambia: el dominio es el mismo.
 
 ## La guía alterna pintores (28/11)
