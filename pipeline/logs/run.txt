@@ -6,3 +6,9 @@ por país: Italia 11
 títulos por fuente: {'traducido': 198, 'wikidata-es': 1103, 'revisar-idioma': 1, 'manual': 31, 'traducir': 135}
 102M	.git
 3.7M	catalogo
+== fichas  18:45:49
+selección 1468, con ficha 1466, este lote 2
+ok lote 1: 2 fichas (1810 en total)
+fin: 1810 fichas; con museo 1752, con ciudad 1737, con técnica 1717, con medidas 1712, en España 371
+102M	.git
+3.7M	catalogo

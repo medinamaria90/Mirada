@@ -6283,5 +6283,43 @@
   "up": "Q18288148",
   "country": "Italia",
   "isCity": true
+ },
+ "Q345331": {
+  "label": "Łańcut",
+  "types": [
+   "Q1200957",
+   "Q2616791",
+   "Q7930989"
+  ],
+  "up": "Q1340547",
+  "country": "Polonia",
+  "isCity": true
+ },
+ "Q12689": {
+  "label": "Paso de Calais",
+  "types": [
+   "Q6465"
+  ],
+  "up": "Q18677767",
+  "country": "Francia",
+  "isCity": false
+ },
+ "Q1340547": {
+  "label": "Condado de Łańcut",
+  "types": [
+   "Q247073"
+  ],
+  "up": "Q54175",
+  "country": "Polonia",
+  "isCity": false
+ },
+ "Q54175": {
+  "label": "Voivodato de Subcarpacia",
+  "types": [
+   "Q150093"
+  ],
+  "up": "Q36",
+  "country": "Polonia",
+  "isCity": false
  }
 }
