@@ -28,6 +28,15 @@
 .era-more .icon { color: var(--accent-ui); transition: transform var(--era-dur) var(--ease); }
 .era-more:hover .icon { transform: translateX(3px); }
 .era-more:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 3px; }
+/* «Más sobre el Renacimiento ›», en la última tarjeta: la acción secundaria (a la ficha de la época), bajo el texto. */
+.era-about {
+  justify-self: start; display: inline-flex; align-items: center; gap: .3rem; min-height: var(--hit); margin-top: .1rem; padding: 0 1.1rem;
+  border: 1.5px solid var(--accent-ui); border-radius: 999px; background: none; color: var(--ink); font: 600 1rem/1.2 var(--font); text-align: left; cursor: pointer;
+}
+.era-about .icon { flex: none; color: var(--accent-ui); transition: transform var(--era-dur) var(--ease); }
+.era-about:hover .icon { transform: translateX(3px); }
+.era-about:active { background: var(--accent-soft); }
+.era-about:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 3px; }
 
 .era-card { text-align: left; justify-items: stretch; }
 /* El cuadro entero, con su proporción (--card-ar, de era-cards.js): la caja se adapta a la obra hasta --era-art-h de alto
@@ -47,4 +56,4 @@
 .era-dot span { width: 8px; height: 8px; border-radius: 999px; background: var(--line-2); transition: width var(--era-dur) var(--ease), background var(--era-dur) var(--ease); }
 .era-dot.is-now span { width: 22px; background: var(--accent-ui); }
 
-@media (prefers-reduced-motion: reduce) { .era-more .icon, .era-dot span { transition: none; } .era-late .welcome-body, .era-late .era-share { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .era-about .icon, .era-more .icon, .era-dot span { transition: none; } .era-late .welcome-body, .era-late .era-share { animation: none; } }

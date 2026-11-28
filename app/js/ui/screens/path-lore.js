@@ -38,7 +38,7 @@ export function loreNode({ kind, key, x, y, h, state = 'open', fresh = false, he
       </button></${tag}>`;
 }
 
-// Medallón de una época: abre su presentación; cerrada, la hoja que cuenta qué falta.
+// Medallón de una época: abre su presentación (ya vista, su ficha: screens/path-actions.js); cerrada, la hoja que cuenta qué falta.
 export function eraLore({ movement, status, sealed, done, total, prevName = '', stop, h, fresh, here, tag = 'li' }) {
   const locked = status === 'locked';
   const count = `${done} de ${total} ${total === 1 ? 'pintor' : 'pintores'}`;
@@ -46,7 +46,7 @@ export function eraLore({ movement, status, sealed, done, total, prevName = '', 
   return loreNode({
     kind: 'era', key: `era:${movement.id}`, x: stop.x, y: stop.y, h, tag, fresh: fresh && !locked, here,
     state: locked ? 'locked' : sealed ? 'done' : 'open',
-    label: locked ? `${movement.name}, ${movement.period}. Cerrada: ${why}` : `${movement.name}, ${movement.period}, ${sealed ? 'completa' : count}: ver presentación`,
+    label: locked ? `${movement.name}, ${movement.period}. Cerrada: ${why}` : `${movement.name}, ${movement.period}, ${sealed ? 'completa' : count}: ver la época`,
     attrs: `data-action="${locked ? 'era-lock' : 'intro'}" data-id="${esc(movement.id)}" aria-haspopup="${locked ? 'dialog' : 'false'}"`,
   });
 }

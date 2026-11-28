@@ -36,10 +36,10 @@ function lockedCard({ artist }) {
     <span class="cx-name">${esc(artist.short || artist.name)}</span></button></li>`;
 }
 
-// Una época: título (a su presentación si ya la has visto), «n de m pintores», su sala si está abierta y la fila.
+// Una época: título (a su ficha si ya la has visto), «n de m pintores», su sala si está abierta y la fila.
 export function shelfHtml({ movement, known, total, painters }, { introSeen, salaOpen }) {
   const title = introSeen
-    ? `<a class="cx-era-link" href="#movimiento-${esc(movement.id)}">${esc(movement.name)}${icons.next(16)}</a>`
+    ? `<a class="cx-era-link" href="#ficha-epoca-${esc(movement.id)}">${esc(movement.name)}${icons.next(16)}</a>`
     : esc(movement.name);
   const sala = salaOpen ? `<a class="cx-sala" href="#galeria-${esc(movement.id)}">${icons.arch(16)}<span>Sala</span></a>` : '';
   return `<section class="cx-sec cx-era${known ? '' : ' is-ahead'}" style="${accentStyle(movement.accent)}" aria-label="${esc(movement.name)}">

@@ -40153,8 +40153,8 @@
   {
    "id": "w18210019",
    "artistId": "utamaro",
-   "title": "Tres Bellezas de Nuestros Días",
-   "titleSource": "wikidata-es",
+   "title": "Tres bellezas de nuestros días",
+   "titleSource": "manual",
    "year": "c. 1790",
    "yearSort": 1790,
    "yearQuality": "circa",
@@ -41531,8 +41531,8 @@
   {
    "id": "w62029258",
    "artistId": "sharaku",
-   "title": "Ichikawa Ebizo as Takemura Sadanoshin",
-   "titleSource": "traducir",
+   "title": "Ichikawa Ebizō como Takemura Sadanoshin",
+   "titleSource": "manual",
    "year": "1794",
    "yearSort": 1794,
    "yearQuality": "exact",
@@ -59871,8 +59871,8 @@
   {
    "id": "w1464531",
    "artistId": "van-gogh",
-   "title": "Noche estrellada sobre el rodano",
-   "titleSource": "wikidata-es",
+   "title": "Noche estrellada sobre el Ródano",
+   "titleSource": "manual",
    "year": "1888",
    "yearSort": 1888,
    "yearQuality": "exact",

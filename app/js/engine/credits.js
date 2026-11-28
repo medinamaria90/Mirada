@@ -46,7 +46,8 @@ export function uniqueSources(list) {
 }
 
 // Fuentes de una época: las de sus tarjetas (data/epocas/<movimiento>.json).
-export const eraSources = (cards) => uniqueSources((cards || []).map((c) => c && c.source));
+// extra: otras fuentes de la época (las del artículo de su ficha).
+export const eraSources = (cards, extra = []) => uniqueSources([...(cards || []).map((c) => c && c.source), ...(extra || [])]);
 
 // Fuentes de los carteles del mapa (ramas y tramos): { clave: cartel } de cada tipo.
 export const signSources = (...maps) => uniqueSources(maps.flatMap((m) => Object.values(m || {}).map((sign) => sign && sign.source)));

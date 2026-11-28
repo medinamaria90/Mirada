@@ -81,9 +81,9 @@ test('mapa: cada tramo tiene su paisaje aparte (sin src hasta acercarse), el sen
   assert.equal((html.match(/<svg class="path-trail"/g) || []).length, real.visibleMovements.length + 3, 'un sendero por tramo, el de la franja de abajo, el de la salida y el del museo');
   const firstEra = real.steps[0].movementId;
   const total = real.stepsOf(firstEra).length;
-  assert.ok(html.includes(`2 de ${total} pintores: ver presentación`), 'la puerta no dice al lector cuántas van');
+  assert.ok(html.includes(`2 de ${total} pintores: ver la época`), 'la puerta no dice al lector cuántas van');
   assert.ok(!html.includes(` · 2/${total}`), 'queda la cifra pegada a los siglos');
-  assert.ok(html.includes('finales s. XVIII–mediados s. XIX: ver presentación') || html.includes('finales s. XVIII–mediados s. XIX. Cerrada'), 'los siglos no llegan al lector');
+  assert.ok(html.includes('finales s. XVIII–mediados s. XIX: ver la época') || html.includes('finales s. XVIII–mediados s. XIX. Cerrada'), 'los siglos no llegan al lector');
   assert.ok(/class="lore lore-era is-open[^"]*" data-action="intro"/.test(html), 'el medallón abierto no lleva a la presentación');
   assert.ok(!/<button[^>]*class="arch-band/.test(html), 'la placa de la puerta no es un botón (se pulsa el medallón)');
   // El arco de la primera época va sobre la puerta de la muralla de salida; los demás, en su tramo.
@@ -144,7 +144,7 @@ test('mapa: repaso al final de cada época con ≥ 3 pintores, sala junto a la �
   for (const era of pathLayout(real).eras) assert.equal(era.points.length, real.stepsOf(era.id).length + (hasMovementReview(real, era.id) ? 1 : 0));
   const all = renderPathMap(ctxWith(real, masterFirst(real, real.steps.length)));
   assert.equal((all.match(/class="stage stage-gallery is-mastered"/g) || []).length, real.visibleMovements.length, 'sin salas con todo dominado');
-  assert.ok(all.includes('class="path-era movement movement-mastered is-sealed') && all.includes('class="arch-band is-done"') && all.includes('class="lore lore-era is-done"') && all.includes(', completa: ver presentación'), 'una época completa no lo dice en su puerta');
+  assert.ok(all.includes('class="path-era movement movement-mastered is-sealed') && all.includes('class="arch-band is-done"') && all.includes('class="lore lore-era is-done"') && all.includes(', completa: ver la época'), 'una época completa no lo dice en su puerta');
   const sala = buildIndex(salaCatalog());
   const sh = renderPathMap(ctxWith(sala));
   assert.ok(sala.visibleMovements.some((m) => sala.isSala(m.id)));

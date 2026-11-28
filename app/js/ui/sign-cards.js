@@ -7,7 +7,9 @@ import { esc } from './dom.js';
 import { icons } from './icons.js';
 import { loadCss } from './lazy-css.js';
 import { modalSlot, mountSheet } from './modal-slot.js';
-import { cardHtml, wireCards } from './screens/era-cards.js';
+import { cardHtml, wireCards, loadEra, aboutHtml } from './screens/era-cards.js';
+import { eraPageRoute } from './router.js';
+import { eraPageOpen, eraShortName } from '../engine/era-page.js';
 import { artFrame } from './art.js';
 import { signWall } from './sign-wall.js';
 
@@ -88,8 +90,24 @@ export async function openSignCards(ctx, kind, id, opener, { title: fallback = '
   const track = dlg.querySelector('.era-track');
   if (total > 1) wireCards(ctx, body, track, total);
   if (onDone) relabelAtEnd(track, dlg.querySelector('.sc-skip'));
+  if (kind === 'rama') addAbout(ctx, dlg, track, id).catch((err) => console.error(err));
   dlg.querySelector('[data-sc="close"]').focus({ preventScroll: true });
   return handle;
+}
+
+// Rama de una época con tarjetas (el gótico, la estampa japonesa, las «Más del…»): en la última tarjeta del cartel, «Más sobre
+// el Gótico ›» lleva a la ficha de la época, si ya está abierta.
+async function addAbout(ctx, dlg, track, branchId) {
+  const movementId = ctx.index.branch(branchId)?.movementId;
+  if (!movementId || !eraPageOpen(ctx.store.get().progress, ctx.index, movementId)) return;
+  const { cards, ficha } = await loadEra(movementId);
+  if (!cards.length || !dlg.isConnected) return;
+  track.lastElementChild.insertAdjacentHTML('beforeend', aboutHtml(eraShortName(ctx.index, movementId, ficha)));
+  track.querySelector('[data-era-about]').addEventListener('click', () => {
+    ctx.audio.sfx('tap');
+    dlg.querySelector('[data-sc="close"]').click();
+    ctx.go(eraPageRoute(movementId));
+  });
 }
 
 // Como paso del camino, el botón de arriba dice «Saltar» mientras quedan tarjetas y «Seguir» en la última.

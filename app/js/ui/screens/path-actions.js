@@ -2,8 +2,9 @@
 
 import { $, announce, prefersReducedMotion } from '../dom.js';
 import { icons } from '../icons.js';
-import { branchRoute, stageRoute, deepRoute, go } from '../router.js';
+import { branchRoute, stageRoute, deepRoute, eraPageRoute, go } from '../router.js';
 import { zoomInto } from '../map-zoom.js';
+import { needsIntro } from '../../engine/progress.js';
 
 // La hoja del mapa (época cerrada) se carga al primer toque: no cuenta en el arranque.
 const sheet = (ctx, fn, b) => {
@@ -32,9 +33,11 @@ export function pathActions(ctx) {
     stage: (b, ev) => (b.dataset.card ? levelCard(ctx, b) : guarded('etapa')(b, ev)),
     sala: guarded('sala'),
     review: guarded('repaso'),
+    // Medallón: la primera vez, la presentación de la época (un paso del camino); ya abierta, su ficha.
     intro: (b) => {
       ctx.audio.sfx('tap');
-      ctx.go(`movimiento-${b.dataset.id}`);
+      const id = b.dataset.id;
+      ctx.go(needsIntro(ctx.store.get().progress, ctx.index, id) ? `movimiento-${id}` : eraPageRoute(id));
     },
     gallery: (b) => {
       ctx.audio.sfx('tap');

@@ -52,6 +52,7 @@ const loadProfile = () => import('./ui/screens/profile.js');
 const loadGallery = () => import('./ui/screens/gallery.js');
 const loadBranch = () => import('./ui/screens/branch.js');
 const loadArtistPage = () => import('./ui/screens/artist-page.js');
+const loadEraPage = () => import('./ui/screens/era-page.js');
 const loadArtistWorks = () => import('./ui/screens/artist-works.js');
 const loadCredits = () => import('./ui/screens/credits.js');
 const loadAbout = () => import('./ui/screens/about.js');
@@ -381,6 +382,7 @@ async function boot() {
       case 'cuadro': return lazy(token, screen, loadCuadro, (m) => m.renderCuadro(ctx, screen), true);
       case 'weekly': return flow((m) => m.renderWeekly(ctx, screen));
       case 'artist': return lazy(token, screen, loadArtistPage, (m) => m.renderArtistPage(ctx, screen, route.artistId, { focus: route.focus }), true);
+      case 'eraPage': return lazy(token, screen, loadEraPage, (m) => m.renderEraPage(ctx, screen, route.movementId), true);
       case 'works': return lazy(token, screen, loadArtistWorks, (m) => m.renderArtistWorks(ctx, screen, route.spec), true);
       case 'branch': return lazy(token, screen, loadBranch, (m) => m.renderBranch(ctx, screen, route.branchId));
       case 'gallery': return lazy(token, screen, loadGallery, (m) => m.renderGallery(ctx, screen, route.movementId), true);

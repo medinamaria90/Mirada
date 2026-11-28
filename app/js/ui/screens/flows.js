@@ -24,7 +24,8 @@ import { contrabandWork, reviewSession, REVIEW_MIN, REVIEW_TITLE } from '../../e
 import { isoWeek } from '../../engine/dates.js';
 import { mainTrait } from '../../engine/feedback.js';
 import { eyeLabel } from './medals.js';
-import { stageReturnTo, isGoalScreen, stageRoute } from '../router.js';
+import { stageReturnTo, isGoalScreen, stageRoute, eraPageRoute } from '../router.js';
+import { eraPageOpen, eraShortName } from '../../engine/era-page.js';
 import { takePlayContext } from '../play-context.js';
 import { makeSession, withSession, clearSession } from '../../state/session.js';
 
@@ -193,7 +194,7 @@ export async function renderIntro(ctx, el, movementId, { mode: asked = 'again', 
   const guest = mode === 'shared' && !ctx.store.get().onboarded;
   playEra(movement.era);
   // Tarjetas y su hoja antes de pintar: así la pantalla sale una sola vez, ya con el carrusel.
-  const eraCards = import('./era-cards.js').then((m) => m.prepareEraCards(movementId).then((cards) => ({ m, cards })));
+  const eraCards = import('./era-cards.js').then((m) => Promise.all([m.prepareEraCards(movementId), m.loadEra(movementId)]).then(([cards, era]) => ({ m, cards, ficha: era.ficha })));
   const early = await Promise.race([eraCards.catch(() => null), waitMs(ERA_CARDS_WAIT_MS)]);
   if (!el.isConnected) return;
   el.innerHTML = `<div class="welcome intro" style="${accentStyle(movement.accent)}">
@@ -206,17 +207,23 @@ export async function renderIntro(ctx, el, movementId, { mode: asked = 'again', 
     </main>
   </div>`;
   const intro = $('.intro', el);
-  if (early) early.m.mountEraCards(ctx, intro, movementId, early.cards);
-  else eraCards.then(({ m, cards }) => m.mountEraCards(ctx, intro, movementId, cards, { late: true })).catch((err) => console.error(err));
+  // Vista como paso del camino: cuenta al salir por el botón o por «Más sobre…».
+  const markSeen = () => {
+    if (mode !== 'first') return;
+    const today = ctx.today();
+    ctx.store.update((s) => ({ ...s, progress: { ...s.progress, intros: { ...(s.progress.intros || {}), [movementId]: today } } }));
+  };
+  // «Más sobre el Renacimiento ›» en la última tarjeta: a la ficha de la época (a quien aún no juega, no).
+  const canAbout = !guest && (mode === 'first' || eraPageOpen(ctx.store.get().progress, index, movementId));
+  const about = (ficha) => (canAbout ? { label: eraShortName(index, movementId, ficha), go: () => { off(); markSeen(); ctx.go(eraPageRoute(movementId)); } } : null);
+  if (early) early.m.mountEraCards(ctx, intro, movementId, early.cards, { about: about(early.ficha) });
+  else eraCards.then(({ m, cards, ficha }) => m.mountEraCards(ctx, intro, movementId, cards, { late: true, about: about(ficha) })).catch((err) => console.error(err));
   focusHeading(el);
   const off = onAction(el, {
     enter: () => {
       ctx.audio.sfx('tap');
       off();
-      if (mode === 'first') {
-        const today = ctx.today();
-        ctx.store.update((s) => ({ ...s, progress: { ...s.progress, intros: { ...(s.progress.intros || {}), [movementId]: today } } }));
-      }
+      markSeen();
       if (guest) {
         ctx.audio.unlock();
         ctx.store.update((s) => ({ ...s, onboarded: true }));
