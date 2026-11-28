@@ -18,6 +18,7 @@ import { finishRound } from '../../engine/finish.js';
 import { seenWorks, deepStatus } from '../../engine/levels.js';
 import { stageTitle, avatarWork, seenOf, metArtistIds } from '../../engine/painters.js';
 import { avatarHtml } from '../avatar.js';
+import { DECK_LABEL } from '../deck-nav.js';
 import { playStatusFrom } from '../../engine/branches.js';
 import { falladoQuestion } from '../../engine/fallados.js';
 import { contrabandWork, reviewSession, REVIEW_MIN, REVIEW_TITLE } from '../../engine/review.js';
@@ -25,7 +26,7 @@ import { isoWeek } from '../../engine/dates.js';
 import { mainTrait } from '../../engine/feedback.js';
 import { eyeLabel } from './medals.js';
 import { stageReturnTo, isGoalScreen, stageRoute, eraPageRoute } from '../router.js';
-import { eraPageOpen, eraShortName } from '../../engine/era-page.js';
+import { eraPageOpen } from '../../engine/era-page.js';
 import { takePlayContext } from '../play-context.js';
 import { makeSession, withSession, clearSession } from '../../state/session.js';
 
@@ -172,8 +173,8 @@ export function introWorks(index, movementId) {
   return picks;
 }
 
-// Texto del botón de la presentación según cómo se llega a ella.
-const INTRO_ENTER = { first: 'Seguir', again: 'Volver al camino', shared: 'Ir al camino', guest: 'Empezar a jugar' };
+// Botón de la última tarjeta de la presentación según cómo se llega a ella: desde el camino sigue la secuencia («Seguir»).
+const INTRO_ENTER = { first: DECK_LABEL.next, again: DECK_LABEL.toPath, shared: DECK_LABEL.toPath, guest: DECK_LABEL.start };
 
 // Lo que la presentación espera a sus tarjetas antes de pintarse; con una red peor, sale sin ellas y llegan con fundido.
 const ERA_CARDS_WAIT_MS = 1200;
@@ -194,7 +195,7 @@ export async function renderIntro(ctx, el, movementId, { mode: asked = 'again', 
   const guest = mode === 'shared' && !ctx.store.get().onboarded;
   playEra(movement.era);
   // Tarjetas y su hoja antes de pintar: así la pantalla sale una sola vez, ya con el carrusel.
-  const eraCards = import('./era-cards.js').then((m) => Promise.all([m.prepareEraCards(movementId), m.loadEra(movementId)]).then(([cards, era]) => ({ m, cards, ficha: era.ficha })));
+  const eraCards = import('./era-cards.js').then((m) => m.prepareEraCards(movementId).then((cards) => ({ m, cards })));
   const early = await Promise.race([eraCards.catch(() => null), waitMs(ERA_CARDS_WAIT_MS)]);
   if (!el.isConnected) return;
   el.innerHTML = `<div class="welcome intro" style="${accentStyle(movement.accent)}">
@@ -213,11 +214,13 @@ export async function renderIntro(ctx, el, movementId, { mode: asked = 'again', 
     const today = ctx.today();
     ctx.store.update((s) => ({ ...s, progress: { ...s.progress, intros: { ...(s.progress.intros || {}), [movementId]: today } } }));
   };
-  // «Más sobre el Renacimiento ›» en la última tarjeta: a la ficha de la época (a quien aún no juega, no).
-  const canAbout = !guest && (mode === 'first' || eraPageOpen(ctx.store.get().progress, index, movementId));
-  const about = (ficha) => (canAbout ? { label: eraShortName(index, movementId, ficha), go: () => { off(); markSeen(); ctx.go(eraPageRoute(movementId)); } } : null);
-  if (early) early.m.mountEraCards(ctx, intro, movementId, early.cards, { about: about(early.ficha) });
-  else eraCards.then(({ m, cards, ficha }) => m.mountEraCards(ctx, intro, movementId, cards, { late: true, about: about(ficha) })).catch((err) => console.error(err));
+  // Como paso del camino, «Saltar» va directo a lo siguiente. En la última tarjeta, «Más sobre el Renacimiento ›» lleva a la
+  // ficha de la época (también la primera vez, que cuenta como vista; a quien aún no juega, no).
+  const skip = mode === 'first';
+  const canMore = !guest && (mode === 'first' || eraPageOpen(ctx.store.get().progress, index, movementId));
+  const more = (m) => (canMore ? { label: m.eraMoreLabel(ctx, movementId), go: () => { off(); markSeen(); ctx.go(eraPageRoute(movementId)); } } : null);
+  if (early) early.m.mountEraCards(ctx, intro, movementId, early.cards, { skip, more: more(early.m) });
+  else eraCards.then(({ m, cards }) => m.mountEraCards(ctx, intro, movementId, cards, { late: true, skip, more: more(m) })).catch((err) => console.error(err));
   focusHeading(el);
   const off = onAction(el, {
     enter: () => {
@@ -346,12 +349,12 @@ function withIntro(ctx, el, movementId, show) {
 }
 
 // Igual con el tramo: la primera vez que se entra en uno, su cartel en tarjetas (sign-cards.js) antes del pintor;
-// «Saltar» (o «Seguir», al final) lo cierra y sigue al pintor. Salir de la pantalla (atrás) no continúa.
+// «Saltar» (o «Seguir», al final) lo cierra y sigue al pintor; la X vuelve al camino. Salir de la pantalla (atrás) no continúa.
 function withTramo(ctx, el, artistId, show) {
   if (!needsTramo(ctx.store.get().progress, ctx.index, artistId)) return show();
   const key = ctx.index.artist(artistId).section;
   return import('../sign-cards.js')
-    .then((m) => m.openSignCards(ctx, 'tramo', key, null, { title: key, onDone: () => { if (el.isConnected) show(); } }))
+    .then((m) => m.openSignCards(ctx, 'tramo', key, null, { title: key, onDone: () => { if (el.isConnected) show(); }, onExit: () => { if (el.isConnected) ctx.go('inicio', { replace: true }); } }))
     .then((handle) => { if (!handle && el.isConnected) show(); })
     .catch((err) => { console.error(err); if (el.isConnected) show(); });
 }
@@ -359,13 +362,13 @@ function withTramo(ctx, el, artistId, show) {
 // La historia sale siempre al entrar en un pintor (decisión de María, 26/11) y el embudo es historia → preguntas:
 // «Jugar» (o pasar de la última tarjeta) llama a show(shown, true) con los cuadros que ha enseñado (la ronda no abre con
 // ellos); sin historia, show([], false) y quien llama decide qué enseñar antes. La X, Esc o deslizar abajo vuelven al
-// camino; «Ver más» deja en la ficha y atrás, donde lleve el navegador.
+// camino; «Más sobre <pintor> ›» deja en la ficha y atrás, donde lleve el navegador.
 // Historia antes de las preguntas de un nivel: en cada tarjeta «Seguir» (destacado) e «Ir a las preguntas» (ui/story-card.js).
-export const LEVEL_STORY_STEPS = { next: 'Seguir', questions: 'Ir a las preguntas', end: 'questions' };
+export const LEVEL_STORY_STEPS = { questions: DECK_LABEL.questions, end: 'questions' };
 
 function withStory(ctx, el, artistId, level, show, { look = '', returnTo = null } = {}) {
   import('../story-viewer.js')
-    .then((m) => m.playStory(ctx, artistId, level, { history: false, force: true, look, steps: LEVEL_STORY_STEPS, onPlay: () => {}, onMore: false })
+    .then((m) => m.playStory(ctx, artistId, level, { history: false, force: true, look, steps: LEVEL_STORY_STEPS, onPlay: () => {} })
       .then(({ shown, ended }) => {
         if (!el.isConnected) return;
         if (ended === m.STORY_END.CLOSE) ctx.go(returnTo || 'inicio', { replace: true });

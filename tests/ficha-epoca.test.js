@@ -8,7 +8,7 @@ import { dirname, join, basename } from 'node:path';
 import { realIndex } from './helpers-real.js';
 import { emptyProgress } from '../app/js/engine/progress.js';
 import { splitCards, eraPageOpen, eraPageAction, eraPainters, eraShortName, OFFICIAL_CARDS } from '../app/js/engine/era-page.js';
-import { prepareEraCards, aboutHtml } from '../app/js/ui/screens/era-cards.js';
+import { prepareEraCards, eraMore, eraMoreLabel } from '../app/js/ui/screens/era-cards.js';
 import { parseRoute, eraPageRoute } from '../app/js/ui/router.js';
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'app', 'data', 'epocas');
@@ -73,7 +73,6 @@ test('ficha de época: botón principal y nombre corto', () => {
   assert.deepEqual(eraPageAction(learned, index, 'barroco'), { label: 'Repasar el Barroco', to: 'repasar-epoca-barroco' });
   assert.equal(eraPageAction(p, index, 'gotico').to, 'rama-gotico');
   assert.equal(eraShortName(index, 'barroco', { corto: 'el Barroco' }), 'el Barroco');
-  assert.ok(aboutHtml('el Barroco').includes('Más sobre el Barroco'));
 });
 
 test('ficha de época: sus pintores, primero los conocidos y los demás bloqueados', () => {
@@ -89,4 +88,16 @@ test('ficha de época: su ruta', () => {
   assert.equal(eraPageRoute('barroco'), 'ficha-epoca-barroco');
   assert.deepEqual(parseRoute('#ficha-epoca-barroco'), { name: 'eraPage', movementId: 'barroco' });
   assert.deepEqual(parseRoute('#epoca-barroco'), { name: 'era', movementId: 'barroco' });
+});
+
+test('ficha de época: «Más sobre…» de la última tarjeta solo con la ficha abierta (respeta el bloqueo)', () => {
+  const routes = [];
+  const ctx = (progress) => ({ index, store: { get: () => ({ progress }) }, go: (r) => routes.push(r) });
+  assert.equal(eraMore(ctx(emptyProgress()), 'barroco'), null, 'una época por delante enlaza su ficha');
+  const open = ctx({ ...emptyProgress(), intros: { barroco: '2026-11-28' } });
+  const more = eraMore(open, 'barroco');
+  assert.equal(more.label, eraMoreLabel(open, 'barroco'));
+  assert.ok(more.label.startsWith('Más sobre el Barroco'));
+  more.go();
+  assert.deepEqual(routes, ['ficha-epoca-barroco']);
 });
