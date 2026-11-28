@@ -11,7 +11,7 @@ const TYPES = new Set(['who', 'movement', 'which', BEFORE]);
 // Sin 'daily': una ronda del reto diario (ya no existe) que quedara a medias se descarta sin error.
 const KINDS = new Set(['stage', 'sala', 'review', 'srs', 'weekly', 'general']);
 
-// meta: { route, title, accent, kind, extra, shareTopic, plan:{kind,seed,artistId,movementId,date} }
+// meta: { route, title, accent, kind, extra, plan:{kind,seed,artistId,movementId,date} }
 // lesson: { round, answers, xpLive, freshIntroShown }
 export function makeSession(meta, lesson, now) {
   return {
@@ -21,7 +21,6 @@ export function makeSession(meta, lesson, now) {
     accent: meta.accent || '',
     kind: meta.kind,
     extra: { ...(meta.extra || {}) },
-    shareTopic: meta.shareTopic || '',
     plan: pickPlan(meta.plan || {}),
     round: lesson.round,
     answers: lesson.answers,
@@ -72,7 +71,6 @@ export function readSession(state, index, now) {
       // Sin acento válido queda vacío: la interfaz pone el suyo por defecto (el estado no sabe de colores).
       accent: /^#[0-9a-f]{6}$/i.test(s.accent || '') ? s.accent : '',
       title: String(s.title || '').slice(0, 120),
-      shareTopic: String(s.shareTopic || '').slice(0, 120),
       extra: pickExtra(s.extra || {}),
       plan: pickPlan(s.plan || {}),
     };

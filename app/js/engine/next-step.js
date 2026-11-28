@@ -178,7 +178,7 @@ function pathStep(progress, index, today, { plan = {}, outcome = null, goalJustM
   const open = gateSteps(progress, index.steps).find((s) => stepStatus(progress, index, s) === 'available');
   // 5 ter. Puerta cerrada por sus imprescindibles.
   const must = open ? null : gateEssential(progress, index);
-  if (must) return { kind: 'essential', to: essentialRoute(progress, index, must), label: essentialStepLabel(index, must), artistId: must.artistId };
+  if (must) return { kind: 'essential', to: essentialRoute(progress, index, must), label: essentialStepLabel(index, must, progress), artistId: must.artistId };
   // 5 bis. Pendiente atrás, de vez en cuando (nunca dos veces seguidas).
   const debt = prevStep === 'debt' ? null : backDebt(progress, index, open);
   if (debt) return debt;

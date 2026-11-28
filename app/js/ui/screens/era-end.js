@@ -63,7 +63,7 @@ function primaryOf(progress, index, closure, bridge) {
   if (route) return { to: route, label: `Cruzar al ${eraShort(index.movement(toEra))}` };
   // Época sin cruzar por sus imprescindibles (o el final del camino sin todos): primero, el que falta.
   const must = closure.type === ERA ? (toEra ? missingEssentials(progress, index, closure.id) : allMissingEssentials(progress, index))[0] : null;
-  if (must) return { to: essentialRoute(progress, index, must), label: essentialStepLabel(index, must) };
+  if (must) return { to: essentialRoute(progress, index, must), label: essentialStepLabel(index, must, progress) };
   if (closure.type === ERA && !toEra) return { to: COLLECTION_ROUTE, label: 'Ver tu colección' };
   return null;
 }

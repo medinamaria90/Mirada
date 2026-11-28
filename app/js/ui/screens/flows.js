@@ -76,9 +76,9 @@ function falladoExtras(ctx, kind, plan) {
 
 // Ejecuta una ronda y la guarda tras cada respuesta para poder retomarla (state/session.js).
 export function play(ctx, el, opts) {
-  const { plan, accent, title, kind, extra = {}, shareTopic = '', resume = null, returnTo = null, contextArtist = '' } = opts;
+  const { plan, accent, title, kind, extra = {}, resume = null, returnTo = null, contextArtist = '' } = opts;
   const home = returnTo || 'inicio';
-  const meta = { route: opts.route || currentRoute(), title, accent, kind, extra, shareTopic, plan: planMeta(plan) };
+  const meta = { route: opts.route || currentRoute(), title, accent, kind, extra, plan: planMeta(plan) };
   const questions = resume ? resume.round.queue.map((it) => it.q) : plan.questions;
   // La hoja del resultado se pide al empezar: cuando acaba la ronda ya está (sin destello sin estilos).
   const resultCss = loadCss('css/resultado.css');
@@ -104,7 +104,7 @@ export function play(ctx, el, opts) {
       lastKind = kind;
       const goalJustMet = outcome.events.some((e) => e.type === 'goal');
       resultCss.then(() => renderResult(ctx, el, {
-        plan, outcome, title, accent, firstTry: summary.firstTry, shareTopic, branchId: extra.branchId, before, prevKind, goalJustMet,
+        plan, outcome, title, accent, firstTry: summary.firstTry, branchId: extra.branchId, before, prevKind, goalJustMet,
         origin: isGoalScreen(returnTo) ? returnTo : '', contextArtist,
       }));
     },
@@ -163,7 +163,6 @@ export function resumeSession(ctx, el, session) {
     title: session.title,
     kind: session.kind,
     extra: session.extra,
-    shareTopic: session.shareTopic,
     returnTo: stageReturnTo(session.extra?.branchId, ''),
     resume: { round: session.round, answers: session.answers, xpLive: session.xpLive, freshIntroShown: session.freshIntroShown },
   }));
@@ -434,7 +433,7 @@ export function renderStage(ctx, el, artistId, branchId = '') {
     const met = metArtistIds(ctx.store.get().progress, index);
     const plan = planStage(index, artistId, randomSeed(), { review: review ? [review] : [], seen, shown, learnShown: !fromStory, branchId, met });
     playEra(movement.era);
-    const start = () => ctx.setCleanup(play(ctx, el, { plan, accent: movement.accent, title: artist.name, kind: 'stage', extra: branchId ? { artistId, branchId } : { artistId }, shareTopic: artist.name, returnTo, contextArtist }));
+    const start = () => ctx.setCleanup(play(ctx, el, { plan, accent: movement.accent, title: artist.name, kind: 'stage', extra: branchId ? { artistId, branchId } : { artistId }, returnTo, contextArtist }));
     if (fromStory) return start();
     const years = artist.born && artist.died ? `${artist.born}–${artist.died}` : '';
     learnScreen(ctx, el, {
@@ -471,7 +470,7 @@ export function renderDeep(ctx, el, artistId, level) {
     const pending = approvedPending(progress, index, artistId, level).map((w) => w.id);
     const plan = planStage(index, artistId, randomSeed(), { level, seen: [...knownWorks(progress, artistId)], pending, shown, met });
     playEra(movement.era);
-    ctx.setCleanup(play(ctx, el, { plan, accent: movement.accent, title: stageTitle(artist, stage), kind: 'stage', extra: { artistId, level }, shareTopic: `${artist.name}, ${stageTitle(artist, stage)}`, returnTo, contextArtist }));
+    ctx.setCleanup(play(ctx, el, { plan, accent: movement.accent, title: stageTitle(artist, stage), kind: 'stage', extra: { artistId, level }, returnTo, contextArtist }));
   }, { returnTo })); // sin la pista del nivel 1: cada «a fondo» trae su «Fíjate en…»
 }
 
@@ -501,7 +500,7 @@ export function renderSala(ctx, el, movementId) {
       },
       aside: `<aside class="hint hint-sala"><span class="hint-icon">${icons.eye(20)}</span><div><p>${esc(movement.blurb)}</p>${traits ? `<ul class="traits">${traits}</ul>` : ''}</div></aside>`,
       carouselLabel: `Obras de ${movement.name}`,
-      onPractice: () => ctx.setCleanup(play(ctx, el, { plan, accent: movement.accent, title: movement.name, kind: 'sala', extra: { movementId }, shareTopic: movement.name })),
+      onPractice: () => ctx.setCleanup(play(ctx, el, { plan, accent: movement.accent, title: movement.name, kind: 'sala', extra: { movementId } })),
     });
   });
 }
@@ -517,7 +516,7 @@ export function renderMovementReview(ctx, el, movementId) {
     const plan = planMovementReview(index, movementId, randomSeed(), { met: metArtistIds(ctx.store.get().progress, index) });
     if (!plan.questions.length) return ctx.go('inicio');
     playEra(movement.era);
-    ctx.setCleanup(play(ctx, el, { plan, accent: movement.accent, title: `Prueba de época · ${movement.name}`, kind: 'review', extra: { movementId }, shareTopic: movement.name }));
+    ctx.setCleanup(play(ctx, el, { plan, accent: movement.accent, title: `Prueba de época · ${movement.name}`, kind: 'review', extra: { movementId } }));
   });
 }
 
@@ -598,6 +597,6 @@ export function renderFree(ctx, el) {
   const plan = planFree(index, randomSeed());
   if (!isPathMastered(ctx.store.get().progress, index) || plan.questions.length < 4) return leave(ctx, 'Se abre al terminar el camino');
   playEra('menu');
-  ctx.setCleanup(play(ctx, el, { plan, accent: defaultAccent(), title: 'Ronda libre', kind: 'general', shareTopic: 'ronda libre' }));
+  ctx.setCleanup(play(ctx, el, { plan, accent: defaultAccent(), title: 'Ronda libre', kind: 'general' }));
 }
 

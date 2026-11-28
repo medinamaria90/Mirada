@@ -67,7 +67,7 @@ export async function renderRecall(ctx, el, type, id, { play, leave }) {
     off();
     if (plan.questions.length < MIN_QUESTIONS) return exit();
     const extra = { recallType: type, ...(type === MOVEMENT ? { movementId: id } : { artistId: id }) };
-    ctx.setCleanup(play(ctx, el, { plan, accent, title, kind: 'recall', extra, shareTopic: '' }));
+    ctx.setCleanup(play(ctx, el, { plan, accent, title, kind: 'recall', extra }));
   };
   const next = () => { at += 1; return at < steps.length ? show() : startRound(); };
   if (!steps.length) return startRound();

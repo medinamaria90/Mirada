@@ -217,3 +217,16 @@ test('globo de la época cerrada: sin «la puerta de…» (el medallón es la pu
   const prevDoor = doorLock(near, real, rococo);
   assert.ok(prevDoor.lock.startsWith('Antes, acierta la mitad con ') && prevDoor.unlock === `${gate.type}:${gate.id}`, JSON.stringify(prevDoor));
 });
+
+// La guía no promete un nivel que aún no se puede jugar: con el nivel 1 del pintor sin superar, el botón lleva a él
+// (essentialRoute) y dice solo «Sigue: <pintor>» (antes, «Sigue: Tiziano · nivel 2» abría su nivel 1).
+test('etiqueta de un imprescindible: el nivel solo se dice si ya se puede jugar', () => {
+  const e = real.essentials.find((x) => x.level === 2);
+  const a = real.artist(e.artistId);
+  const name = `Sigue: ${a.short || a.name}`;
+  const closed = emptyProgress();
+  assert.equal(essentialStepLabel(real, e, closed), name);
+  const open = masterEras(emptyProgress(), [a.movementId]);
+  assert.equal(essentialStepLabel(real, e, open), `${name} · nivel 2`.length <= 38 ? `${name} · nivel 2` : name);
+  assert.equal(essentialStepLabel(real, e), essentialStepLabel(real, e, open), 'sin progreso, como abierto');
+});

@@ -57,12 +57,14 @@ export function gateEssentials(progress, index, step, gate) {
 export const essentialOpen = (progress, index, e) => deepStatus(progress, index, e.artistId, e.level) !== 'locked';
 
 // Botón de la guía, en positivo como el resto de pasos: «Sigue: Leonardo» (nivel 1) o «Sigue: Goya · nivel 2».
-// Si con el nivel no cabe en una línea (STEP_LABEL_MAX), solo «Sigue: Goya».
+// Si con el nivel no cabe en una línea (STEP_LABEL_MAX), solo «Sigue: Goya». Con progress, el nivel solo se dice si ya se
+// puede jugar: si no, el botón lleva antes al nivel 1 del pintor (essentialRoute) y prometer «nivel 2» engaña.
 export const STEP_LABEL_MAX = 38;
-export const essentialStepLabel = (index, e) => {
+export const essentialStepLabel = (index, e, progress = null) => {
   const a = index.artist(e.artistId);
   const name = `Sigue: ${a.short || a.name}`;
-  const full = e.level > 1 ? `${name} · nivel ${e.level}` : name;
+  const open = !progress || essentialOpen(progress, index, e);
+  const full = e.level > 1 && open ? `${name} · nivel ${e.level}` : name;
   return full.length <= STEP_LABEL_MAX ? full : name;
 };
 // Lo que falta, sin tiempo ni nivel (solo para el candado): «Te falta conocer las pinturas negras de Goya».

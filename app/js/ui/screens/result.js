@@ -113,7 +113,7 @@ function mainButtonHtml(ctx, step, primaryText) {
   return `<button class="btn btn-primary btn-wide" data-action="go" data-to="${esc(step.to)}" data-primary>${lead}<span>${esc(step.label)}</span></button>`;
 }
 
-// opts: { plan, outcome, title, accent, firstTry, shareTopic?, primary?, onDone?, before?, branchId?, prevKind?,
+// opts: { plan, outcome, title, accent, firstTry, primary?, onDone?, before?, branchId?, prevKind?,
 // goalJustMet? } (prevKind: tipo de la sesión anterior; goalJustMet: esta sesión cumple la meta del día).
 export function renderResult(ctx, el, opts) {
   const { index } = ctx;

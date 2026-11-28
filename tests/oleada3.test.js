@@ -255,7 +255,7 @@ function sampleSession(now, index = real) {
     { q: plan.questions[0], correct: true, retry: false, combo: 1 },
     { q: plan.questions[1], correct: false, retry: false, combo: 0 },
   ];
-  const meta = { route: `etapa-${FIRST}`, title: 'Pintor', accent: '#8a6d3b', kind: 'stage', extra: { artistId: FIRST }, shareTopic: 'Pintor', plan };
+  const meta = { route: `etapa-${FIRST}`, title: 'Pintor', accent: '#8a6d3b', kind: 'stage', extra: { artistId: FIRST }, plan };
   return makeSession(meta, { round, answers, xpLive: 10, freshIntroShown: false }, now);
 }
 

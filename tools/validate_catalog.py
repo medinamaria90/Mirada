@@ -21,6 +21,7 @@ FIRST_TRAMO = 4  # «Nace el Renacimiento»: Botticelli, Masaccio, Piero y Berru
 # (sitio estático) no hay límite de archivos. Hoy es un techo de cordura: repo (~630) + 86 hojas del atlas + ~190 imágenes og
 # de compartir, generadas al desplegar, rondan los 900.
 MAX_APP_FILES = 1000
+LOOSE_SIZES = ("t", "g", "m")
 # Pintores invitados con menos de 3 obras por falta de imágenes: aviso (no error) hasta traerlas con el pipeline.
 PENDING_WORKS = {}
 LOOK_MAX = 100
@@ -331,7 +332,10 @@ def main():
     for e in cal_errors:
         err(f"cuadro del día: {e}")
 
-    app_files = sum(len(fs) for _, _, fs in os.walk(app))
+    # Los tamaños sueltos de cada obra (img/t, img/g, img/m: tres por obra, los pinta make_atlas.py al desplegar) crecen con
+    # el catálogo y no cuentan para este techo de cordura.
+    loose = {os.path.join(app, "img", d) for d in LOOSE_SIZES}
+    app_files = sum(len(fs) for root, _, fs in os.walk(app) if root not in loose)
     check(app_files < MAX_APP_FILES, f"{app_files} archivos en {app} (límite {MAX_APP_FILES})")
 
     for w_ in warnings:
