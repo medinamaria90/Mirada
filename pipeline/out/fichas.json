@@ -46425,5 +46425,53 @@
   "movement": "Renacimiento italiano",
   "source": "wikidata",
   "fetched": "2026-11-27"
+ },
+ "Q18572287": {
+  "museum": "Museo Louvre-Lens",
+  "museumQid": "Q405543",
+  "city": "Lens",
+  "country": "Francia",
+  "inSpain": false,
+  "technique": "Óleo sobre lienzo",
+  "materials": [
+   "lienzo",
+   "óleo"
+  ],
+  "dimensions": "76 × 63,5 cm",
+  "heightCm": 76.0,
+  "widthCm": 63.5,
+  "inception": "1573",
+  "depicts": [
+   "otoño",
+   "uva"
+  ],
+  "genre": "alegoría",
+  "movement": null,
+  "source": "wikidata",
+  "fetched": "2026-11-28"
+ },
+ "Q23009844": {
+  "museum": "Castillo de Łańcut",
+  "museumQid": "Q773316",
+  "city": "Łańcut",
+  "country": "Polonia",
+  "inSpain": false,
+  "technique": "Óleo sobre lienzo",
+  "materials": [
+   "lienzo",
+   "óleo"
+  ],
+  "dimensions": "66 × 57 cm",
+  "heightCm": 66.0,
+  "widthCm": 57.0,
+  "inception": "1556",
+  "depicts": [
+   "Sofonisba Anguissola",
+   "mujer"
+  ],
+  "genre": "autorretrato",
+  "movement": null,
+  "source": "wikidata",
+  "fetched": "2026-11-28"
  }
 }

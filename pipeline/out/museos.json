@@ -9476,5 +9476,28 @@
   "parent": null,
   "country": "Italia",
   "isMuseum": true
+ },
+ "Q773316": {
+  "name": "Castillo de Łańcut",
+  "types": [
+   "Q23413",
+   "Q811165"
+  ],
+  "adm": "Q345331",
+  "loc": null,
+  "parent": "Q122262344",
+  "country": "Polonia",
+  "isMuseum": false
+ },
+ "Q122262344": {
+  "name": "Łańcut Castle",
+  "types": [
+   "Q4156067"
+  ],
+  "adm": "Q345331",
+  "loc": null,
+  "parent": null,
+  "country": "Polonia",
+  "isMuseum": false
  }
 }

@@ -523,6 +523,19 @@ general en `tests/itinerario.test.js`.
   caché al día, el paso baja a segundos y el resultado es idéntico byte a byte; sin caché se pinta todo como antes.
   Cambiar textos no la invalida; un catálogo con obras nuevas solo repinta lo suyo y las hojas afectadas.
 
+## 28/11 · Producción pasa a Cloudflare Pages
+
+- Render se quedó sin minutos de construcción del mes y producción seguía en 9b97455. María aprobó pasar a Cloudflare
+  Pages (gratis, mismo dominio).
+- Proyecto `sfumato` con la integración nativa de Pages con GitHub (la app de Cloudflare ya tenía acceso al repo): cada
+  push a `main` construye (`bash tools/fetch_images.sh app/img`) y publica `app/` solo, en ~4 min. Se descartó construir
+  en GitHub Actions con `wrangler`: pedía guardar un token de Cloudflare como secreto del repo, un paso a mano para María;
+  así no hace falta ninguno. La caché de `tools/build_cache.py` no se conserva en Pages (se pinta todo cada vez), y aun
+  así cabe de sobra.
+- `app/_headers` porta las cabeceras de `render.yaml`; `app/404.html` da 404 a lo que no existe.
+- DNS: el CNAME `sfumato` de la zona dibulios.com (Cloudflare) apunta a `sfumato.pages.dev`, con proxy. Render queda
+  sin autodespliegue y sin borrar. Supabase no cambia: el dominio es el mismo.
+
 ## La guía alterna pintores (28/11)
 
 - **Fallo que vio María:** tres lecciones seguidas de Rafael («Repasar a Rafael», «Sigue: Rafael · nivel 2» y su etapa

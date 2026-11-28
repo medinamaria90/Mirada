@@ -21,8 +21,11 @@ empezar: tiene el estado, las decisiones tomadas y la lista de pendientes en ord
 
 ## Publicar
 
-- Cada novedad se sube a producción (main + despliegue en Render) en cuanto está hecha, sin pedir
-  permiso: María la prueba en tiempo real desde el móvil y da feedback. Aún no hay usuarios.
+- Cada novedad se sube a producción en cuanto está hecha, sin pedir permiso: María la prueba en tiempo real desde el
+  móvil y da feedback. Aún no hay usuarios.
+- Producción es **Cloudflare Pages** (proyecto `sfumato`, gratis), conectado al repo: cada push a `main` construye
+  (`bash tools/fetch_images.sh app/img`) y publica `app/` solo, en ~4 min. No hay que lanzar nada. Cabeceras en
+  `app/_headers`. Render (`sfumato-arte`) queda parado, sin autodespliegue. Aprobado por María 28/11.
 - Pruebas justas: `node --test tests/` antes de publicar; el e2e completo solo cuando el cambio lo
   pida. María hace las pruebas de estrés a mano.
 
@@ -60,7 +63,8 @@ puede ser quien construyó y no modifica código. Informes anteriores en `docs/e
   Un servicio externo se permite si aporta algo claro y no usa cookies ni datos personales (salvo
   aprobación expresa): hoy, el contador de visitas GoatCounter (`app/js/stats.js`) y Supabase (acceso con
   Google y progreso en la nube, `app/js/cloud/`; solo con sesión iniciada; privacidad en
-  `app/privacidad.html`), aprobado por María 27/11. Cada servicio nuevo, con el visto bueno de María y
+  `app/privacidad.html`), aprobado por María 27/11; y el alojamiento en Cloudflare Pages (sin cookies), aprobado por
+  María 28/11. Cada servicio nuevo, con el visto bueno de María y
   anotado aquí.
 - **Valor supremo de los textos: que sean didácticos y enganchen.** Que quien lo lea piense «qué
   interesante el arte, quiero saber más de esta gente». Por encima de la exhaustividad: frases vivas,

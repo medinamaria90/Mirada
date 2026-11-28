@@ -1,4 +1,5 @@
-# Configuración de Render (Blueprint) de Sfumato (antes Mirada).
+# Configuración de Render (Blueprint) de Sfumato (antes Mirada). PARADO desde el 28/11: producción es Cloudflare Pages
+# (docs/TRASPASO.md §1 bis; cabeceras en app/_headers). Se guarda por si se vuelve a Render.
 # Las imágenes del catálogo no están en el repo: se bajan al construir desde la release de GitHub
 # (tools/fetch_images.sh comprueba el sha256). El despliegue se lanza a mano tras comprobar main.
 services:
