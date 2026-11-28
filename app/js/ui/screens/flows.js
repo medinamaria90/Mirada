@@ -13,9 +13,10 @@ import { planStage, planMovementReview, planReviewSession, planSala, salaLearnWo
 import { knownArtists } from '../../engine/chrono.js';
 import { planFree, planWeekly, planChallenge, dailyGrid, shareText } from '../../engine/daily.js';
 import { encodeChallenge } from '../../engine/challenge.js';
-import { salaStatus, isReviewUnlocked, needsIntro, needsTramo, isPathMastered, unseenArtists, isKnownArtist, nextStep, movementStatus } from '../../engine/progress.js';
+import { salaStatus, isReviewUnlocked, needsIntro, isPathMastered, unseenArtists, isKnownArtist, nextStep, movementStatus } from '../../engine/progress.js';
 import { finishRound } from '../../engine/finish.js';
-import { seenWorks, deepStatus } from '../../engine/levels.js';
+import { seenWorks, deepStatus, approvedPending } from '../../engine/levels.js';
+import { pendingLore } from '../../engine/lore.js';
 import { stageTitle, avatarWork, seenOf, metArtistIds } from '../../engine/painters.js';
 import { avatarHtml } from '../avatar.js';
 import { DECK_LABEL } from '../deck-nav.js';
@@ -25,7 +26,7 @@ import { contrabandWork, reviewSession, REVIEW_MIN, REVIEW_TITLE } from '../../e
 import { isoWeek } from '../../engine/dates.js';
 import { mainTrait } from '../../engine/feedback.js';
 import { eyeLabel } from './medals.js';
-import { stageReturnTo, isGoalScreen, stageRoute } from '../router.js';
+import { stageReturnTo, isGoalScreen, stageRoute, tramoSlug } from '../router.js';
 import { takePlayContext } from '../play-context.js';
 import { makeSession, withSession, clearSession } from '../../state/session.js';
 
@@ -126,8 +127,26 @@ function cameFrom(ctx, branchId = '') {
 
 // «Repasar a» un pintor o una época (ui/screens/recall.js, aparte: carga sus piezas al entrar).
 export function renderRecall(ctx, el, type, id) {
-  import('./recall.js').then((m) => { if (el.isConnected) m.renderRecall(ctx, el, type, id, { play, leave }); })
-    .catch((err) => { console.error(err); leave(ctx); });
+  const target = { type: type === 'movement' ? 'movement' : 'artist', id };
+  withLore(ctx, el, target, () => import('./recall.js').then((m) => { if (el.isConnected) m.renderRecall(ctx, el, type, id, { play, leave }); })
+    .catch((err) => { console.error(err); leave(ctx); }));
+}
+
+// Preguntas de un tramo abiertas desde su cartel en el mapa (#preguntas-tramo-<slug>[--<pintor>]): al terminar, a la etapa
+// del pintor si el cartel era el paso siguiente; si no, de vuelta a donde se estaba.
+export function renderConcepts(ctx, el, slug, next = '') {
+  import('../concept-quiz.js').then(({ runConceptQuiz }) => {
+    const first = ctx.index.path.find((a) => a.section && tramoSlug(a.section) === slug);
+    const key = first?.section || '';
+    if (!key || !first || !el.isConnected) return leave(ctx);
+    const movement = ctx.index.movement(first.movementId);
+    playEra(movement.era);
+    return runConceptQuiz(ctx, el, {
+      scope: 'tramo', id: key, movement,
+      // Sin pintor detrás, de vuelta a donde se estaba (sin dejar dos mapas seguidos en el historial).
+      onEnd: () => (next ? ctx.go(stageRoute(next), { replace: true }) : ctx.prevRoute() ? history.back() : ctx.go('inicio', { replace: true })),
+    });
+  }).catch((err) => { console.error(err); leave(ctx); });
 }
 
 // --- Ronda retomada -----------------------------------------------------------
@@ -207,27 +226,49 @@ export async function renderIntro(ctx, el, movementId, { mode: asked = 'again', 
     </main>
   </div>`;
   const intro = $('.intro', el);
-  // Como paso del camino, «Saltar» va directo a lo siguiente.
+  // Como paso del camino, «Saltar» va directo a lo siguiente. Al acabar las tarjetas, «Ir a las preguntas» (no en una
+  // época compartida: no toca la partida).
   const skip = mode === 'first';
-  if (early) early.m.mountEraCards(ctx, intro, movementId, early.cards, { skip });
-  else eraCards.then(({ m, cards }) => m.mountEraCards(ctx, intro, movementId, cards, { late: true, skip })).catch((err) => console.error(err));
+  const ask = (cards) => (mode === 'shared' ? null : eraQuestions(ctx, el, movement, cards, () => { off(); markSeen(); }, proceed));
+  if (early) early.m.mountEraCards(ctx, intro, movementId, early.cards, { skip, questions: ask(early.cards) });
+  else eraCards.then(({ m, cards }) => m.mountEraCards(ctx, intro, movementId, cards, { late: true, skip, questions: ask(cards) })).catch((err) => console.error(err));
   focusHeading(el);
+  const markSeen = () => {
+    if (mode !== 'first') return;
+    const today = ctx.today();
+    ctx.store.update((s) => ({ ...s, progress: { ...s.progress, intros: { ...(s.progress.intros || {}), [movementId]: today } } }));
+  };
+  function proceed() {
+    if (onEnter) return onEnter();
+    return ctx.go('inicio');
+  }
   const off = onAction(el, {
     enter: () => {
       ctx.audio.sfx('tap');
       off();
-      if (mode === 'first') {
-        const today = ctx.today();
-        ctx.store.update((s) => ({ ...s, progress: { ...s.progress, intros: { ...(s.progress.intros || {}), [movementId]: today } } }));
-      }
+      markSeen();
       if (guest) {
         ctx.audio.unlock();
         ctx.store.update((s) => ({ ...s, onboarded: true }));
       }
-      if (onEnter) return onEnter();
-      return ctx.go('inicio');
+      return proceed();
     },
   });
+}
+
+// «Ir a las preguntas» en la última tarjeta de la época (ui/deck-nav.js `questions`), si la época tiene preguntas: salen
+// en esta pantalla y, al terminar o saltarlas, se sigue como con «Seguir» (then). before(): lo que hace «Seguir» antes.
+function eraQuestions(ctx, el, movement, cards, before, then) {
+  const questions = { ready: false, refresh: () => {} };
+  questions.go = () => import('../concept-quiz.js').then((cq) => {
+    before();
+    cq.runConceptQuiz(ctx, el, { scope: 'epoca', id: movement.id, movement, cardWorks: cq.cardWorksOf(cards), onEnd: then });
+  }).catch((err) => { console.error(err); then(); });
+  import('../concept-quiz.js').then((cq) => cq.hasConcepts('epoca', movement.id)).then((yes) => {
+    questions.ready = yes;
+    questions.refresh();
+  }).catch((err) => console.error(err));
+  return questions;
 }
 
 // Desde el medallón del mapa, la primera vez: es la parada de la época en el camino, así que cuenta como vista y «Seguir»
@@ -330,24 +371,24 @@ function gap(track) {
   return parseFloat(getComputedStyle(track).columnGap) || 0;
 }
 
-// La primera vez en el movimiento, su presentación sale como un paso más del camino, en lugar de la parada; «Seguir» la
-// cierra y continúa a la parada (venga de la guía, de «Siguiente» o del mapa). Las ramas-movimiento (Gótico, Estampa
-// japonesa) no tienen presentación propia: se entra directo.
-function withIntro(ctx, el, movementId, show) {
-  const visible = ctx.index.visibleMovements.some((m) => m.id === movementId);
-  if (visible && needsIntro(ctx.store.get().progress, ctx.index, movementId)) {
-    return renderIntro(ctx, el, movementId, { mode: 'first', onEnter: show });
-  }
-  return show();
-}
-
-// Igual con el tramo: la primera vez que se entra en uno, su cartel en tarjetas (sign-cards.js) antes del pintor;
-// «Saltar» (o «Seguir», al final) lo cierra y sigue al pintor; la X vuelve al camino. Salir de la pantalla (atrás) no continúa.
-function withTramo(ctx, el, artistId, show) {
-  if (!needsTramo(ctx.store.get().progress, ctx.index, artistId)) return show();
-  const key = ctx.index.artist(artistId).section;
+// Antes de un pintor, una sala o una época, las paradas didácticas sin ver hasta ahí (engine/lore.js): la presentación de
+// la época («Seguir») o el cartel del tramo en tarjetas («Saltar», «Seguir» en la última), una tras otra, y después el
+// destino; venga de la guía, de «Siguiente» o del mapa. Cada una cuenta como vista al abrirla, así que nunca se repite.
+// La X del cartel vuelve al camino; salir de la pantalla (atrás) no continúa. Si el cartel no llega a abrirse, se sigue
+// al destino (y vuelve a salir la próxima vez). Al final de las tarjetas del cartel, «Ir a las preguntas» las abre en esta
+// pantalla y después se sigue.
+// target: { type: 'artist' | 'sala' | 'movement', id }.
+function withLore(ctx, el, target, show) {
+  const lore = pendingLore(ctx.store.get().progress, ctx.index, target);
+  if (!lore) return show();
+  const again = () => { if (el.isConnected) withLore(ctx, el, target, show); };
+  if (lore.type === 'era') return renderIntro(ctx, el, lore.id, { mode: 'first', onEnter: again });
+  const movement = ctx.index.movement(ctx.index.artist(lore.artistId).movementId);
+  const onQuestions = (cards) => import('../concept-quiz.js')
+    .then((cq) => cq.runConceptQuiz(ctx, el, { scope: 'tramo', id: lore.key, movement, cardWorks: cq.cardWorksOf(cards), onEnd: again }))
+    .catch((err) => { console.error(err); if (el.isConnected) show(); });
   return import('../sign-cards.js')
-    .then((m) => m.openSignCards(ctx, 'tramo', key, null, { title: key, onDone: () => { if (el.isConnected) show(); }, onExit: () => { if (el.isConnected) ctx.go('inicio', { replace: true }); } }))
+    .then((m) => m.openSignCards(ctx, 'tramo', lore.key, null, { title: lore.key, onDone: again, onExit: () => { if (el.isConnected) ctx.go('inicio', { replace: true }); }, onQuestions }))
     .then((handle) => { if (!handle && el.isConnected) show(); })
     .catch((err) => { console.error(err); if (el.isConnected) show(); });
 }
@@ -383,7 +424,7 @@ export function renderStage(ctx, el, artistId, branchId = '') {
   const movement = index.movement(artist.movementId);
   const returnTo = cameFrom(ctx, branchId);
   const contextArtist = contextOf(returnTo, artistId);
-  withIntro(ctx, el, movement.id, () => withTramo(ctx, el, artistId, () => withStory(ctx, el, artistId, 1, (shown, fromStory) => {
+  withLore(ctx, el, { type: 'artist', id: artistId }, () => withStory(ctx, el, artistId, 1, (shown, fromStory) => {
     // Una de las preguntas de repaso, de un pintor dominado hace días (sin anunciarlo).
     const review = contrabandWork(ctx.store.get().progress, index, artistId, ctx.today());
     const seen = [...seenWorks(ctx.store.get().progress, artistId)];
@@ -408,7 +449,7 @@ export function renderStage(ctx, el, artistId, branchId = '') {
       carouselLabel: `Obras de ${artist.short || artist.name}`,
       onPractice: start,
     });
-  }, { look: artist.hint, returnTo })));
+  }, { look: artist.hint, returnTo }));
 }
 
 // --- Nivel «a fondo» de un pintor: la historia de su etapa y la ronda (no toca la parada del camino) ---
@@ -422,13 +463,14 @@ export function renderDeep(ctx, el, artistId, level) {
   const movement = index.movement(artist.movementId);
   const returnTo = cameFrom(ctx);
   const contextArtist = contextOf(returnTo, artistId);
-  withStory(ctx, el, artistId, level, (shown) => {
+  withLore(ctx, el, { type: 'artist', id: artistId }, () => withStory(ctx, el, artistId, level, (shown) => {
     const progress = ctx.store.get().progress;
     const met = metArtistIds(progress, index);
-    const plan = planStage(index, artistId, randomSeed(), { level, seen: [...seenWorks(progress, artistId)], shown, met });
+    const pending = approvedPending(progress, index, artistId, level).map((w) => w.id);
+    const plan = planStage(index, artistId, randomSeed(), { level, seen: [...seenWorks(progress, artistId)], pending, shown, met });
     playEra(movement.era);
     ctx.setCleanup(play(ctx, el, { plan, accent: movement.accent, title: stageTitle(artist, stage), kind: 'stage', extra: { artistId, level }, shareTopic: `${artist.name}, ${stageTitle(artist, stage)}`, returnTo, contextArtist }));
-  }, { returnTo }); // sin la pista del nivel 1: cada «a fondo» trae su «Fíjate en…»
+  }, { returnTo })); // sin la pista del nivel 1: cada «a fondo» trae su «Fíjate en…»
 }
 
 // --- Sala de movimiento (sin pintores con etapa) ---------------------------------
@@ -438,7 +480,7 @@ export function renderSala(ctx, el, movementId) {
   const movement = index.movement(movementId);
   if (!movement || !index.isSala(movementId)) return leave(ctx);
   if (salaStatus(ctx.store.get().progress, index, movementId) === 'locked') return leave(ctx, 'Aún no está abierta');
-  withIntro(ctx, el, movementId, () => {
+  withLore(ctx, el, { type: 'sala', id: movementId }, () => {
     const plan = planSala(index, movementId, randomSeed());
     if (!plan || plan.questions.length < 4) return ctx.go('inicio');
     playEra(movement.era);
@@ -469,10 +511,12 @@ export function renderMovementReview(ctx, el, movementId) {
   const movement = index.movement(movementId);
   if (!movement) return leave(ctx);
   if (!isReviewUnlocked(ctx.store.get().progress, index, movementId)) return leave(ctx, 'Aún no está abierto');
-  const plan = planMovementReview(index, movementId, randomSeed(), { met: metArtistIds(ctx.store.get().progress, index) });
-  if (!plan.questions.length) return ctx.go('inicio');
-  playEra(movement.era);
-  ctx.setCleanup(play(ctx, el, { plan, accent: movement.accent, title: `Prueba de época · ${movement.name}`, kind: 'review', extra: { movementId }, shareTopic: movement.name }));
+  withLore(ctx, el, { type: 'movement', id: movementId }, () => {
+    const plan = planMovementReview(index, movementId, randomSeed(), { met: metArtistIds(ctx.store.get().progress, index) });
+    if (!plan.questions.length) return ctx.go('inicio');
+    playEra(movement.era);
+    ctx.setCleanup(play(ctx, el, { plan, accent: movement.accent, title: `Prueba de época · ${movement.name}`, kind: 'review', extra: { movementId }, shareTopic: movement.name }));
+  });
 }
 
 // --- Repasar: la sesión automática (fallados, pintor a medias, vencidos, apagado y relleno) -------------

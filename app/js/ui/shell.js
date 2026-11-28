@@ -4,7 +4,6 @@ import { esc } from './dom.js';
 import { icons, logoMark } from './icons.js';
 import { tinySrc, smallSrc } from './art.js';
 import { visibleStreak, todayXp, normalizeGoal } from '../engine/progress.js';
-import { hasReview, reviewPending } from '../engine/review.js';
 
 // Anillo de la meta diaria (XP de hoy / meta). size en px.
 export function goalRing(done, goal, size = 30, inner = '') {
@@ -61,35 +60,16 @@ export function cuadroChip(today, record, work) {
   return `<a class="chip chip-cuadro" href="${href}" aria-label="${label}"><span class="chip-pill"><span class="chip-cuadro-img" style="${bg}"></span><span class="chip-dot" aria-hidden="true"></span></span></a>`;
 }
 
-// Estado del botón «Repasar»: null si aún no existe (menos de 3 cuadros vistos; nunca con candado) o { pending }.
-export function reviewState(ctx) {
-  if (!ctx.index) return null;
-  const p = ctx.store.get().progress;
-  if (!hasReview(p, ctx.index)) return null;
-  return { pending: reviewPending(p, ctx.index, ctx.today()) };
-}
-
-// «Repasar»: en la cabecera de todas las pantallas, entre la racha y el Cuadro del día (la puerta de calidad lo prefirió a una
-// píldora en el mapa: el mismo sitio en todas, pareja del Cuadro del día y sin tapar el camino). Botón redondo con ↻, como el
-// del Cuadro del día; con algo pendiente, el punto coral (sin número).
-// showDot: false cuando ya hay otro punto en la cabecera (el del Cuadro del día pendiente): un solo aviso a la vez.
-export function reviewChip(review, showDot = true) {
-  if (!review) return '';
-  return `<a class="chip chip-review" href="#repaso" aria-label="Repasar${review.pending ? ', hay cuadros pendientes' : ''}"><span class="chip-pill">${icons.repeat(20)}<span class="chip-review-text" aria-hidden="true">Repasar</span>${review.pending && showDot ? '<span class="chip-dot" aria-hidden="true"></span>' : ''}</span></a>`;
-}
-
 // Cuadro de hoy (main.js lo sabe cuando ha llegado data/dia/index.json).
 const today0 = (ctx) => (typeof ctx.cuadroToday === 'function' ? ctx.cuadroToday() : null);
 
 export function topBar(ctx) {
   const state = ctx.store.get();
   const p = state.progress;
-  const cuadroDone = Boolean(p.cuadros?.[ctx.dailyDay()]);
   return `<header class="topbar">
     <a class="brand" href="#inicio" aria-label="Sfumato, inicio">${logoMark(30)}<span>Sfumato</span></a>
     <div class="topbar-stats">
       ${headerStreakChip(ctx)}
-      ${reviewChip(reviewState(ctx), cuadroDone)}
       ${cuadroChip(today0(ctx), p.cuadros?.[ctx.dailyDay()], ctx.index && today0(ctx) ? ctx.index.artwork(today0(ctx).artwork) : null)}
     </div>
   </header>`;
