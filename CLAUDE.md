@@ -23,8 +23,10 @@ empezar: tiene el estado, las decisiones tomadas y la lista de pendientes en ord
 
 - Cada novedad se sube a producción en cuanto está hecha, sin pedir permiso: María la prueba en tiempo real desde el
   móvil y da feedback. Aún no hay usuarios.
-- Producción es **Cloudflare Pages** (proyecto `sfumato`, gratis), conectado al repo: cada push a `main` construye
-  (`bash tools/fetch_images.sh app/img`) y publica `app/` solo, en ~4 min. No hay que lanzar nada. Cabeceras en
+- Producción es **Cloudflare Pages** (proyecto `sfumato`, gratis) y se publica sola en cada push a `main` que toque
+  `app/` o `tools/`: no hay que lanzar nada. Lo hace GitHub Actions (`.github/workflows/despliegue.yml`: construye con
+  `bash tools/fetch_images.sh app/img` y sube `app/` con `wrangler pages deploy`) en cuanto existe el secreto
+  `CLOUDFLARE_API_TOKEN`; hasta entonces, la integración de Git de Pages (máx. 500 construcciones al mes). Cabeceras en
   `app/_headers`. Render (`sfumato-arte`) queda parado, sin autodespliegue. Aprobado por María 28/11.
 - Pruebas justas: `node --test tests/` antes de publicar; el e2e completo solo cuando el cambio lo
   pida. María hace las pruebas de estrés a mano.

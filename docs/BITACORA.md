@@ -527,11 +527,15 @@ general en `tests/itinerario.test.js`.
 
 - Render se quedó sin minutos de construcción del mes y producción seguía en 9b97455. María aprobó pasar a Cloudflare
   Pages (gratis, mismo dominio).
-- Proyecto `sfumato` con la integración nativa de Pages con GitHub (la app de Cloudflare ya tenía acceso al repo): cada
-  push a `main` construye (`bash tools/fetch_images.sh app/img`) y publica `app/` solo, en ~4 min. Se descartó construir
-  en GitHub Actions con `wrangler`: pedía guardar un token de Cloudflare como secreto del repo, un paso a mano para María;
-  así no hace falta ninguno. La caché de `tools/build_cache.py` no se conserva en Pages (se pinta todo cada vez), y aun
-  así cabe de sobra.
+- Proyecto `sfumato`, creado con el conector de Cloudflare y conectado al repo con la integración de Git de Pages (la
+  app de Cloudflare ya tenía acceso): primer despliegue en ~4 min, 7.067 archivos; comprobado con Playwright (portada,
+  imágenes, atlas, HD, service worker y arranque sin red).
+- Problema: el plan gratis de Pages da 500 construcciones de Git al mes y main recibe cientos de commits al día. Solución:
+  `.github/workflows/despliegue.yml` construye en GitHub Actions (gratis en repo público) y sube con `wrangler pages
+  deploy`, que no gasta construcciones; agrupa pushes seguidos y guarda la caché de `tools/build_cache.py` con
+  `actions/cache`. Necesita el secreto `CLOUDFLARE_API_TOKEN`, que tiene que crear María (el conector no puede crear
+  tokens). Mientras no esté, publica la integración de Git, limitada a cambios en `app/*` y `tools/*` y sin vistas
+  previas; el flujo la apaga solo en su primera subida.
 - `app/_headers` porta las cabeceras de `render.yaml`; `app/404.html` da 404 a lo que no existe.
 - DNS: el CNAME `sfumato` de la zona dibulios.com (Cloudflare) apunta a `sfumato.pages.dev`, con proxy. Render queda
   sin autodespliegue y sin borrar. Supabase no cambia: el dominio es el mismo.

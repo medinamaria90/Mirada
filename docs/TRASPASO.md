@@ -30,13 +30,22 @@ Documento para el agente que continúa el proyecto en Claude Code. Las reglas pe
 ## 1 bis. Dominio y despliegue
 
 - **Dominio:** dibulios.com, registrado y gestionado en Cloudflare (cuenta de María; su DNS NO está en WordPress.com).
-- **Producción (desde el 28/11): Cloudflare Pages**, proyecto `sfumato` (https://sfumato.pages.dev), conectado al repo
-  de GitHub con la integración nativa de Pages: cada push a `main` construye con `bash tools/fetch_images.sh app/img`
-  (imagen de construcción v3) y publica `app/` (~7.000 archivos; ~4 min en total). Ramas que no son `main`: sin vistas
-  previas. Cabeceras en `app/_headers` (no-cache para código, estilos, datos y páginas, como en Render) y `app/404.html`
-  (sin ella Pages devolvería la portada con 200 para lo que no existe). Pages quita el `.html` de las URL con una
-  redirección 308 (`/privacidad.html` → `/privacidad`): funciona igual. Se gestiona con el conector de Cloudflare
-  (API de Pages: despliegues, registros de construcción).
+- **Producción (desde el 28/11): Cloudflare Pages**, proyecto `sfumato` (https://sfumato.pages.dev). Se publica solo
+  en cada push a `main` que toque `app/` o `tools/`, de una de dos formas:
+  - **GitHub Actions** (`.github/workflows/despliegue.yml`), la definitiva: construye con `bash tools/fetch_images.sh
+    app/img` (caché de `tools/build_cache.py` en `actions/cache`) y sube `app/` con `wrangler pages deploy`; agrupa
+    pushes seguidos (uno en marcha y uno esperando). Las subidas con wrangler no gastan construcciones de Pages. Solo
+    actúa si existe el secreto del repo `CLOUDFLARE_API_TOKEN` (token con «Cloudflare Pages: Edit»), que tiene que
+    crear María (el conector de Cloudflare no puede crear tokens ni hay herramienta para secretos de GitHub). En su
+    primera subida apaga solo las construcciones de Git de Pages.
+  - **Integración de Git de Pages**, provisional mientras no esté el secreto: Pages construye con el mismo comando
+    (~4 min, imagen v3, sin caché) y salta las construcciones que se quedan viejas en cola. Ojo: el plan gratis da
+    **500 construcciones al mes** y main recibe cientos de commits al día; por eso solo se construye si cambia
+    `app/*` o `tools/*`, y las ramas que no son `main` no generan vistas previas.
+  `app/_headers` lleva las cabeceras (no-cache para código, estilos, datos y páginas, como en Render) y `app/404.html`
+  da 404 a lo que no existe (sin ella Pages devolvería la portada con 200). Pages quita el `.html` de las URL con una
+  redirección 308 (`/privacidad.html` → `/privacidad`): funciona igual. Todo se gestiona con el conector de Cloudflare
+  (API de Pages: despliegues, registros de construcción, ajustes del proyecto). ~7.000 archivos (límite 20.000).
 - **DNS:** CNAME `sfumato` → `sfumato.pages.dev`, con proxy de Cloudflare; Pages emite el certificado.
 - **Render (parado):** static site `sfumato-arte` (`srv-dc309qd6e07s738cruo0`), sin autodespliegue, se quedó en
   9b97455 al acabarse los minutos de construcción del mes. No se ha borrado; `render.yaml` sigue en el repo por él.

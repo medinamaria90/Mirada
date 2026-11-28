@@ -1,0 +1,81 @@
+# Producción: construye la app y la sube a Cloudflare Pages (proyecto «sfumato», sfumato.dibulios.com) en cada push a
+# main que toque app/ o tools/. Los pushes seguidos se agrupan: como mucho uno en marcha y uno esperando (el último).
+# Las subidas con wrangler no gastan las 500 construcciones al mes del plan gratis de Pages, y GitHub Actions es gratis
+# en un repo público. Necesita el secreto CLOUDFLARE_API_TOKEN (permiso «Cloudflare Pages: Edit»); sin él no hace nada
+# y Pages sigue construyendo por su cuenta con la integración de Git. Con él, tras subir, apaga esas construcciones.
+name: Despliegue
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'tools/**', '.github/workflows/despliegue.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: produccion
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CLOUDFLARE_ACCOUNT_ID: 073859e67c1ae37a38f42aab644074be
+  PROYECTO: sfumato
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: ¿Hay token de Cloudflare?
+        id: token
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then echo "hay=1" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Sin secreto CLOUDFLARE_API_TOKEN: publica la integración de Git de Pages."; fi
+
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.hay == '1'
+
+      - uses: actions/setup-python@v5
+        if: steps.token.outputs.hay == '1'
+        with:
+          python-version: '3.12'
+
+      - name: Caché de construcción (atlas e imágenes para compartir)
+        if: steps.token.outputs.hay == '1'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/sfumato-build
+          key: sfumato-build-${{ github.run_id }}
+          restore-keys: sfumato-build-
+
+      - name: Imágenes, atlas y vistas previas
+        if: steps.token.outputs.hay == '1'
+        env:
+          MIRADA_BUILD_CACHE: ${{ runner.temp }}/sfumato-build
+        run: |
+          python -m pip install --quiet pillow
+          bash tools/fetch_images.sh app/img
+          echo "archivos: $(find app -type f | wc -l)"
+
+      - name: Subir a Cloudflare Pages
+        if: steps.token.outputs.hay == '1'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          npx --yes wrangler@4.159.0 pages deploy app --project-name="$PROYECTO" --branch=main \
+            --commit-hash="$GITHUB_SHA" --commit-message="$(git log -1 --format=%s | head -c 300)" --commit-dirty=false
+
+      - name: Apagar las construcciones de Git de Pages (ya publica este flujo)
+        if: steps.token.outputs.hay == '1'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROYECTO"
+          src=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" | jq '.result.source')
+          if [ "$(echo "$src" | jq '.config.production_deployments_enabled')" = "false" ]; then echo "Ya estaban apagadas."; exit 0; fi
+          body=$(echo "$src" | jq '{source: (. | .config.production_deployments_enabled = false)}')
+          curl -fsS -X PATCH -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" \
+            --data "$body" "$api" | jq '.success'
