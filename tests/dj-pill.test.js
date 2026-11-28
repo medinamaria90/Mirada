@@ -15,7 +15,7 @@ const CODE = '1612';
 const STATE = { version: 4, onboarded: true,
   progress: { xp: 300, artists: {}, salas: {}, intros: { renacimiento: '2026-11-20' }, reviews: {}, srs: {}, collection: {}, medals: {},
     streak: { current: 2, best: 2, last: '2026-11-25', graceOn: null, days: [] },
-    stats: { answered: 20, correct: 18, newCorrect: 10, rounds: 3 }, daily: {}, weekly: {}, challenges: { played: 0 }, xpByDay: {} },
+    stats: { answered: 20, correct: 18, newCorrect: 10, rounds: 3 }, daily: {}, weekly: {}, xpByDay: {} },
   settings: { music: true, sfx: false, volume: 0.6, reducedMotion: false, dailyGoal: 50 }, session: {} };
 
 test('afinar música: la barra se ve en el mapa tras entrar con el código', {

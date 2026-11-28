@@ -10,7 +10,6 @@ import { stageTitle } from '../app/js/engine/painters.js';
 import { ringLevels } from '../app/js/engine/level-ring.js';
 import { buildIndex } from '../app/js/engine/catalog.js';
 import { hasMovementReview } from '../app/js/engine/progress.js';
-import { isoWeek, dayKey } from '../app/js/engine/dates.js';
 import { madridDayKey } from '../app/js/engine/dates.js';
 
 const require = createRequire(import.meta.url);
@@ -25,7 +24,6 @@ const catalog = JSON.parse(readFileSync(process.argv[3] || new URL('../app/data/
 const out = process.argv[4] || '/home/claude/mirada/docs/screens';
 const prefix = process.argv[5] ?? 'o9-';
 const SMOKE = process.env.MIRADA_E2E_MODE === 'smoke';
-let challengeText = '';
 let dailyText = '';
 mkdirSync(out, { recursive: true });
 
@@ -852,7 +850,7 @@ function seededState({ upTo = 0, mastered = true, xp = 900, extra = {} } = {}) {
     progress: {
       xp, artists, salas, intros, signs, reviews: {}, srs: {}, collection: {}, medals,
       streak: { current: 0, best: 0, last: null, graceOn: null, days: [] },
-      stats: { answered: 0, correct: 0, newCorrect: 0, rounds: 0 }, daily: {}, weekly: {}, challenges: { played: 0 }, xpByDay: {}, ...extra,
+      stats: { answered: 0, correct: 0, newCorrect: 0, rounds: 0 }, daily: {}, weekly: {}, xpByDay: {}, ...extra,
     },
     settings: { music: true, sfx: true, volume: 0.6, reducedMotion: false, dailyGoal: 50 },
     session: {},
@@ -1833,10 +1831,6 @@ if (SMOKE) {
 }
 // Del recorrido completo en adelante (no entra en el modo humo).
 if (!SMOKE) {
-// Retar a un amigo
-await page.click('[data-action="share"]');
-await page.waitForTimeout(300);
-challengeText = await page.evaluate(() => navigator.clipboard.readText());
 // La primera ronda cumple la meta del día (50 XP): ficha «Meta · Cumplida», sin siguiente etapa (la enseña el mapa) ni
 // otras llamadas a seguir jugando. Se sigue por el enlace de la etapa.
 const second = index.steps[1];
@@ -2019,22 +2013,6 @@ await page.waitForTimeout(400);
 check(await page.locator('.pf-medal.is-got .medal-thumb img').count() >= 1, 'medalla sin miniatura del atlas');
 await shot(page, '19-medallas');
 
-// ---------------------------------------------------------------- Reto de etapa sin conocer al pintor
-const url = challengeText.split('\n').pop();
-const friend = await browser.newContext(ctxOpts);
-const fpage = await friend.newPage();
-watch(fpage, 'amigo');
-await fpage.goto(url);
-await fpage.waitForSelector('[data-action="accept"]');
-await shot(fpage, '20-reto-amigo');
-await audit(fpage, '390 reto amigo');
-await fpage.click('[data-action="accept"]');
-await fpage.waitForSelector('.look-first');
-check(/Fíjate|Mira/i.test(await fpage.locator('.look-first .hint').innerText()), 'la pantalla previa no enseña el rasgo');
-await shot(fpage, '21-reto-fijate');
-await playRound(fpage, { wrongAt: [0] });
-await shot(fpage, '22-reto-amigo-fin', true);
-
 // ---------------------------------------------------------------- Movimiento completo: sello y medalla que se estampa
 const mov = index.visibleMovements.find((m) => !index.isSala(m.id) && index.stageArtists(m.id).length >= 2);
 const lastOfMov = index.stepsOf(mov.id).at(-1);
@@ -2156,11 +2134,7 @@ await audit(dpage0, '390 reto semanal fin');
 await dpage0.click('[data-action="share"]');
 await dpage0.waitForTimeout(300);
 const weeklyText = await dpage0.evaluate(() => navigator.clipboard.readText());
-const weekNow = await dpage0.evaluate(() => {
-  const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' });
-  return f.format(new Date());
-});
-check(weeklyText.includes(`#reto-${isoWeek(weekNow).compact}-13`) && weeklyText.includes('Reto semanal'), `texto del reto semanal: ${weeklyText}`);
+check(weeklyText.includes('13/15') && weeklyText.includes('Reto semanal') && !weeklyText.includes('#reto-'), `texto del reto semanal: ${weeklyText}`);
 await dpage0.click('[data-action="done"]');
 await dpage0.waitForSelector('.path');
 check(JSON.parse(await dpage0.evaluate(() => JSON.stringify(Object.values(JSON.parse(localStorage.getItem('mirada.state')).progress.weekly))))[0]?.score === 13, 'el reto semanal no guarda su resultado');
@@ -2340,7 +2314,7 @@ const toastOk = async (pg, label, text = 'Ese enlace no vale') => {
   const t = await pg.evaluate(() => { const e = document.getElementById('toast'); const r = e.getBoundingClientRect(); return { on: e.classList.contains('is-on'), text: e.textContent, role: e.getAttribute('role'), live: e.getAttribute('aria-live'), hidden: e.hidden, op: getComputedStyle(e).opacity, h: r.height }; });
   check(t.on && t.text.includes(text) && t.role === 'status' && t.live === 'polite' && !t.hidden && t.h > 0, `${label}: sin aviso visible/anunciado ${JSON.stringify(t)}`);
 };
-for (const bad of ['reto-zzz', 'reto-d20991231-3', 'reto-d90261124-9', 'etapa-nope', 'cosa-rara', 'galeria-nope', 'reto-w209901-3']) {
+for (const bad of ['reto-zzz', 'etapa-nope', 'cosa-rara', 'galeria-nope']) {
   const fresh = await badCtx.newPage();
   watch(fresh, `enlace ${bad}`);
   await fresh.goto(`${base}#${bad}`);
@@ -2357,10 +2331,9 @@ for (const bad of ['reto-zzz', 'reto-d20991231-3', 'reto-d90261124-9', 'etapa-no
 await bpage.goto(`${base}#reto-zzz`);
 await bpage.reload();
 await toastOk(bpage, 'recarga tras enlace roto');
-// Puntuación imposible para la ronda
-await bpage.goto(`${base}#reto-d20261123-99`);
-await toastOk(bpage, 'reto con 99 aciertos');
-check(bpage.url().endsWith('#inicio'), 'reto con 99 aciertos aceptado');
+// Enlace de reto de un amigo (ya no existe): lleva a la portada sin error.
+await bpage.goto(`${base}#reto-s1x2-5`);
+await bpage.waitForSelector('.path');
 // Etapa cerrada por enlace: aviso distinto
 await bpage.goto(`${base}#etapa-${index.path.at(-1).id}`);
 await toastOk(bpage, 'etapa cerrada', 'Aún no');
@@ -2608,23 +2581,6 @@ for (const scheme of ['light', 'dark']) {
       check(!/cuadros? vistos?|pintores? que reconoces|Mi museo/i.test(await p7.locator('.pf-layout').innerText()), `[${tag}] el perfil repite lo que ya está en la Colección`);
       await shot(p7, `perfil-${tag}`);
       await c7.close();
-      // Reto semanal aceptado por un jugador nuevo: aviso breve, sin bloquear.
-      const n7 = await browser.newContext({ ...ctxOpts, viewport: { width, height: width === 390 ? 844 : 640 }, colorScheme: scheme });
-      const q7 = await n7.newPage();
-      watch(q7, `o7-nuevo-${tag}`);
-      const wk = isoWeek(dayKey(new Date())).compact;
-      await q7.goto(`${base}#reto-${wk}-9`);
-      await q7.waitForSelector('[data-action="accept"]');
-      check(/Salen pintores que aún no has visto/.test(await q7.locator('.welcome-note').innerText()), `[${tag}] el reto no avisa de pintores no vistos`);
-      await shot(q7, `reto-nuevo-${tag}`);
-      await audit(q7, `o7 ${tag} reto nuevo`);
-      if (width === 390 && scheme === 'light') {
-        await q7.click('[data-action="accept"]');
-        await playRound(q7, { wrongAt: [0, 1, 2, 3, 4] });
-        const stats = await q7.evaluate(() => JSON.parse(localStorage.getItem('mirada.state')).progress.stats);
-        check(stats.answered === 0, `el reto con pintores no vistos cuenta para la precisión: ${JSON.stringify(stats)}`);
-      }
-      await n7.close();
     }
   }
 }
@@ -3231,5 +3187,5 @@ for (const scheme of ['light', 'dark']) {
 }
 
 await browser.close();
-console.log(JSON.stringify({ shots: shots.length, boot, budget: BOOT_BUDGET, audits: { contrastScreens: audits.contrast, targetScreens: audits.targets }, problems, notes, challengeText, dailyText }, null, 2));
+console.log(JSON.stringify({ shots: shots.length, boot, budget: BOOT_BUDGET, audits: { contrastScreens: audits.contrast, targetScreens: audits.targets }, problems, notes, dailyText }, null, 2));
 process.exitCode = problems.length ? 1 : 0;

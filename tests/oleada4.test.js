@@ -12,8 +12,6 @@ import {
 } from '../app/js/engine/questions.js';
 import { planStage, stepDifficulty, MIN_ROUND, FIRST_STAGE_ROUND, ROUND_SPAN } from '../app/js/engine/planner.js';
 import { planFree } from '../app/js/engine/daily.js';
-import { tokenForRound, encodeChallenge, decodeChallenge } from '../app/js/engine/challenge.js';
-import { planChallenge } from '../app/js/engine/daily.js';
 import { feedbackFor, mainTrait, artistLines } from '../app/js/engine/feedback.js';
 import { emptyProgress, levelFor, levelAt, LEVELS, todayXp, normalizeGoal, DEFAULT_GOAL, GOAL_OPTIONS, hasMovementReview, isReviewUnlocked, pathProgress, isPathComplete, movementStatus } from '../app/js/engine/progress.js';
 import { finishRound } from '../app/js/engine/finish.js';
@@ -293,8 +291,6 @@ test('camino completo: progreso global y ronda libre reproducible por enlace', (
   assert.equal(pathProgress(p, index).mastered, index.steps.length);
   const free = planFree(index, 777);
   assert.equal(free.questions.length, 10);
-  const dec = decodeChallenge(encodeChallenge(tokenForRound(index, free), 6));
-  assert.deepEqual(planChallenge(index, dec).questions, free.questions);
 });
 
 // --- Reto diario por el día de Madrid ----------------------------------------------------

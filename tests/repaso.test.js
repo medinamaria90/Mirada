@@ -355,7 +355,7 @@ test('logros: como mucho tres a la vista; con más, dos y «+N» con el resto oc
   const three = chipsHtml(roundChips(big, { events }));
   assert.equal((three.match(/class="res-chip"/g) || []).length, CHIPS_SHOWN);
   assert.doesNotMatch(three, / hidden>|data-chips="more"/);
-  const five = chipsHtml(roundChips(big, { events, otherMedals: [{ id: 'new-1' }, { id: 'challenge-1' }] }));
+  const five = chipsHtml(roundChips(big, { events, otherMedals: [{ id: 'new-1' }, { id: 'daily-1' }] }));
   assert.equal((five.match(/ hidden>/g) || []).length, 2, 'dos medallas van en una sola ficha');
   assert.match(five, /data-chips="more" aria-label="Ver 2 más"><strong>\+2<\/strong>/);
   assert.match(five, /aria-label="2 medallas nuevas: Primer cuadro nuevo, [^"]+"/);

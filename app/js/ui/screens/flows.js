@@ -1,5 +1,5 @@
 // Flujos de juego: etapa de pintor, sala de movimiento, intro de movimiento, repasos,
-// reto semanal, reto de un amigo y ronda retomada (el Cuadro del día va en ui/screens/cuadro-dia.js).
+// reto semanal y ronda retomada (el Cuadro del día va en ui/screens/cuadro-dia.js).
 
 import { esc, onAction, accentStyle, defaultAccent, focusHeading, announce, $, $$ } from '../dom.js';
 import { icons } from '../icons.js';
@@ -11,9 +11,8 @@ import { playEra } from '../audio-bridge.js';
 import { randomSeed } from '../../engine/rng.js';
 import { planStage, planMovementReview, planReviewSession, planSala, salaLearnWorks } from '../../engine/planner.js';
 import { knownArtists } from '../../engine/chrono.js';
-import { planFree, planWeekly, planChallenge, dailyGrid, shareText } from '../../engine/daily.js';
-import { encodeChallenge } from '../../engine/challenge.js';
-import { salaStatus, isReviewUnlocked, needsIntro, isPathMastered, unseenArtists, isKnownArtist, nextStep, movementStatus } from '../../engine/progress.js';
+import { planFree, planWeekly, dailyGrid, shareText } from '../../engine/daily.js';
+import { salaStatus, isReviewUnlocked, needsIntro, isPathMastered, isKnownArtist, nextStep, movementStatus } from '../../engine/progress.js';
 import { finishRound } from '../../engine/finish.js';
 import { knownWorks, deepStatus, approvedPending } from '../../engine/levels.js';
 import { pendingLore } from '../../engine/lore.js';
@@ -24,7 +23,6 @@ import { playStatusFrom } from '../../engine/branches.js';
 import { falladoQuestion } from '../../engine/fallados.js';
 import { contrabandWork, reviewSession, REVIEW_MIN, REVIEW_TITLE } from '../../engine/review.js';
 import { isoWeek } from '../../engine/dates.js';
-import { mainTrait } from '../../engine/feedback.js';
 import { eyeLabel } from './medals.js';
 import { stageReturnTo, isGoalScreen, stageRoute, tramoSlug, eraPageRoute } from '../router.js';
 import { eraPageOpen } from '../../engine/era-page.js';
@@ -57,12 +55,12 @@ function planMeta(plan) {
   return { kind: plan.kind, seed: plan.seed, artistId: plan.artistId, movementId: plan.movementId, date: plan.date, week: plan.week, level: plan.level, started: plan.started };
 }
 
-// Rondas que no llevan al final un cuadro fallado antes: los retos con un amigo y el semanal (iguales
+// Rondas que no llevan al final un cuadro fallado antes: el semanal (igual
 // para todos) y el repaso (ya lleva los fallados entre sus preguntas).
-const NO_EXTRA = new Set(['challenge', 'weekly', 'srs']);
+const NO_EXTRA = new Set(['weekly', 'srs']);
 
 // «No lo sé» solo en el modo aprender: camino y ramas (stage), salas, Prueba de época (review), repasos (srs) y «Repasar a…».
-// Nunca en los retos (semanal, con un amigo, ronda libre): allí sería una ventaja.
+// Nunca en los retos (semanal, ronda libre): allí sería una ventaja.
 export const DUNNO_KINDS = new Set(['stage', 'sala', 'review', 'srs', 'recall']);
 
 // Tipo de la sesión anterior terminada (en memoria, sin tocar el estado): el siguiente paso nunca propone dos repasos
@@ -78,9 +76,9 @@ function falladoExtras(ctx, kind, plan) {
 
 // Ejecuta una ronda y la guarda tras cada respuesta para poder retomarla (state/session.js).
 export function play(ctx, el, opts) {
-  const { plan, accent, title, kind, extra = {}, friendScore = null, shareTopic = '', resume = null, returnTo = null, contextArtist = '' } = opts;
+  const { plan, accent, title, kind, extra = {}, shareTopic = '', resume = null, returnTo = null, contextArtist = '' } = opts;
   const home = returnTo || 'inicio';
-  const meta = { route: opts.route || currentRoute(), title, accent, kind, extra, friendScore, shareTopic, plan: planMeta(plan) };
+  const meta = { route: opts.route || currentRoute(), title, accent, kind, extra, shareTopic, plan: planMeta(plan) };
   const questions = resume ? resume.round.queue.map((it) => it.q) : plan.questions;
   // La hoja del resultado se pide al empezar: cuando acaba la ronda ya está (sin destello sin estilos).
   const resultCss = loadCss('css/resultado.css');
@@ -101,12 +99,12 @@ export function play(ctx, el, opts) {
     onBackAfterDone: () => ctx.go(home, { replace: true }),
     onDone: (summary) => {
       const before = ctx.store.get().progress;
-      const outcome = complete(ctx, { kind, ...extra, answers: summary.answers, firstTry: summary.firstTry, challenge: friendScore != null });
+      const outcome = complete(ctx, { kind, ...extra, answers: summary.answers, firstTry: summary.firstTry });
       const prevKind = lastKind;
       lastKind = kind;
       const goalJustMet = outcome.events.some((e) => e.type === 'goal');
       resultCss.then(() => renderResult(ctx, el, {
-        plan, outcome, title, accent, firstTry: summary.firstTry, friendScore, shareTopic, branchId: extra.branchId, before, prevKind, goalJustMet,
+        plan, outcome, title, accent, firstTry: summary.firstTry, shareTopic, branchId: extra.branchId, before, prevKind, goalJustMet,
         origin: isGoalScreen(returnTo) ? returnTo : '', contextArtist,
       }));
     },
@@ -165,7 +163,6 @@ export function resumeSession(ctx, el, session) {
     title: session.title,
     kind: session.kind,
     extra: session.extra,
-    friendScore: session.friendScore,
     shareTopic: session.shareTopic,
     returnTo: stageReturnTo(session.extra?.branchId, ''),
     resume: { round: session.round, answers: session.answers, xpLive: session.xpLive, freshIntroShown: session.freshIntroShown },
@@ -588,114 +585,8 @@ function renderWeeklyDone(ctx, el, plan, done) {
     home: () => { ctx.audio.sfx('tap'); ctx.go('inicio'); },
     share: () => {
       ctx.audio.sfx('tap');
-      const token = `w${plan.week.replace('-W', '')}`;
-      const url = `${location.href.split('#')[0]}#${encodeChallenge(token, done.score)}`;
+      const url = location.href.split('#')[0];
       copyText(el, shareText({ title: gridTitle(plan), score: done.score, total: done.total, grid: dailyGrid(firstTry), url }));
-    },
-  });
-}
-
-// --- Reto de un amigo -------------------------------------------------------
-
-export function renderChallenge(ctx, el, challenge) {
-  const { index } = ctx;
-  const plan = planChallenge(index, challenge);
-  if (!plan || plan.questions.length < 4) {
-    ctx.store.update((s) => (s.onboarded ? s : { ...s, onboarded: true }));
-    return leave(ctx);
-  }
-  const total = plan.questions.length;
-  const topic = plan.kind === 'stage' ? index.artist(plan.artistId).name
-    : plan.kind === 'review' || plan.kind === 'sala' ? index.movement(plan.movementId).name
-      : plan.kind === 'weekly' ? 'Reto semanal' : 'Ronda variada';
-  const accent = plan.kind === 'stage' ? index.movementOf(plan.artistId).accent
-    : plan.kind === 'review' || plan.kind === 'sala' ? index.movement(plan.movementId).accent : defaultAccent();
-  const friendScore = Math.min(challenge.score, total);
-  // Reto de todo el camino con pintores que aún no ha visto: se avisa (sin bloquear) y esas preguntas
-  // no cuentan para su precisión.
-  const unseen = ['weekly', 'general'].includes(plan.kind)
-    && unseenArtists(ctx.store.get().progress, index, plan.questions).length > 0;
-  el.innerHTML = `<div class="welcome welcome-duel" style="${accentStyle(accent)}">
-    <main class="welcome-body" id="main">
-      <span class="duel-badge">${icons.duel(30)}</span>
-      <p class="kicker">Te han retado</p>
-      <h1 class="welcome-title welcome-title-sm">${friendScore} de ${total}</h1>
-      <p class="welcome-line">Tu amigo acertó ${friendScore} en «${esc(topic)}». ¿Lo superas?</p>
-      ${unseen ? `<p class="welcome-note">${icons.eye(18)}<span>Salen pintores que aún no has visto</span></p>` : ''}
-      <button class="btn btn-primary btn-wide" data-action="accept" data-primary>Aceptar el reto</button>
-      <button class="btn btn-ghost btn-wide" data-action="home">Ahora no</button>
-    </main>
-  </div>`;
-  focusHeading(el);
-  announce(`Te han retado: ${friendScore} de ${total}`);
-  const offLanding = onAction(el, {
-    home: () => {
-      ctx.audio.unlock();
-      ctx.store.update((s) => (s.onboarded ? s : { ...s, onboarded: true }));
-      ctx.go('inicio');
-    },
-    accept: () => {
-      offLanding();
-      ctx.audio.unlock();
-      ctx.audio.sfx('tap');
-      ctx.store.update((s) => (s.onboarded ? s : { ...s, onboarded: true }));
-      const era = plan.kind === 'stage' ? index.movementOf(plan.artistId).era : plan.kind === 'review' || plan.kind === 'sala' ? index.movement(plan.movementId).era : 'menu';
-      playEra(era);
-      const prog = ctx.store.get().progress;
-      // El semanal de esta semana cuenta como propio si el camino está dominado y aún no se ha jugado.
-      const isThisWeekly = plan.kind === 'weekly' && plan.week === weekKey(ctx) && !prog.weekly?.[plan.week] && isPathMastered(prog, index);
-      const kind = isThisWeekly ? 'weekly' : 'challenge';
-      const extra = { ...(isThisWeekly ? { week: plan.week } : {}), ...(unseen ? { unseen: true } : {}) };
-      const start = () => ctx.setCleanup(play(ctx, el, {
-        plan, accent, title: `Reto · ${topic}`, kind, extra, friendScore, shareTopic: topic,
-      }));
-      if (needsLook(ctx, plan)) return lookFirst(ctx, el, plan, accent, start);
-      return start();
-    },
-  });
-}
-
-// Reto de una etapa o sala que aún no se ha jugado: antes, en qué fijarse.
-function needsLook(ctx, plan) {
-  const p = ctx.store.get().progress;
-  if (plan.kind === 'stage') return !(p.artists[plan.artistId]?.plays > 0);
-  if (plan.kind === 'sala') return !(p.salas?.[plan.movementId]?.plays > 0);
-  return false;
-}
-
-function lookFirst(ctx, el, plan, accent, start) {
-  const { index } = ctx;
-  let name;
-  let works;
-  let line;
-  if (plan.kind === 'stage') {
-    const a = index.artist(plan.artistId);
-    name = a.name;
-    works = (plan.learn || index.learnWorks(a.id)).slice(0, 4);
-    line = mainTrait(a);
-  } else {
-    const m = index.movement(plan.movementId);
-    name = m.name;
-    works = (plan.learn || salaLearnWorks(index, m.id)).slice(0, 3);
-    line = m.blurb || '';
-  }
-  const order = works.length === 3 ? [works[1], works[0], works[2]] : works;
-  const wall = order.map((w, i) => `<span class="wall-item wall-${i}">${artFrame(w, { alt: '', eager: true, label: '', thumb: true, zoom: { group: 'look' } })}</span>`).join('');
-  el.innerHTML = `<div class="welcome look-first" style="${accentStyle(accent)}">
-    <main class="welcome-body" id="main">
-      <div class="wall wall-sm">${wall}</div>
-      <p class="kicker">Antes de empezar</p>
-      <h1 class="welcome-title welcome-title-sm">${esc(name)}</h1>
-      ${line ? `<aside class="hint hint-center"><span class="hint-icon">${icons.eye(20)}</span><p>${esc(line)}</p></aside>` : ''}
-      <button class="btn btn-primary btn-wide" data-action="go" data-primary>Empezar</button>
-    </main>
-  </div>`;
-  focusHeading(el);
-  const off = onAction(el, {
-    go: () => {
-      off();
-      ctx.audio.sfx('tap');
-      start();
     },
   });
 }

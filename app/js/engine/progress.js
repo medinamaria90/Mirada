@@ -128,7 +128,6 @@ export function emptyProgress() {
     deepen: { at: 0, count: 0, recent: [], pending: '', skips: {} },
     // Rango más alto alcanzado (índice en engine/ranks.js): nunca baja.
     rank: 0,
-    challenges: { played: 0 },
     xpByDay: {},
     // Cuadros fallados que vuelven: [{ id, date, times, hits }] (engine/review.js).
     fallados: [],
@@ -407,10 +406,4 @@ export function isKnownArtist(progress, index, artistId) {
   if (!a) return false;
   if (index.pathIndex(artistId) >= 0) return stepPlayed(progress, { type: 'artist', id: artistId });
   return index.stepsOf(a.movementId).some((s) => stepPlayed(progress, s));
-}
-
-// Reto con pintores que aún no ha visto (p. ej. un reto diario o semanal aceptado por un jugador
-// nuevo): se avisa antes y sus preguntas no cuentan para la precisión, el repaso ni la colección.
-export function unseenArtists(progress, index, questions) {
-  return [...new Set(questions.map((q) => q.artistId))].filter((id) => !isKnownArtist(progress, index, id));
 }

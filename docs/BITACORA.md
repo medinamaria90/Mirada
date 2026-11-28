@@ -501,3 +501,15 @@ general en `tests/itinerario.test.js`.
   «Repasar a» o de una prueba de época (`engine/lore.js` `pendingLore`, `withLore` en `ui/screens/flows.js`). `nextStep`
   lo dice en `lore`. El modo prueba los da por vistos. Pruebas en `tests/itinerario.test.js` (partidas antiguas, migradas,
   a medias y recorridos al azar con fallos, repasos y «a fondo»).
+
+## 28/11 · Se quita «Retar a un amigo»
+
+- Decisión de María: fuera la función. Ya no hay botón (17025ad); ahora se quita lo que quedó sin entrada: `engine/challenge.js`
+  (codificar enlaces `#reto-<semilla>-<aciertos>`), `planChallenge`, la pantalla «Te han retado» con su «Fíjate» previa
+  (`renderChallenge`), el duelo en el resultado («Devolver el reto», marcador «Ganas tú / Gana tu amigo»), la medalla
+  «Primer duelo», el icono de las flechas cruzadas, el CSS `.duel*`, el modo `unseen` del motor (solo lo usaban esos retos)
+  y `friendScore` de la sesión guardada.
+- Un enlace de reto antiguo no rompe: `parseRoute` lo reconoce y lleva a la portada, sin aviso ni error.
+- Se queda «Copiar resultado» del reto semanal; ahora copia la cuadrícula y el enlace de la app, sin enlace de reto.
+- Pruebas: fuera las de codificar/decodificar retos y la del reto con pintores no vistos; nuevas aserciones de que los
+  enlaces antiguos llevan a la portada. El e2e (`tools/e2e.mjs`) pierde el tramo del reto de un amigo.

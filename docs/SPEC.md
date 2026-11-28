@@ -29,7 +29,7 @@ oleada deja una versión que funciona.
 - La **sensación de avanzar** es clave: mapa por movimientos que se desbloquea, medalla por
   pintor dominado, racha de días, experiencia y niveles, colección de obras reconocidas.
 - Canal: algo compartible. **Reto diario** igual para todos y **reto a un amigo por enlace**.
-- Extras posteriores (no bloquean): cuadro animado del día, duelo en tiempo real, música clásica.
+- Extras posteriores (no bloquean): cuadro animado del día, música clásica.
 - **Música original por época** y efectos de sonido (ver §5).
 
 ## 2. Restricciones de la plataforma donde se publica (artifact de claude.ai)
@@ -221,7 +221,7 @@ fallecidos antes de 1956 y obras anteriores a 1930. Movimientos previstos (ids):
   tarjeta (`level-card.js`) dice «67 % · dominas con 75 %» o «Te faltan n cuadros por ver» y «Repetir». El nodo de época
   se llama «Prueba de época». Los repasos invisibles (cuadro de repaso en cada ronda, fallado extra, apagado) siguen igual.
 - **Siguiente paso** (`engine/next-step.js nextStep`): un solo botón principal al cerrar nivel, sala, repaso y retos
-  diario y semanal, y en la última tarjeta de una historia repetida desde un nodo; los duelos no lo llevan. Reglas, gana la
+  diario y semanal, y en la última tarjeta de una historia repetida desde un nodo. Reglas, gana la
   primera: (1) etapa o sala < 50 % → «Repetir»; (1 bis) se entró desde el Perfil o los logros → «Volver al perfil»;
   (2) la sesión cumple la meta → «Por hoy, hecho» y «Volver al camino»; (3) repaso con un pintor a medias → «Volver a X»;
   (4) ≥ 3 a medias o ≥ 5 fallados, sin repaso ni ahora ni antes → «Repasar»; (5) «a fondo» o rama con siguiente;

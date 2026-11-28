@@ -10,8 +10,6 @@ import {
 import { recordAnswer, dueKeys } from '../app/js/engine/srs.js';
 import { daysBetween, addDays, weekOf, dayKey, expandDay } from '../app/js/engine/dates.js';
 import { planWeekly, dailyGrid, WEEKLY_SIZE } from '../app/js/engine/daily.js';
-import { encodeChallenge, decodeChallenge, tokenForRound } from '../app/js/engine/challenge.js';
-import { planChallenge } from '../app/js/engine/daily.js';
 import { sampleIndex, bigIndex } from './helpers.js';
 
 function assertValidQuestion(index, q) {
@@ -221,31 +219,3 @@ test('reto semanal determinista por semana y distinto entre semanas', () => {
   assert.equal(dailyGrid([true, false, true]), '🟩⬜🟩');
 });
 
-test('reto a un amigo: codificar y decodificar hash plano y reconstruir la misma ronda', () => {
-  const index = bigIndex();
-  const stage = planStage(index, 'p23', 987654321);
-  const token = tokenForRound(index, stage);
-  const hash = encodeChallenge(token, 7);
-  assert.match(hash, /^[a-z0-9-]+$/);
-  assert.ok(hash.startsWith('reto-'));
-  const dec = decodeChallenge(`#${hash}`);
-  assert.equal(dec.score, 7);
-  assert.equal(dec.kind, 'stage');
-  assert.deepEqual(planChallenge(index, dec).questions, stage.questions);
-
-  const review = planMovementReview(index, 'mov2', 55);
-  assert.deepEqual(planChallenge(index, decodeChallenge(encodeChallenge(tokenForRound(index, review), 3))).questions, review.questions);
-  const weekly = planWeekly(index, '2026-W48');
-  const ww = decodeChallenge(encodeChallenge(tokenForRound(index, weekly), 5));
-  assert.equal(ww.week, '2026-W48');
-  assert.deepEqual(planChallenge(index, ww).questions, weekly.questions);
-  // Los enlaces del reto diario (ya no existe) se siguen leyendo, pero no rehacen ninguna ronda: llevan al Cuadro del día.
-  const dd = decodeChallenge('#reto-d20261123-4');
-  assert.equal(dd.kind, 'daily');
-  assert.equal(planChallenge(index, dd), null);
-
-  for (const bad of ['', '#reto-', '#reto-diario', '#reto-zz-1', '#reto-s1x2-999', '#reto-d20261399-3', '#Reto-s1x2-3', '#reto-s1x2-3&x=1']) {
-    assert.equal(decodeChallenge(bad), null, bad);
-  }
-  assert.equal(planChallenge(index, decodeChallenge('#reto-szzx1-3')), null, 'índice fuera de rango');
-});
