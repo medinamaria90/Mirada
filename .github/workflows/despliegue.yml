@@ -8,7 +8,7 @@ name: Despliegue
 on:
   push:
     branches: [main]
-    paths: ['app/**', 'tools/**', '.github/workflows/despliegue.yml']
+    paths: ['app/**', 'functions/**', 'tools/**', '.github/workflows/despliegue.yml']
   workflow_dispatch:
 
 concurrency:
