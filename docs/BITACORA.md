@@ -490,3 +490,14 @@ general en `tests/itinerario.test.js`.
   crecen con el hueco; «No lo confundas con» (parecidos ya conocidos, cada uno abre su ficha). Abajo, fijos: «Ver ficha»
   (hoja encima: al cerrarla sigue el repaso) e «Ir a las preguntas». Cabe en 360×740 sin scroll.
 - Pruebas en `tests/recordar.test.js` (incluido el caso de Botticelli).
+
+## 28/11 · El itinerario nunca se salta un cartel ni una época
+
+- **Fallo que vio María:** con «Siguiente», Leonardo, Miguel Ángel y Rafael sin el cartel «Los tres genios». Causa: el
+  cartel (y la presentación de la época) contaba como visto si ya se había jugado a algún pintor del tramo. Su partida
+  traía a Rafael jugado del 26/11, cuando él abría el tramo y el cartel aún no era un paso.
+- **Regla de María:** visto es solo abierto (`progress.signs`, `progress.intros`); jugar no cuenta. Si quedó atrás, sale
+  antes del siguiente pintor de ese tramo o de los que vienen detrás, venga de «Siguiente», del mapa, de un «a fondo», de
+  «Repasar a» o de una prueba de época (`engine/lore.js` `pendingLore`, `withLore` en `ui/screens/flows.js`). `nextStep`
+  lo dice en `lore`. El modo prueba los da por vistos. Pruebas en `tests/itinerario.test.js` (partidas antiguas, migradas,
+  a medias y recorridos al azar con fallos, repasos y «a fondo»).
