@@ -26,7 +26,8 @@ import { contrabandWork, reviewSession, REVIEW_MIN, REVIEW_TITLE } from '../../e
 import { isoWeek } from '../../engine/dates.js';
 import { mainTrait } from '../../engine/feedback.js';
 import { eyeLabel } from './medals.js';
-import { stageReturnTo, isGoalScreen, stageRoute, tramoSlug } from '../router.js';
+import { stageReturnTo, isGoalScreen, stageRoute, tramoSlug, eraPageRoute } from '../router.js';
+import { eraPageOpen } from '../../engine/era-page.js';
 import { takePlayContext } from '../play-context.js';
 import { makeSession, withSession, clearSession } from '../../state/session.js';
 
@@ -229,9 +230,13 @@ export async function renderIntro(ctx, el, movementId, { mode: asked = 'again', 
   // Como paso del camino, «Saltar» va directo a lo siguiente. Al acabar las tarjetas, «Ir a las preguntas» (no en una
   // época compartida: no toca la partida).
   const skip = mode === 'first';
+  // En la última tarjeta, «Más sobre el Renacimiento ›» lleva a la ficha de la época (también la primera vez, que cuenta como
+  // vista; a quien aún no juega, no).
+  const canMore = !guest && (mode === 'first' || eraPageOpen(ctx.store.get().progress, index, movementId));
+  const more = (m) => (canMore ? { label: m.eraMoreLabel(ctx, movementId), go: () => { off(); markSeen(); ctx.go(eraPageRoute(movementId)); } } : null);
   const ask = (cards) => (mode === 'shared' ? null : eraQuestions(ctx, el, movement, cards, () => { off(); markSeen(); }, proceed));
-  if (early) early.m.mountEraCards(ctx, intro, movementId, early.cards, { skip, questions: ask(early.cards) });
-  else eraCards.then(({ m, cards }) => m.mountEraCards(ctx, intro, movementId, cards, { late: true, skip, questions: ask(cards) })).catch((err) => console.error(err));
+  if (early) early.m.mountEraCards(ctx, intro, movementId, early.cards, { skip, questions: ask(early.cards), more: more(early.m) });
+  else eraCards.then(({ m, cards }) => m.mountEraCards(ctx, intro, movementId, cards, { late: true, skip, questions: ask(cards), more: more(m) })).catch((err) => console.error(err));
   focusHeading(el);
   const markSeen = () => {
     if (mode !== 'first') return;

@@ -9,7 +9,7 @@ import { bottomNav } from '../shell.js';
 import { loadCss } from '../lazy-css.js';
 import { playEra } from '../audio-bridge.js';
 import { loadStory } from '../story-data.js';
-import { loadCards } from './era-cards.js';
+import { loadEra } from './era-cards.js';
 import { backButton } from './artist-page.js';
 import { loadSigns } from '../sign-cards.js';
 import { loadBridges } from '../closure-data.js';
@@ -29,7 +29,8 @@ const group = (kind, id, name) => `<details class="cr-item" data-kind="${kind}" 
     <div class="cr-body" aria-busy="true"></div></details>`;
 
 async function eraBody(movementId) {
-  const sources = eraSources(await loadCards(movementId));
+  const { cards, ficha } = await loadEra(movementId);
+  const sources = eraSources(cards, ficha?.fuentes);
   return sources.length ? listHtml(sources, sourceItem) : emptyHtml;
 }
 

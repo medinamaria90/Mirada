@@ -1,9 +1,10 @@
 // Acciones del mapa del camino (portada y ramas): paradas, carteles, desvíos y el aviso de lo que falta en lo cerrado.
 
 import { $, announce, prefersReducedMotion } from '../dom.js';
-import { branchRoute, stageRoute, deepRoute, conceptsRoute, go } from '../router.js';
+import { branchRoute, stageRoute, deepRoute, conceptsRoute, eraPageRoute, go } from '../router.js';
 import { zoomInto } from '../map-zoom.js';
 import { loreBefore } from './path-lore.js';
+import { needsIntro } from '../../engine/progress.js';
 
 // La tarjeta del nodo de un pintor con niveles se carga al primer toque. branchId: rama desde la que se abre.
 export const levelCard = (ctx, b, branchId = '') => {
@@ -37,9 +38,11 @@ export function pathActions(ctx) {
     stage: (b, ev) => (b.dataset.card ? levelCard(ctx, b) : loreFirstCard(ctx, b) || guarded('etapa')(b, ev)),
     sala: guarded('sala'),
     review: guarded('repaso'),
+    // Medallón: la primera vez, la presentación de la época (un paso del camino); ya abierta, su ficha.
     intro: (b) => {
       ctx.audio.sfx('tap');
-      ctx.go(`movimiento-${b.dataset.id}`);
+      const id = b.dataset.id;
+      ctx.go(needsIntro(ctx.store.get().progress, ctx.index, id) ? `movimiento-${id}` : eraPageRoute(id));
     },
     // Medallón o rombo por delante del progreso: el mismo aviso que un pintor cerrado.
     'lore-lock': (b) => {

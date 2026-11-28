@@ -1,5 +1,6 @@
-// Tarjetas de una época (data/epocas/<movimiento>.json): la presentación de la época se recorre en ocho tarjetas (o nueve,
-// con una extra) (cuándo y dónde, por qué surge… y una curiosidad), con la navegación común de los visores de tarjetas
+// Tarjetas de una época (data/epocas/<movimiento>.json): la presentación de la época se recorre en sus cinco tarjetas
+// «oficiales» (las que dan la visión global; todas, ocho o nueve, están en la ficha de la época, screens/era-page.js), con la
+// navegación común de los visores de tarjetas
 // (deck-nav.js). Cada tarjeta, un cuadro de la época (se abre en grande). Su fuente queda en los datos y se ve en «Fuentes y
 // créditos». Sin tarjetas, la portada sola. Arriba, «Compartir» manda el enlace a la época en tarjetas (h/epoca-<id>.html,
 // ui/story-share.js).
@@ -11,10 +12,14 @@ import { eraUrl, shareLink, NOTES } from '../story-share.js';
 import { cardFrame } from '../../engine/framing.js';
 import { regionOf } from '../../engine/stories.js';
 import { headHtml, kindLabelHtml, deckFootHtml, wireDeck } from '../deck-nav.js';
+import { eraPageRoute } from '../router.js';
+import { splitCards, eraPageOpen, eraShortName } from '../../engine/era-page.js';
 
 const ERA_LABEL = 'Época';
 
 const cache = new Map();
+// Fichas ya cargadas (su nombre corto da el texto de «Más sobre…» sin esperar a la red).
+const fichas = new Map();
 
 // Tarjetas válidas de unos datos, o null si no lo son (el archivo no es de esta época o no trae tarjetas).
 export function cardsOf(data, movementId) {
@@ -23,10 +28,11 @@ export function cardsOf(data, movementId) {
   return cards.length ? cards : null;
 }
 
-// Tarjetas de una época ([] si no tiene); también las usa «Fuentes y créditos» para listar sus fuentes. Solo se
-// recuerda lo que llega bien: un fallo (sin red, un 404 o una respuesta a medias durante un despliegue) no deja la
-// época sin tarjetas el resto de la sesión, que en la app instalada puede durar días; se reintenta la próxima vez.
-export function loadCards(movementId) {
+// Datos de una época ({ cards, ficha }; cards: [] si no tiene): sus tarjetas y el artículo de su ficha (screens/era-page.js).
+// También los usa «Fuentes y créditos» para listar sus fuentes. Solo se recuerda lo que llega bien: un fallo (sin red, un
+// 404 o una respuesta a medias durante un despliegue) no deja la época sin tarjetas el resto de la sesión, que en la app
+// instalada puede durar días; se reintenta la próxima vez.
+export function loadEra(movementId) {
   if (!cache.has(movementId)) {
     const pending = fetch(new URL(`../../../data/epocas/${movementId}.json`, import.meta.url), { cache: 'no-cache' })
       .then((res) => {
@@ -36,17 +42,22 @@ export function loadCards(movementId) {
       .then((data) => {
         const cards = cardsOf(data, movementId);
         if (!cards) throw new Error('sin tarjetas');
-        return cards;
+        const ficha = data.ficha && typeof data.ficha === 'object' ? data.ficha : null;
+        if (ficha) fichas.set(movementId, ficha);
+        return { cards, ficha };
       })
       .catch((err) => {
         console.warn(`Tarjetas de ${movementId} no disponibles:`, err.message);
         cache.delete(movementId);
-        return [];
+        return { cards: [], ficha: null };
       });
     cache.set(movementId, pending);
   }
   return cache.get(movementId);
 }
+
+// Tarjetas de una época ([] si no tiene).
+export const loadCards = (movementId) => loadEra(movementId).then((era) => era.cards);
 
 // Caja del cuadro de una tarjeta: la proporción de la obra entera (o de su `region`, si la tarjeta enseña un detalle a
 // propósito), para que nada se recorte y el hueco quede reservado antes de que llegue la imagen.
@@ -67,32 +78,37 @@ export function cardHtml(index, card, n, total) {
   </section>`;
 }
 
-// Tarjetas listas para montar: los datos y su hoja de estilo. La presentación espera a ambos antes de pintarse, para
-// salir ya en su forma final (montar el carrusel sobre una portada ya pintada la hacía saltar).
+// Tarjetas listas para montar: las cinco oficiales y su hoja de estilo (el resto se lee en la ficha de la época). La
+// presentación espera a ambas antes de pintarse, para salir ya en su forma final (montar el carrusel sobre una portada ya
+// pintada la hacía saltar).
 export async function prepareEraCards(movementId) {
   const [cards] = await Promise.all([loadCards(movementId), loadCss('css/epocas.css'), loadCss('css/deck.css')]);
-  return cards;
+  return splitCards(cards).official;
 }
 
-// Ficha de una época (para ampliar desde la última tarjeta de la época y de sus tramos): aún no existe; cuando la haya, esta
-// función devuelve su ruta y aparece el secundario «Más sobre…». Hasta entonces, sin botón (nada que no lleve a ningún sitio).
-export const eraFichaRoute = () => null;
+// Ficha de una época (screens/era-page.js): su ruta si ya está abierta (lo de delante, cerrado); si no, null.
+export const eraFichaRoute = (ctx, movementId) => (eraPageOpen(ctx.store.get().progress, ctx.index, movementId) ? eraPageRoute(movementId) : null);
 
-// «Más sobre…» de la última tarjeta, si la época tiene ficha. label: el texto («Más sobre el Renacimiento ›» por defecto).
+// «Más sobre el Renacimiento ›», con el nombre corto de su ficha si ya se ha cargado.
+export const eraMoreLabel = (ctx, movementId) => `Más sobre ${eraShortName(ctx.index, movementId, fichas.get(movementId))} ›`;
+
+// «Más sobre…» de la última tarjeta (de la época, de sus tramos y de las ramas con época propia), si su ficha está abierta.
+// label: el texto («Más sobre el Renacimiento ›» por defecto).
 export function eraMore(ctx, movementId, label = '') {
-  const route = movementId ? eraFichaRoute(movementId) : null;
   const movement = ctx.index.movement(movementId);
-  if (!route || !movement) return null;
-  return { label: label || `Más sobre ${movement.name} ›`, go: () => ctx.go(route) };
+  const route = movement ? eraFichaRoute(ctx, movementId) : null;
+  if (!route) return null;
+  return { label: label || eraMoreLabel(ctx, movementId), go: () => ctx.go(route) };
 }
 
 // root: el .welcome de la presentación. La portada (cuadros, título, frase) pasa a ser la primera tarjeta, dentro de la
 // navegación común de los visores de tarjetas (deck-nav.js): barras, «Época», compartir y la X arriba; «Seguir» abajo y, en la
-// última tarjeta, el botón de la presentación (Seguir, Volver al camino, Empezar…), que hace lo que hacía. skip: como paso
+// última tarjeta, el botón de la presentación (Seguir, Volver al camino, Empezar…), que hace lo que hacía, y «Más sobre…»
+// (more: { label, go }; por defecto, eraMore). skip: como paso
 // del camino, «Saltar» va directo a lo siguiente. Se llama antes de que la pantalla se pinte (sin salto); si llega tarde (red
 // muy lenta), late la monta con un fundido suave.
 // questions: { ready, go } de las preguntas de concepto (deck-nav.js wireDeck), o null.
-export function mountEraCards(ctx, root, movementId, cards, { late = false, skip = false, questions = null } = {}) {
+export function mountEraCards(ctx, root, movementId, cards, { late = false, skip = false, questions = null, more } = {}) {
   const body = $('.welcome-body', root);
   if (!body || !root.isConnected || $('.era-track', root)) return;
   const enter = $('[data-action="enter"]', body);
@@ -128,7 +144,7 @@ export function mountEraCards(ctx, root, movementId, cards, { late = false, skip
     endLabel: enter.textContent,
     onEnd: () => enter.click(),
     onSkip: skip ? () => enter.click() : null,
-    more: eraMore(ctx, movementId),
+    more: more === undefined ? eraMore(ctx, movementId) : more,
     questions,
     onClose: () => ctx.go('inicio'),
     onShare: async () => {
