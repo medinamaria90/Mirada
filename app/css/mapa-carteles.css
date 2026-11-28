@@ -55,12 +55,21 @@
 .map-cue {
   position: absolute; bottom: calc(100% + var(--cue-lift)); left: 50%; z-index: 1; translate: -50% 0; padding: var(--cue-pad); border-radius: var(--radius-pill);
   background: var(--brand); color: var(--on-brand); font: 700 calc(.8 * var(--map-fs))/1 var(--font); letter-spacing: .02em; white-space: nowrap;
-  box-shadow: 0 2px 0 var(--brand-shadow); pointer-events: none; animation: cue-pulse var(--map-cue-dur) ease-in-out infinite;
+  box-shadow: 0 2px 0 var(--brand-shadow); cursor: pointer; animation: cue-pulse var(--map-cue-dur) ease-in-out infinite;
 }
 .map-cue::after { content: ""; position: absolute; top: 100%; left: 50%; translate: -50% -1px; border: 5px solid transparent; border-top-color: var(--brand); }
 @keyframes cue-pulse { 50% { transform: translateY(-3px) scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .map-cue { animation: none; } }
 html.reduce-motion .map-cue { animation: none; }
+/* Al llegar desde la píldora «Continuar» (screens/map-travel.js), el punto de la parada late dos veces con un halo del color de la
+   marca que se abre y se desvanece. Con movimiento reducido, un aro quieto un momento (lo quita map-travel.js). */
+.is-guided { animation: guide-halo var(--map-guide-dur) var(--ease) 2; }
+@keyframes guide-halo {
+  from { outline: 3px solid var(--brand); outline-offset: 2px; }
+  to { outline: 3px solid transparent; outline-offset: var(--map-guide-ring); }
+}
+@media (prefers-reduced-motion: reduce) { .is-guided { outline: 3px solid var(--brand); outline-offset: 4px; } }
+html.reduce-motion .is-guided { outline: 3px solid var(--brand); outline-offset: 4px; }
 /* Frontera (la última parada abierta) cuando el itinerario recomienda algo de atrás: un anillo fino, sin texto, para que no
    parezca que se ha retrocedido. Sin recomendación atrás, la frontera no lleva marca. */
 .path-map.is-rec-back .stage-spot.is-current .stage .stage-dot,
@@ -75,8 +84,8 @@ html.reduce-motion .map-cue { animation: none; }
 .path-map.is-linear .arch-name { position: static; translate: none; width: auto; height: auto; min-height: var(--hit); }
 
 /* ---------- Píldora del itinerario (screens/map-return.js) ---------- */
-/* Lo que recomienda el itinerario cuando su parada no está a la vista o no tiene parada: texto corto que lo lanza, con una flecha
-   hacia donde queda. Abajo, en el hueco de la fila que no tapa carteles ni paradas (la izquierda la fija el script). */
+/* Lo que recomienda el itinerario cuando su parada no está a la vista («Continuar»: lleva el mapa hasta ella) o no tiene parada
+   (el paso, que lo lanza), con una flecha hacia donde queda. Abajo, en el hueco de la fila que no tapa carteles ni paradas (la izquierda la fija el script). */
 .map-pill {
   position: fixed; left: 0; bottom: calc(var(--map-return-b) + var(--safe-b)); z-index: var(--map-z-float);
   display: flex; align-items: center; gap: .4rem; max-width: calc(100vw - 2 * var(--map-pill-edge)); min-height: var(--map-return-size); padding: 0 1rem 0 .7rem; border: 0; border-radius: var(--radius-pill);
