@@ -154,6 +154,9 @@
   --map-return-b: 5.6rem;
   --map-return-size: 48px;
   --map-pill-edge: 16px;           /* aire de la píldora del itinerario con el borde de la pantalla */
+  --map-pill-gap: 16px;            /* aire entre la píldora y lo último del mapa */
+  --map-pill-clear: calc(var(--map-return-b) + var(--map-return-size) + var(--map-pill-gap));   /* alto que la píldora tapa abajo */
+  --map-pill-fade: 240ms;          /* fundido al aparecer o irse la píldora (sin moverse) */
   --map-moon: #dfe6fb;             /* luz de luna sobre la piedra de las puertas */
   --gate-moon-w: 1.1;
   --gate-moon-o: .8;

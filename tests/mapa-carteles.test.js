@@ -115,7 +115,7 @@ test('volver a tu parada: la flecha apunta a donde queda, también tras un salto
 test('píldora del itinerario: texto que lanza el paso (no solo desplaza el mapa); los colores de carteles, solo en variables', async () => {
   const ret = readFileSync(join(app, 'js', 'ui', 'screens', 'map-return.js'), 'utf8');
   assert.ok(ret.includes('map-pill-text') && ret.includes('launch(step)') && !ret.includes('Tú') && !ret.includes('scrollIntoView'), 'la píldora no lanza el paso o sigue desplazando el mapa');
-  assert.ok(ret.includes('elementsFromPoint') && ret.includes('.sign-plate') && ret.includes('.stage'), 'la píldora no busca hueco que no tape carteles ni paradas');
+  assert.ok(!ret.includes('elementsFromPoint') && !ret.includes('style.left'), 'la píldora vuelve a moverse de lado para esquivar carteles');
   const home = readFileSync(join(app, 'js', 'ui', 'screens', 'home.js'), 'utf8');
   assert.ok(/watchReturn\(el, \(step\) => \{[^}]*ctx\.go\(step\.to\)/.test(home), 'la píldora no lleva a la ruta del paso');
   const css = readFileSync(join(app, 'css', 'mapa-carteles.css'), 'utf8');

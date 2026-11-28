@@ -557,3 +557,6 @@ general en `tests/itinerario.test.js`.
   V»). Ahora «Sigue: Tiziano · nivel 3» (`levelStepLabel` en `engine/essentials.js`; sin el nivel si no cabe en 38).
 - **Resultado sin duplicado:** fuera la ficha «Tiziano · Nivel 2 superado» bajo la cabecera, que ya dice lo mismo y abre la
   ficha del pintor.
+- **Píldora del mapa fija (28/11):** la píldora «Continuar» ya no salta de lado para esquivar carteles (mareaba). Siempre abajo
+  y centrada sobre la barra; el final del mapa deja aire (`--map-pill-clear`) para que nada quede tapado para siempre, la
+  flecha apunta arriba o abajo hacia la parada sin girar, y aparece o se va con un fundido, sin moverse.

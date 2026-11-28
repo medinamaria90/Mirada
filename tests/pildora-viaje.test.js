@@ -126,6 +126,37 @@ test('sin parada en el mapa, la píldora dice el paso y lo lanza al momento', as
   ret.stop();
 });
 
+test('la píldora no se mueve: solo aparece o se va (con fundido) y la flecha apunta a la parada', async () => {
+  const win = fakeEnv();
+  let scrollFn = null;
+  win.addEventListener = (type, fn) => { if (type === 'scroll') scrollFn = fn; };
+  const { watchReturn } = await import('../app/js/ui/screens/map-return.js');
+  const dot = fakeNode(5000);
+  const ret = watchReturn(fakeNode(), () => {});
+  const pill = created.at(-1);
+  ret.set({ kind: 'recall', label: 'Repasar a Piero', to: 'repasar-piero' }, dot);
+  assert.equal(pill.classList.contains('is-shown'), true, 'no aparece con la parada fuera de la vista');
+  assert.equal(pill.classList.contains('is-up'), false, 'la parada está abajo y la flecha no apunta abajo');
+  for (const y of [0, 2000, 6000, 12000]) {
+    win.scrollY = y;
+    scrollFn();
+    run(1);
+    assert.deepEqual(pill.style, {}, `la píldora cambió de sitio al desplazar a ${y}`);
+  }
+  assert.equal(pill.classList.contains('is-up'), true, 'la parada quedó arriba y la flecha no apunta arriba');
+  ret.set({ kind: 'recall', label: 'Repasar a Piero', to: 'repasar-piero' }, null);
+  assert.equal(pill.querySelector('.map-pill-arrow').hidden, true, 'flecha sin parada a la que apuntar');
+  ret.set(null, null);
+  assert.equal(pill.classList.contains('is-shown'), false, 'sin paso sigue a la vista');
+  ret.stop();
+  const css = readFileSync(new URL('../app/css/mapa-carteles.css', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../app/css/main.css', import.meta.url), 'utf8');
+  assert.match(css, /\.map-pill \{[^}]*position: fixed; left: 50%; translate: -50% 0;/, 'la píldora no está fija abajo y centrada');
+  assert.match(css, /\.map-pill \{[^}]*transition: opacity var\(--map-pill-fade\)/, 'la píldora no aparece con un fundido');
+  assert.ok(!/\.map-pill-arrow \{[^}]*transition/.test(css), 'la flecha gira con animación');
+  assert.match(main, /\.path-foot \{ height: calc\(var\(--map-pill-clear\)/, 'el final del mapa no deja aire bajo la píldora');
+});
+
 test('los tiempos y el halo del viaje van en variables', () => {
   const brand = readFileSync(new URL('../app/css/brand.css', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../app/css/mapa-carteles.css', import.meta.url), 'utf8');
