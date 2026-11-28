@@ -27,6 +27,8 @@ import { branchAfterRound } from '../../engine/branches.js';
 import { setMapFocus, setBranchFocus } from './path-map.js';
 import { lastStep, rememberStep } from '../last-step.js';
 import { noteOffer, skipOffer } from '../../engine/deepen.js';
+import { levelsTourDue, noteLevelsTourOffer, LEVELS_TOUR_BUTTON } from '../../engine/levels-tour.js';
+import { queueLevelsTour } from '../levels-tour-queue.js';
 
 export { extraRounds } from './result-actions.js';
 
@@ -184,7 +186,12 @@ export function renderResult(ctx, el, opts) {
   ].filter(Boolean);
   // Con tres, compartir va solo con su icono.
   if (secondary.length === 3) secondary[2].iconOnly = true;
-  const mainButton = mainButtonHtml(ctx, next, opts.primary);
+  // Primera vez que se aprueba el nivel 1 de un pintor del camino con varios niveles: el principal enseña sus niveles en el
+  // mapa (ui/levels-tour.js) y su «Entendido» sigue con el mismo siguiente paso.
+  const levelsTour = !duel && !inBranch && !opts.branchId && !blocked && levelsTourDue(opts.before, p, index, plan);
+  if (levelsTour) ctx.store.update((s) => ({ ...s, progress: noteLevelsTourOffer(s.progress) }));
+  const mainButton = levelsTour ? `<button class="btn btn-primary btn-wide" data-action="levels" data-primary>${LEVELS_TOUR_BUTTON}</button>`
+    : mainButtonHtml(ctx, next, opts.primary);
 
   const master = heroMedal?.id.startsWith('artist-') ? index.artist(heroMedal.id.slice('artist-'.length)) : null;
   const deepStage = deepDone && index.deepLevels(deepDone.artistId).find((l) => l.id === deepDone.level);
@@ -237,6 +244,12 @@ export function renderResult(ctx, el, opts) {
     ficha: () => {
       ctx.audio.sfx('tap');
       ctx.go(fichaRoute(ficha));
+    },
+    levels: () => {
+      ctx.audio.sfx('tap');
+      queueLevelsTour({ artistId: plan.artistId, to: toPath ? 'inicio' : next.to });
+      setMapFocus('', `artist:${plan.artistId}`, true);
+      ctx.go('inicio', { replace: true });
     },
     'not-now': () => {
       ctx.store.update((s) => ({ ...s, progress: skipOffer(s.progress, ctx.today()) }));

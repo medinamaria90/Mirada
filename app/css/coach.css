@@ -16,3 +16,24 @@
 @media (prefers-reduced-motion: reduce) { .coach-ring { transition: none; } .coach-card { animation: none; } }
 html.reduce-motion .coach-ring { transition: none; }
 html.reduce-motion .coach-card { animation: none; }
+
+/* Guía de los niveles de un pintor (ui/levels-tour.js), dentro de su tarjeta del mapa: lo demás se atenúa, una flecha señala
+   los círculos y un único globo con «Entendido». */
+.lc.is-tour .lc-head, .lc.is-tour .lc-line, .lc.is-tour .lc-play, .lc.is-tour .lc-lit { opacity: var(--tour-dim); }
+.lc.is-tour .lc-card .hl-row { position: relative; z-index: 1; }
+.lt-bubble { position: fixed; z-index: 3; margin: 0; }
+.lt-bubble:focus { outline: none; }
+.lt-bubble:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+.lt-bubble .coach-actions { justify-content: flex-end; }
+.lt-arrow {
+  position: fixed; z-index: 3; width: var(--tour-arrow); height: var(--tour-arrow); margin-left: calc(var(--tour-arrow) / -2);
+  color: var(--brand); pointer-events: none;
+}
+.lt-arrow svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 3px var(--scrim)); }
+.lt-arrow[data-side="below"] svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .lt-arrow { animation: lt-nudge var(--dur-tour-nudge) var(--ease) infinite alternate; }
+}
+@keyframes lt-nudge { to { translate: 0 calc(var(--tour-nudge) * var(--lt-dir, 1)); } }
+.lt-arrow[data-side="below"] { --lt-dir: -1; }
+html.reduce-motion .lt-arrow, html.reduce-motion .lt-bubble { animation: none; }

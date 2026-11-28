@@ -146,6 +146,9 @@ export function emptyProgress() {
     recall: { last: '', date: '' },
     // Claves de las últimas rondas jugadas (engine/recall.js RECALL_WAIT_ROUNDS): lo recién visto no se propone repasar.
     recent: [],
+    // Guía de los niveles de un pintor (engine/levels-tour.js): cuántas veces se ha ofrecido y si ya se ha visto entera. Un
+    // estado anterior la recibe sin ver (state/schema.js mergeDefaults).
+    levelsTour: { offers: 0, done: false },
   };
 }
 
