@@ -22,15 +22,21 @@ Si falta la imagen de alguna obra (o no se puede abrir), no se para el despliegu
 del color de fondo y sus tamaños sueltos (img/t, img/g, img/m y, si se pinta dentro de la app, la w<QID>.jpg)
 son un rectángulo neutro con sus proporciones. Solo falla si faltan demasiadas (MAX_MISSING_SHARE): eso ya no
 es un desfase puntual entre catálogo y paquete, sino un paquete roto.
+
+Con MIRADA_BUILD_CACHE (lo pone tools/fetch_images.sh en Render) cada hoja y cada trío de tamaños sueltos se reutiliza
+de la caché si no cambió nada de lo que los determina (tools/build_cache.py): pintar todo cuesta minuto y medio de
+construcción; copiarlo, segundos.
 """
 import json
 import os
 import sys
 
+import PIL
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from atlas_layout import THUMB, packed_size  # noqa: E402
+from build_cache import FileCache, key_of, sha_file  # noqa: E402
 
 EXTRUDE = 3
 QUALITY = 72
@@ -70,8 +76,9 @@ def save_jpeg(im, path, quality):
     im.save(path, "JPEG", quality=quality, progressive=True, optimize=True)
 
 
-def open_source(path, w):
-    """Imagen de origen de la obra `w` en RGB, o MissingImage si falta o no es un JPEG legible."""
+def check_source(path, w):
+    """Comprueba la cabecera de la imagen de la obra `w` (sin decodificarla) y devuelve su sha256, o MissingImage si
+    falta o no es un JPEG legible."""
     if not os.path.isfile(path):
         raise MissingImage("no está")
     try:
@@ -82,6 +89,15 @@ def open_source(path, w):
             if im.size != packed_size(w["w"], w["h"]):
                 raise SystemExit(f"{w['id']}: la imagen mide {im.size} y el catálogo espera {packed_size(w['w'], w['h'])} "
                                  "(¿el catálogo y las imágenes son de versiones distintas?)")
+    except (OSError, Image.DecompressionBombError) as e:
+        raise MissingImage(f"no se puede abrir ({e})") from e
+    return sha_file(path)
+
+
+def load_source(path):
+    """Imagen de origen ya comprobada, en RGB, o MissingImage si no se puede decodificar."""
+    try:
+        with Image.open(path) as im:
             return im.convert("RGB")
     except (OSError, Image.DecompressionBombError) as e:
         raise MissingImage(f"no se puede abrir ({e})") from e
@@ -119,34 +135,65 @@ def main():
     by_sheet = {}
     for w in cat["artworks"]:
         by_sheet.setdefault(w["thumb"][0], []).append(w)
+    # Todo lo que determina lo pintado, además de cada imagen: el código y la versión de Pillow (codifica distinto).
+    here = os.path.dirname(os.path.abspath(__file__))
+    params = key_of(sha_file(os.path.abspath(__file__)), sha_file(f"{here}/atlas_layout.py"), PIL.__version__)
+    cache = FileCache("atlas")
     total = 0
     missing = []
+
+    def mark_missing(w, why):
+        print(f"make_atlas: AVISO: {w['id']}.jpg {why}; queda un hueco neutro", file=sys.stderr)
+        missing.append(w["id"])
+        hole = placeholder(w)
+        write_sizes(hole, w, sizes, PLACEHOLDER_QUALITY)
+        if write_full_placeholder:
+            save_jpeg(hole, f"{imgs}/{w['id']}.jpg", PLACEHOLDER_QUALITY)
+
     for k, src in enumerate(atlas["sheets"]):
         sw, sh = atlas["size"][k]
-        canvas = Image.new("RGB", (sw, sh), BG)
+        works = []  # (obra, ruta, sha256 o None si falta)
         for w in by_sheet.get(k, []):
-            _, x, y, tw, th = w["thumb"]
+            path = f"{imgs}/{w['id']}.jpg"
             try:
-                im = open_source(f"{imgs}/{w['id']}.jpg", w)
+                works.append((w, path, check_source(path, w)))
             except MissingImage as e:
-                print(f"make_atlas: AVISO: {w['id']}.jpg {e}; queda un hueco neutro", file=sys.stderr)
-                missing.append(w["id"])
-                hole = placeholder(w)
-                write_sizes(hole, w, sizes, PLACEHOLDER_QUALITY)
-                if write_full_placeholder:
-                    save_jpeg(hole, f"{imgs}/{w['id']}.jpg", PLACEHOLDER_QUALITY)
+                mark_missing(w, e)
+                works.append((w, path, None))
+        sheet_path = f"{app}/{src}"
+        sheet_key = key_of(params, "hoja", sw, sh, *(f"{w['thumb']}:{sha}" for w, _, sha in works))
+        sheet_cached = cache.fetch(sheet_key, [sheet_path])
+        canvas = None if sheet_cached else Image.new("RGB", (sw, sh), BG)
+        for w, path, sha in works:
+            if sha is None:
                 continue  # la celda queda del color de fondo
-            write_sizes(im, w, sizes)
-            im = im.resize((tw, th), Image.LANCZOS)
-            canvas.paste(im, (x, y))
-            extrude(canvas, im, x, y)
-        path = f"{app}/{src}"
-        save_jpeg(canvas, path, QUALITY)
-        total += os.path.getsize(path)
+            outs = [f"{folder}/{w['id']}.jpg" for folder, _, _ in sizes]
+            size_key = key_of(params, "sueltos", sha)
+            sizes_cached = cache.fetch(size_key, outs)
+            if sizes_cached and sheet_cached:
+                continue
+            try:
+                im = load_source(path)
+            except MissingImage as e:
+                mark_missing(w, e)
+                continue
+            if not sizes_cached:
+                write_sizes(im, w, sizes)
+                cache.store(size_key, outs)
+            if not sheet_cached:
+                _, x, y, tw, th = w["thumb"]
+                im = im.resize((tw, th), Image.LANCZOS)
+                canvas.paste(im, (x, y))
+                extrude(canvas, im, x, y)
+        if not sheet_cached:
+            save_jpeg(canvas, sheet_path, QUALITY)
+            cache.store(sheet_key, [sheet_path])
+        total += os.path.getsize(sheet_path)
     n = len(cat["artworks"])
-    print(f"hojas={len(atlas['sheets'])} ({total / 1e6:.2f} MB) miniaturas={n} sin_imagen={len(missing)}")
+    print(f"hojas={len(atlas['sheets'])} ({total / 1e6:.2f} MB) miniaturas={n} sin_imagen={len(missing)} ({cache.summary()})")
     if missing and len(missing) > n * MAX_MISSING_SHARE:
         raise SystemExit(f"faltan {len(missing)} de {n} imágenes: el paquete no corresponde a este catálogo")
+    cache.prune()
 
 
 if __name__ == "__main__":

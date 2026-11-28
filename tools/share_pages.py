@@ -206,16 +206,29 @@ def save_detail(src, dst, crop):
 
 
 def make_images(img_dir):
-    """Pinta <img_dir>/og/<página>.jpg desde las imágenes de img_dir (en el despliegue, app/img). Devuelve cuántas."""
+    """Pinta <img_dir>/og/<página>.jpg desde las imágenes de img_dir (en el despliegue, app/img). Devuelve cuántas.
+    Con MIRADA_BUILD_CACHE reutiliza las ya pintadas si no cambió nada de lo que las determina (tools/build_cache.py)."""
+    import PIL
+
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from build_cache import FileCache, key_of, sha_file
+
     out = os.path.join(img_dir, OG_DIR)
+    detail_dir = os.path.join(img_dir, DETAIL_DIR)
     os.makedirs(out, exist_ok=True)
+    cache = FileCache("compartir")
+    params = key_of(sha_file(os.path.abspath(__file__)), PIL.__version__)
     made, missing = 0, []
     for stem, _title, _text, work, _painter, _route in shared_items():
         src = os.path.join(img_dir, os.path.basename(work["img"]))
         if not os.path.isfile(src):
             missing.append(work["id"])
             continue
-        save_light(src, os.path.join(out, f"{stem}.jpg"))
+        dst = os.path.join(out, f"{stem}.jpg")
+        key = key_of(params, "og", sha_file(src))
+        if not cache.fetch(key, [dst]):
+            save_light(src, dst)
+            cache.store(key, [dst])
         made += 1
     for stem, work, focus in cuadro_items():
         name = os.path.basename(work["img"])
@@ -224,12 +237,20 @@ def make_images(img_dir):
         if not os.path.isfile(src):
             missing.append(work["id"])
             continue
-        save_light(src, os.path.join(out, f"{stem}.jpg"), crop_rect(work["w"] / work["h"], focus, CUADRO_ZOOM))
-        save_detail(src, os.path.join(img_dir, DETAIL_DIR, f"{stem[len(CUADRO_PREFIX):]}.jpg"), crop_rect(work["w"] / work["h"], focus, DETAIL_ZOOM))
+        ratio = work["w"] / work["h"]
+        preview, detail = crop_rect(ratio, focus, CUADRO_ZOOM), crop_rect(ratio, focus, DETAIL_ZOOM)
+        dsts = [os.path.join(out, f"{stem}.jpg"), os.path.join(detail_dir, f"{stem[len(CUADRO_PREFIX):]}.jpg")]
+        key = key_of(params, "dia", sha_file(src), preview, detail)
+        os.makedirs(detail_dir, exist_ok=True)
+        if not cache.fetch(key, dsts):
+            save_light(src, dsts[0], preview)
+            save_detail(src, dsts[1], detail)
+            cache.store(key, dsts)
         made += 1
-    print(f"{made} imágenes para compartir -> {out}")
+    print(f"{made} imágenes para compartir -> {out} ({cache.summary()})")
     if missing:
         print(f"sin imagen de origen: {', '.join(missing)}", file=sys.stderr)
+    cache.prune()
     return made
 
 

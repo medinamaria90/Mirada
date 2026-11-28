@@ -8,6 +8,9 @@
 # Si el zip va por detrás del catálogo (obra añadida antes de que «pack» rehaga el zip), make_atlas avisa y deja un
 # hueco neutro para esa obra en vez de tumbar el despliegue; solo falla si faltan muchas.
 # Necesita python3 con Pillow (si falta, lo instala con pip). MIRADA_SKIP_ATLAS=1 lo omite.
+# Lo pintado se guarda en una caché por contenido (tools/build_cache.py): MIRADA_BUILD_CACHE o, si no se da,
+# $XDG_CACHE_HOME/sfumato-build, que Render conserva entre despliegues. Con la caché al día el atlas pasa de minuto y
+# medio a segundos; sin ella (primer despliegue, caché borrada) se pinta todo como siempre.
 # Solo necesita bash, curl, sha256sum (o shasum) y unzip (o python3). No usa gh ni token.
 # Variable opcional MIRADA_IMG_BASE: otra URL base (pruebas locales).
 set -euo pipefail
@@ -105,6 +108,13 @@ if [ "${MIRADA_SKIP_ATLAS:-0}" != "1" ]; then
   PY="${MIRADA_PYTHON:-python3}"
   command -v "$PY" >/dev/null || fallo "falta $PY para pintar el atlas"
   "$PY" -c "import PIL" 2>/dev/null || "$PY" -m pip install --quiet pillow || fallo "no se pudo instalar Pillow para pintar el atlas"
+  if [ -z "${MIRADA_BUILD_CACHE:-}" ] && [ -n "${XDG_CACHE_HOME:-}" ]; then export MIRADA_BUILD_CACHE="$XDG_CACHE_HOME/sfumato-build"; fi
+  if [ -n "${MIRADA_BUILD_CACHE:-}" ]; then
+    mkdir -p "$MIRADA_BUILD_CACHE"
+    echo "fetch_images: caché de construcción en $MIRADA_BUILD_CACHE ($(du -sh "$MIRADA_BUILD_CACHE" | cut -f1))"
+  else
+    echo "fetch_images: sin caché de construcción (se pinta todo)"
+  fi
   "$PY" -I "$here/make_atlas.py" "$app" "$DEST" || fallo "no se pudo pintar el atlas de miniaturas"
   # Imagen ligera de cada historia compartida para la vista previa de WhatsApp (<carpeta_destino>/og, páginas app/h/).
   # Es opcional: si falla, se avisa y el despliegue sigue (las historias se comparten sin imagen propia).
