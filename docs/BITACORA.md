@@ -513,3 +513,12 @@ general en `tests/itinerario.test.js`.
 - Se queda «Copiar resultado» del reto semanal; ahora copia la cuadrícula y el enlace de la app, sin enlace de reto.
 - Pruebas: fuera las de codificar/decodificar retos y la del reto con pintores no vistos; nuevas aserciones de que los
   enlaces antiguos llevan a la portada. El e2e (`tools/e2e.mjs`) pierde el tramo del reto de un amigo.
+
+## Despliegue con caché de construcción (28/11)
+
+- Render se quedó sin minutos de construcción del mes: cada despliegue tardaba ~3 min, y unos 2 eran repintar el atlas
+  (`make_atlas.py`, ~100 s), las imágenes para compartir (`share_pages.py --images`, ~15 s) e instalar Pillow.
+- Ahora lo pintado se guarda en `$XDG_CACHE_HOME/sfumato-build` (Render lo conserva entre despliegues) por contenido
+  (`tools/build_cache.py`): la clave es el sha256 de la imagen de origen, coordenadas, código y versión de Pillow. Con la
+  caché al día, el paso baja a segundos y el resultado es idéntico byte a byte; sin caché se pinta todo como antes.
+  Cambiar textos no la invalida; un catálogo con obras nuevas solo repinta lo suyo y las hojas afectadas.
