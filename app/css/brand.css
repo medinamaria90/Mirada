@@ -259,6 +259,11 @@
   --hl-photo: 54px;
   --hl-photo-lg: 58px;
   --radius-pop: 24px;
+  /* Guía de los niveles (ui/levels-tour.js): lo que no se señala se atenúa; flecha hacia los círculos y su vaivén. */
+  --tour-dim: .28;
+  --tour-arrow: 28px;
+  --tour-nudge: 6px;
+  --dur-tour-nudge: 1100ms;
   --dur-pop: 220ms;
   --dur-title-in: 400ms;          /* aparición del título del cuadro tras responder (ui/title-slot.js) */
   --dur-tag-in: 420ms;            /* caída de la etiqueta del pintor en la miniatura fallada (ui/wrong-tag.js) */

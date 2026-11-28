@@ -144,6 +144,9 @@ export function emptyProgress() {
     // época recordados. Un estado anterior los recibe vacíos (state/schema.js mergeDefaults), sin perder nada.
     slips: [],
     recall: { last: '', date: '' },
+    // Guía de los niveles de un pintor (engine/levels-tour.js): cuántas veces se ha ofrecido y si ya se ha visto entera. Un
+    // estado anterior la recibe sin ver (state/schema.js mergeDefaults).
+    levelsTour: { offers: 0, done: false },
   };
 }
 
