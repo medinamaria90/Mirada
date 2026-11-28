@@ -17,18 +17,24 @@ import { veilsHtml, unveil } from '../signature-veil.js';
 import { tagWrongArt, chosenSpeech } from '../wrong-tag.js';
 import { beforeQuestionHtml, beforeRibbonHtml } from '../before-question.js';
 import { loadRibbonCss } from '../chrono-ribbon.js';
+import { conceptQuestionHtml, revealConcept, conceptLinesHtml, loadConceptCss } from '../concept-question.js';
+import { conceptFeedback, conceptWorks, CUAL } from '../../engine/concepts.js';
 import { guestCardHtml, loadGuestCss } from '../guest-card.js';
 import { askableIds, introNeeded, knownOnly, guestIntro, roundWorkIds } from '../../engine/guest-intro.js';
 import { metArtistIds, seenOf, avatarWork, avatarCrop } from '../../engine/painters.js';
 import { avatarHtml } from '../avatar.js';
+import { createFbSheet, fbGripHtml, fbToggleHtml, FB_BODY_ID } from '../fb-sheet.js';
 
 const MAX_SUBSTITUTIONS = 3;
 const COMBO_SHOW = 3; // aciertos seguidos a partir de los que se ve el indicador
+const FOLDED_GAP_PX = 16; // respiro entre el cuadro y la franja de la hoja plegada
 const DUNNO_LABEL = 'No lo sé';
 // Último refuerzo «Fíjate en…» visto de cada pintor, para no repetirlo en la ronda siguiente (dura la sesión).
 const recentHints = new Map();
 
-// config: { questions, extras?, accent, seed, kind, label, interlude?, dunno?, onDone(summary), onQuit(), resume?, onSave? }
+// config: { questions, extras?, accent, seed, kind, label, interlude?, dunno?, noRetry?, noPoints?, skippable?, onDone(summary), onQuit(), resume?, onSave? }
+// noRetry: los fallos no vuelven al final; noPoints: sin puntos; skippable: la X salta sin preguntar (las preguntas de
+// concepto, opcionales); «atrás» del navegador sí pregunta, con un texto sin «perderás».
 // dunno: true pone «No lo sé» bajo las opciones (modo aprender; nunca en retos ni en el test): enseña la respuesta sin sonido
 // ni rojo de fallo, no da puntos y cuenta como fallo (rompe «seguidas», vuelve al final y pesa doble en engine/recall.js).
 // extras: preguntas que no cuentan, al final (cuadros fallados en rondas anteriores).
@@ -74,7 +80,7 @@ export function runLesson(ctx, el, config) {
 
   el.innerHTML = `<div class="lesson" style="${accentStyle(config.accent)}">
     <div class="lesson-bar">
-      <button class="icon-btn" data-action="quit" aria-label="Salir de la ronda">${icons.close(22)}</button>
+      <button class="icon-btn" data-action="quit" aria-label="${config.skippable ? 'Saltar las preguntas' : 'Salir de la ronda'}">${icons.close(22)}</button>
       <div class="progress" role="progressbar" aria-label="Progreso de la ronda" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
       <span class="combo" aria-hidden="true"><span class="combo-num"></span><span class="combo-label">seguidas</span></span>
     </div>
@@ -82,8 +88,8 @@ export function runLesson(ctx, el, config) {
     <div class="feedback" role="status" aria-live="polite"></div>
     <div class="sheet-backdrop" hidden></div>
     <div class="sheet quit-sheet" role="dialog" aria-modal="true" aria-labelledby="quit-title" hidden>
-      <h2 id="quit-title">¿Salir de la ronda?</h2>
-      <p>Perderás lo de esta ronda.</p>
+      <h2 id="quit-title">${config.skippable ? '¿Dejar las preguntas?' : '¿Salir de la ronda?'}</h2>
+      ${config.skippable ? '' : '<p>Perderás lo de esta ronda.</p>'}
       <div class="sheet-actions">
         <button class="btn btn-primary" data-action="stay">Seguir</button>
         <button class="btn btn-ghost" data-action="leave">Salir</button>
@@ -94,10 +100,24 @@ export function runLesson(ctx, el, config) {
   loadCurioCss();
   if (round.queue.some((it) => introNeeded(index, it.q, askable()))) loadGuestCss();
   if (round.queue.some((it) => it.q.type === 'before')) loadRibbonCss();
+  if (round.queue.some((it) => it.q.type === 'concept')) loadConceptCss();
   const stage = $('.lesson-stage', el);
   const feedback = $('.feedback', el);
   const bar = $('.progress', el);
   const combo = $('.combo', el);
+  const lessonEl = $('.lesson', el);
+  // Hoja plegada: el cuadro solo, grande y centrado sobre la franja (main.css .is-fb-folded); desplegada, como al responder.
+  const fbSheet = createFbSheet(feedback, {
+    onChange: (folded, height) => {
+      lessonEl.classList.toggle('is-fb-folded', folded);
+      fixArt(!folded && answered);
+      lessonEl.style.setProperty('--fb-fold-h', `${height}px`);
+      if (folded) {
+        stage.style.paddingBottom = `${height + FOLDED_GAP_PX}px`;
+        window.scrollTo(0, 0);
+      } else if (height) requestAnimationFrame(revealAnswers);
+    },
+  });
 
   function updateBar(pulse = false) {
     const pct = Math.round(roundProgress(round) * 100);
@@ -118,6 +138,8 @@ export function runLesson(ctx, el, config) {
   function render() {
     answered = false;
     window.scrollTo(0, 0);
+    fbSheet.reset();
+    artHeight = 0;
     feedback.classList.remove('is-open', 'is-correct', 'is-wrong', 'is-dunno');
     feedback.innerHTML = '';
     stage.style.paddingBottom = '';
@@ -196,6 +218,7 @@ export function runLesson(ctx, el, config) {
     const tag = retry ? 'Otra vez' : isFirstSight(q) ? 'Cuadro nuevo' : '';
     const head = `${tag ? `<p class="q-tag">${tag}</p>` : ''}<h1 class="q-prompt">${esc(q.prompt)}</h1>`;
     if (q.type === 'before') return beforeQuestionHtml(index, q, head);
+    if (q.type === 'concept') return conceptQuestionHtml(index, q, head, dunnoHtml(q));
     if (q.type === 'which') {
       // Pulsar una miniatura abre el visor con las 4 («Es este» responde); 1-4 responden directo.
       // Las firmas, veladas también en las miniaturas hasta responder: a su tamaño se leen.
@@ -259,8 +282,10 @@ export function runLesson(ctx, el, config) {
     const item = currentItem(round);
     const q = answered ? answers[answers.length - 1]?.q : item?.q;
     if (!q) return;
-    const which = q.type === 'which';
-    const works = which ? q.options.map((o) => index.artwork(o.artworkId)) : [index.artwork(q.artworkId)];
+    const concept = q.type === 'concept';
+    const which = q.type === 'which' || (concept && q.kind === CUAL);
+    const works = concept ? conceptWorks(q).map((id) => index.artwork(id))
+      : which ? q.options.map((o) => index.artwork(o.artworkId)) : [index.artwork(q.artworkId)];
     const reveal = answered;
     const askedAt = round.pos;
     ctx.audio.sfx('tap');
@@ -268,8 +293,8 @@ export function runLesson(ctx, el, config) {
       if (cleaned || round.pos !== askedAt || answered !== reveal) return;
       m.openViewer({
         index, works, start, reveal, opener,
-        label: which ? q.prompt : reveal ? null : 'Cuadro para identificar',
-        title: which ? q.prompt : null,
+        label: which || concept ? q.prompt : reveal ? null : 'Cuadro para identificar',
+        title: which || concept ? q.prompt : null,
         pick: which && !reveal ? {
           label: 'Es este',
           onPick: (i) => {
@@ -281,6 +306,17 @@ export function runLesson(ctx, el, config) {
     }).catch((err) => console.error(err));
   }
 
+  // Al responder, el cuadro conserva el alto que tenía (main.css lo calcula con el sitio libre): el hueco que se deja para la
+  // hoja no lo encoge y nada salta. Con la hoja plegada se suelta para crecer hasta la franja.
+  let artHeight = 0;
+  function fixArt(on) {
+    const box = $('.q-art', stage);
+    if (!box) return;
+    if (on && !box.classList.contains('is-fixed')) artHeight = artHeight || box.offsetHeight;
+    box.classList.toggle('is-fixed', on);
+    box.style.height = on && artHeight ? `${artHeight}px` : '';
+  }
+
   // dunno: «No lo sé» (sin opción elegida): como un fallo para la ronda, sin sonido ni rojo y sin puntos.
   function answer(optionId, button, { dunno = false } = {}) {
     if (answered) return;
@@ -288,11 +324,12 @@ export function runLesson(ctx, el, config) {
     const item = currentItem(round);
     const q = item.q;
     const correct = !dunno && isCorrect(q, optionId);
-    round = answerRound(round, correct, (qq) => retryQuestion(index, qq, rng));
-    const gained = xpForAnswer({ correct, isNew: isFirstSight(q), combo: round.combo, retry: item.retry });
+    round = answerRound(round, correct, config.noRetry ? null : (qq) => retryQuestion(index, qq, rng));
+    const gained = config.noPoints ? 0 : xpForAnswer({ correct, isNew: isFirstSight(q), combo: round.combo, retry: item.retry });
     xpLive += gained;
     answers.push({ q, correct, retry: item.retry, combo: round.combo, chosen: dunno ? null : optionId, ...(dunno ? { dunno: true } : {}) });
     if (!roundDone(round)) save();
+    fixArt(true);
     $('.q-dunno', stage)?.remove();
 
     $$('.option', stage).forEach((b) => {
@@ -306,7 +343,8 @@ export function runLesson(ctx, el, config) {
     if (dunno) { /* sin marca de fallo: solo se ve la buena */ } else if (!correct) button.classList.add('is-wrong');
     else button.classList.add('is-picked');
     unveil(stage);
-    if (q.type !== 'which') revealTitle(stage, index.artwork(q.artworkId)?.title);
+    if (q.type === 'concept') revealConcept(stage, index, q, dunno ? null : optionId);
+    else if (q.type !== 'which') revealTitle(stage, index.artwork(q.artworkId)?.title);
 
     // Combo: cada 3 seguidas suena la pequeña fanfarria ascendente en lugar del acierto.
     const milestone = correct && round.combo >= COMBO_SHOW && round.combo % COMBO_SHOW === 0;
@@ -317,6 +355,7 @@ export function runLesson(ctx, el, config) {
   }
 
   function showFeedback(q, correct, gained, retry, chosenId, dunno = false) {
+    if (q.type === 'concept') return showConceptFeedback(q, correct, gained, chosenId, dunno);
     const subject = index.artwork(q.type === 'which' ? q.targetArtworkId : q.artworkId);
     const fb = feedbackFor(index, q, correct, traitMemo, rng, { retry, chosenId, recent: recentHints });
     const caption = subject ? `<p class="fb-work"><em>${esc(subject.title)}</em>${subject.year ? ` · ${esc(subject.year)}` : ''}</p>` : '';
@@ -324,24 +363,44 @@ export function runLesson(ctx, el, config) {
     const who = fb.who ? `<p class="fb-who">${artistLink(fb.artistId, fb.who)}</p>` : '';
     const titleLinked = !fb.who && fb.artistId && /^Es de /.test(fb.title);
     const title = titleLinked ? artistLink(fb.artistId, fb.title, 'fb-title') : `<p class="fb-title">${esc(fb.title)}</p>`;
+    // En la franja de la hoja plegada, el resultado corto: «Es de Botticelli», «Es Barroco» (sin el periodo).
+    const shortArtist = /^Es de /.test(fb.title) && fb.artistId ? index.artist(fb.artistId)?.short : '';
+    const short = `<span class="fb-short">${esc(shortArtist ? `Es de ${shortArtist}` : fb.title.split(' · ')[0])}</span>`;
     const lines = fb.lines.slice(0, 1).map((t) => `<p class="fb-line">${esc(t)}</p>`).join('');
     // Tras un fallo de autor, lo elegido se marca en su propia opción (sin línea aparte en la hoja);
     // el lector de pantalla lo oye en la hoja. En «¿Cuál es de X?», la miniatura lleva el pintor.
     const chosenSr = fb.chosen ? `<p class="sr-only fb-chosen">${esc(chosenSpeech(fb.chosen))}</p>` : '';
     if (fb.chosen && fb.chosen.artworkId) tagWrongArt(stage, fb.chosen.name);
     // El texto se desplaza dentro de la hoja si no cabe (zoom de texto); «Seguir» siempre a la vista.
-    feedback.innerHTML = `<div class="fb-inner">
-      <div class="fb-text">
+    // Asa arriba y botón para recoger la hoja y mirar el cuadro entero (ui/fb-sheet.js).
+    feedback.innerHTML = `<div class="fb-inner">${fbGripHtml()}
+      <div class="fb-text" id="${FB_BODY_ID}">
         <div class="fb-head">${dunno ? dunnoMark(q) : `<span class="fb-mark" aria-hidden="true">${correct ? icons.check(20) : icons.eye(20)}</span>`}
-        ${title}${gained ? `<span class="fb-xp">+${gained} puntos</span>` : ''}</div>
+        ${title}${short}${gained ? `<span class="fb-xp">+${gained} puntos</span>` : ''}${fbToggleHtml()}</div>
         ${who}${chosenSr}${lines}${beforeRibbonHtml(ctx, fb)}${caption}${curioHtml(subject, curioOpen)}
       </div>
       <button class="btn btn-primary btn-wide" data-action="continue">Seguir</button>
     </div>`;
     feedback.classList.add('is-open', correct ? 'is-correct' : dunno ? 'is-dunno' : 'is-wrong');
     const btn = $('[data-action="continue"]', feedback);
-    requestAnimationFrame(revealAnswers);
+    requestAnimationFrame(() => { revealAnswers(); fbSheet.refresh(); });
     setTimeout(() => btn.focus({ preventScroll: true }), 340);
+  }
+
+  // De concepto: el acierto o por qué la elegida no era, y el porqué de la buena (engine/concepts.js).
+  function showConceptFeedback(q, correct, gained, chosenId, dunno) {
+    const fb = conceptFeedback(q, correct, chosenId, rng.pick(['¡Bien visto!', 'Exacto', 'Eso es', 'Buen ojo']));
+    feedback.innerHTML = `<div class="fb-inner">
+      <div class="fb-text">
+        <div class="fb-head">${dunno ? dunnoMark(q) : `<span class="fb-mark" aria-hidden="true">${correct ? icons.check(20) : icons.eye(20)}</span>`}
+        <p class="fb-title">${esc(fb.title)}</p>${gained ? `<span class="fb-xp">+${gained} puntos</span>` : ''}</div>
+        ${conceptLinesHtml(fb)}
+      </div>
+      <button class="btn btn-primary btn-wide" data-action="continue">Seguir</button>
+    </div>`;
+    feedback.classList.add('is-open', correct ? 'is-correct' : dunno ? 'is-dunno' : 'is-wrong');
+    requestAnimationFrame(revealAnswers);
+    setTimeout(() => $('[data-action="continue"]', feedback).focus({ preventScroll: true }), 340);
   }
 
   // Tras «No lo sé», en las de autor, la cara del pintor (su autorretrato visto o su cuadro más conocido); si no, el ojo.
@@ -385,6 +444,25 @@ export function runLesson(ctx, el, config) {
     }
   }
 
+  // Con la hoja desplegada encima, tocar el cuadro (o lo que asoma de la pregunta) la recoge; ya recogida, el cuadro se abre en
+  // el visor. Con teclado (clic sin detalle) el visor se abre directo: la hoja se recoge con su botón.
+  function sheetCoversArt() {
+    if (!answered || !feedback.classList.contains('is-open') || fbSheet.isFolded()) return false;
+    const art = $('.q-art', stage);
+    if (!art) return false;
+    const a = art.getBoundingClientRect();
+    const s = feedback.getBoundingClientRect();
+    return s.left < a.right && s.right > a.left;
+  }
+  function onStageTap(ev) {
+    if (ev.detail === 0 || ev.target.closest('a') || !sheetCoversArt()) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    ctx.audio.sfx('tap');
+    fbSheet.fold(true, { guard: true });
+  }
+  stage.addEventListener('click', onStageTap);
+
   function finish() {
     cleanup();
     finished = true;
@@ -393,6 +471,12 @@ export function runLesson(ctx, el, config) {
       firstTry: round.firstTry.map((v) => v === true),
       xpLive,
     });
+  }
+
+  function leaveRound() {
+    cleanup();
+    dispose();
+    config.onQuit();
   }
 
   function openQuit(open) {
@@ -406,6 +490,7 @@ export function runLesson(ctx, el, config) {
     dunno: (b) => answer(null, b, { dunno: true }),
     pick: (b) => zoom(b, Number(b.dataset.pos) || 0),
     zoom: (b) => zoom(b),
+    'cq-zoom': (b) => zoom(b, Number(b.closest('[data-pos]')?.dataset.pos) || 0),
     continue: () => {
       ctx.audio.sfx('tap');
       render();
@@ -415,19 +500,15 @@ export function runLesson(ctx, el, config) {
     curio: (b) => {
       ctx.audio.sfx('tap');
       curioOpen = toggleCurio(b);
-      requestAnimationFrame(revealAnswers);
+      requestAnimationFrame(() => { revealAnswers(); fbSheet.refresh(); });
     },
     work: (b) => {
       ctx.audio.sfx('tap');
       import('../artwork-sheet.js').then((m) => m.openArtworkSheet(ctx, b.dataset.work, { opener: b })).catch((err) => console.error(err));
     },
-    quit: () => openQuit(true),
+    quit: () => (config.skippable ? leaveRound() : openQuit(true)),
     stay: () => openQuit(false),
-    leave: () => {
-      cleanup();
-      dispose();
-      config.onQuit();
-    },
+    leave: () => leaveRound(),
   });
 
   function onKey(ev) {
@@ -454,6 +535,8 @@ export function runLesson(ctx, el, config) {
     if (cleaned) return;
     cleaned = true;
     document.removeEventListener('keydown', onKey);
+    stage.removeEventListener('click', onStageTap);
+    fbSheet.dispose();
     offError();
     offActions();
   }

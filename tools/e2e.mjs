@@ -313,6 +313,28 @@ async function answerWhichInViewer(page, pick, { navigate = false, label = '' } 
 // foco dentro (también con Tab), sin revelar nada si es una pregunta (o con pie si no), paso de
 // cuadro si hay varios, auditoría de contraste y táctil, captura y cierre (aspa, Esc, atrás o
 // tocando fuera) con el foco de vuelta en el cuadro pulsado.
+// Hoja de respuesta plegable (ui/fb-sheet.js): sale desplegada; su botón (aria-expanded) la recoge en una franja con el
+// resultado y «Seguir» a la vista, y el cuadro se ve entero por encima. Se deja plegada (el visor y «Seguir» siguen después).
+async function foldSheetCheck(page, label) {
+  const FOLD_MS = 450;
+  const tog = page.locator('.feedback .fb-toggle');
+  check(await tog.getAttribute('aria-expanded') === 'true', `${label}: la hoja no sale desplegada`);
+  await tog.click();
+  await page.waitForSelector('.feedback.is-folded');
+  await page.waitForTimeout(FOLD_MS);
+  check(await tog.getAttribute('aria-expanded') === 'false', `${label}: plegada, el botón no dice aria-expanded=false`);
+  const g = await page.evaluate(() => {
+    const r = (s) => document.querySelector(s).getBoundingClientRect();
+    const a = r('.q-art .art-hero');
+    const sh = r('.feedback');
+    const btn = r('.feedback [data-action="continue"]');
+    const covers = sh.left < a.right && sh.right > a.left;
+    return { whole: a.top >= r('.lesson-bar').bottom - 1 && a.left >= 0 && a.right <= innerWidth && (!covers || a.bottom <= sh.top + 1), seguir: btn.bottom <= innerHeight && btn.top >= sh.top };
+  });
+  check(g.whole, `${label}: con la hoja plegada el cuadro no se ve entero`);
+  check(g.seguir, `${label}: con la hoja plegada «Seguir» no se ve`);
+}
+
 async function viewerCheck(page, label, opener, { reveal = true, forbidden = [], group = 0, close = 'button', shotName = null, touch = false, keepDialog = null } = {}) {
   await opener.scrollIntoViewIfNeeded();
   await opener.evaluate((el) => el.setAttribute('data-e2e-opener', '1'));
@@ -2329,7 +2351,7 @@ check(bpage.url().endsWith('#inicio'), 'reto con 99 aciertos aceptado');
 await bpage.goto(`${base}#etapa-${index.path.at(-1).id}`);
 await toastOk(bpage, 'etapa cerrada', 'Aún no');
 
-// ---------------------------------------------------------------- Repasar (botón ↻, sesión automática)
+// ---------------------------------------------------------------- Repasar (sesión automática; sin botón en la cabecera)
 // Las rutas antiguas redirigen a #repaso; 7 preguntas como mucho; cuenta para meta y racha y, al cumplir la meta, cierra
 // con «Por hoy, hecho».
 const dueWorks = index.path.slice(0, 4).flatMap((a) => index.learnWorks(a.id)).filter((w) => !w.spoiler).slice(0, 6);
@@ -2339,7 +2361,7 @@ const r5 = await r5Ctx.newPage();
 watch(r5, 'repasar');
 await seed(r5, seededState({ upTo: 4, extra: { srs } }));
 await r5.waitForSelector('.path');
-check(/pendientes/.test(await r5.locator('.chip-review').getAttribute('aria-label')), 'el botón «Repasar» no avisa de cuadros vencidos');
+check(await r5.locator('.chip-review').count() === 0, 'la cabecera vuelve a llevar el botón «Repasar» (lo propone el itinerario)');
 await r5.goto(`${base}#repaso5`);
 await r5.waitForSelector('.review-intro');
 check(r5.url().endsWith('#repaso'), `#repaso5 no redirige a #repaso: ${r5.url()}`);
@@ -2773,6 +2795,11 @@ for (const scheme of ['light', 'dark']) {
           const a = artist.get(art.get(id).artistId);
           const label = type === 'movement' ? movement.get(a.movementId).name : a.name;
           for (let i = 0; i < n; i++) if ((await options.nth(i).innerText()).split('\n').pop().trim() === label) target = i;
+          // En el móvil la pregunta cabe entera sin desplazar, con «No lo sé» a la vista (el cuadro toma el alto que sobra).
+          if (cfg.width >= 360 && cfg.width < 1024 && cfg.height >= 640) {
+            const fit = await p8.evaluate(() => { const d = document.querySelector('.q-dunno')?.getBoundingClientRect(); return { scroll: document.documentElement.scrollHeight - innerHeight, dunno: d ? d.bottom <= innerHeight && d.height >= 48 : true }; });
+            check(fit.scroll <= 1 && fit.dunno, `[${cfg.tag}] la pregunta ${type} no cabe sin desplazar: ${JSON.stringify(fit)}`);
+          }
           if (!done.has(type)) {
             done.add(type);
             const forbidden = [...forbiddenFor([id], null, true), movement.get(a.movementId).name];
@@ -2781,6 +2808,7 @@ for (const scheme of ['light', 'dark']) {
             await options.nth(target).click();
             await p8.waitForSelector('.feedback.is-open');
             await p8.waitForTimeout(450);
+            await foldSheetCheck(p8, L(`hoja plegada ${type}`));
             await viewerCheck(p8, L(`feedback ${type}`), p8.locator('.q-art .art-zoom'), { close: 'outside', touch: T });
           } else {
             await options.nth(target).click();
