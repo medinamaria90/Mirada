@@ -287,10 +287,10 @@ test('repasar: la entrada dice qué se repasa, con el pintor a medias si lo hay'
   const name = (x) => (x.short || x.name).replace(/ /g, '\u00a0');
   const ownA = big.worksOf(a.id).slice(0, 2).map((w) => w.id);
   const ownB = big.worksOf(b.id).slice(0, 5).map((w) => w.id);
-  assert.equal(reviewIntroText({ works: [...ownA, ...ownB], started: a.id }, big), `Repasamos a ${name(a)} y 5\u00a0cuadros que ya has visto`);
-  assert.equal(reviewIntroText({ works: [...ownA, ownB[0]], started: a.id }, big), `Repasamos a ${name(a)} y un cuadro que ya has visto`);
+  assert.equal(reviewIntroText({ works: [...ownA, ...ownB], started: a.id }, big), `Repasamos a ${name(a)} y 5\u00a0cuadros más`);
+  assert.equal(reviewIntroText({ works: [...ownA, ownB[0]], started: a.id }, big), `Repasamos a ${name(a)} y un cuadro más`);
   assert.equal(reviewIntroText({ works: ownA, started: a.id }, big), `Repasamos a ${name(a)}`);
-  assert.equal(reviewIntroText({ works: ownB, started: null }, big), 'Repasamos 5 cuadros que ya has visto');
+  assert.equal(reviewIntroText({ works: ownB, started: null }, big), 'Repasamos 5\u00a0cuadros');
 });
 
 test('router: #repaso5 y #repaso-rapido redirigen a #repaso', () => {

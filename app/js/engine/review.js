@@ -194,14 +194,15 @@ export function reviewPending(progress, index, today) {
   });
 }
 
-// Entrada del repaso, en una frase: «Repasamos a Miguel Ángel y 5 cuadros que ya has visto», «Repasamos a Miguel Ángel» o, sin pintor a
-// medias, «Repasamos 7 cuadros que ya has visto». session: la de reviewSession.
+// Entrada del repaso, en una frase: «Repasamos a Miguel Ángel y 5 cuadros más», «Repasamos a Miguel Ángel» o, sin pintor a
+// medias, «Repasamos 7 cuadros». No dice «que ya has visto»: el repaso puede traer un cuadro sin ver de un nivel aprobado
+// (engine/levels.js). session: la de reviewSession.
 export function reviewIntroText(session, index) {
   const artist = session.started ? index.artist(session.started) : null;
-  if (!artist) return `Repasamos ${session.works.length} cuadros que ya has visto`;
+  if (!artist) return `Repasamos ${session.works.length}\u00a0cuadros`;
   const others = session.works.filter((id) => index.artwork(id)?.artistId !== artist.id).length;
   // El nombre no se parte entre dos líneas (espacios duros).
   const who = (artist.short || artist.name).replace(/ /g, '\u00a0');
   if (!others) return `Repasamos a ${who}`;
-  return `Repasamos a ${who} y ${others === 1 ? 'un cuadro que ya has visto' : `${others}\u00a0cuadros que ya has visto`}`;
+  return `Repasamos a ${who} y ${others === 1 ? 'un cuadro más' : `${others}\u00a0cuadros más`}`;
 }

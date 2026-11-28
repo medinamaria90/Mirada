@@ -825,16 +825,20 @@ async function assertLearnLayout(page, label, { strict = true } = {}) {
   check(end.last <= end.ctaTop + 0.5, `${label}: al final, el contenido queda bajo la barra ${JSON.stringify(end)}`);
 }
 
-// Estado sembrado (esquema v4): paradas dominadas hasta `upTo` (índice de parada, exclusivo).
+// Estado sembrado (esquema v4): paradas dominadas hasta `upTo` (índice de parada, exclusivo), con la presentación de su
+// época y el cartel de su tramo vistos (quien llegó jugando los abrió; engine/lore.js).
 function seededState({ upTo = 0, mastered = true, xp = 900, extra = {} } = {}) {
   const artists = {};
   const salas = {};
   const intros = {};
+  const signs = {};
   const medals = {};
   index.steps.slice(0, upTo).forEach((s) => {
     const rec = { plays: 1, best: mastered ? 0.9 : 0.5, mastered, last: '2026-11-20' };
     if (s.type === 'sala') salas[s.id] = rec; else artists[s.id] = rec;
     intros[s.movementId] = '2026-11-20';
+    const section = s.type === 'artist' ? index.artist(s.id)?.section : '';
+    if (section) signs[section] = '2026-11-20';
     if (mastered && s.type === 'artist') medals[`artist-${s.id}`] = '2026-11-20';
   });
   if (mastered) {
@@ -846,7 +850,7 @@ function seededState({ upTo = 0, mastered = true, xp = 900, extra = {} } = {}) {
   return {
     version: 4, onboarded: true,
     progress: {
-      xp, artists, salas, intros, reviews: {}, srs: {}, collection: {}, medals,
+      xp, artists, salas, intros, signs, reviews: {}, srs: {}, collection: {}, medals,
       streak: { current: 0, best: 0, last: null, graceOn: null, days: [] },
       stats: { answered: 0, correct: 0, newCorrect: 0, rounds: 0 }, daily: {}, weekly: {}, challenges: { played: 0 }, xpByDay: {}, ...extra,
     },
@@ -919,7 +923,9 @@ const ctxOpts = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, l
 // 27/11 (tarde): main sin cambios ya medía 59 en el inicio (oscila con el orden de carga): 60 de margen; los KB no cambian.
 // 28/11: el itinerario (engine/essentials.js, engine/levels.js, state/level-order.js) entra en la cadena de progress.js:
 // +3 peticiones en ambas pantallas (medidas 35 y 63); los KB no cambian.
-const BOOT_BUDGET = { welcome: { requests: 35, kb: 410 }, home: { requests: 63, kb: 440 } };
+// 28/11 (noche): carteles vistos al abrirlos (engine/lore.js), aprobar abre el nivel y «Cuadro nuevo» por lo respondido
+// entran en esa misma cadena: medidas 38 y 68; los KB no cambian.
+const BOOT_BUDGET = { welcome: { requests: 38, kb: 410 }, home: { requests: 68, kb: 440 } };
 const boot = {};
 for (const kind of ['welcome', 'home']) {
   const bctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -1402,7 +1408,7 @@ if (SMOKE) {
   check(await page.locator('.lc .hl').count() === rungs && await page.locator('.lc .hl.is-next').count() === 1 && await page.locator('.lc .hl.is-locked').count() === rungs - 2, 'la tarjeta del nodo no enseña un círculo por nivel con su estado');
   check((await page.locator('.lc-play').innerText()).replace(/\s+/g, ' ').trim() === `Empezar · ${stageTitle(deepArtist, deepLevel)}`, `el botón de la tarjeta no es «Empezar · <nivel>»: ${await page.locator('.lc-play').innerText()}`);
   await page.locator('.lc .hl.is-locked').first().click();
-  check((await page.locator('.lc .hl-note').innerText()).startsWith('Se abre al terminar'), 'un nivel cerrado no dice qué falta');
+  check((await page.locator('.lc .hl-note').innerText()).startsWith('Se abre al superar'), 'un nivel cerrado no dice qué falta');
   await shot(page, '14i-tarjeta-nodo');
   await audit(page, '390 tarjeta del nodo');
   await page.locator('.lc .hl.is-done').click();
