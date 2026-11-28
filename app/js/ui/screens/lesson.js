@@ -104,6 +104,7 @@ export function runLesson(ctx, el, config) {
   const fbSheet = createFbSheet(feedback, {
     onChange: (folded, height) => {
       lessonEl.classList.toggle('is-fb-folded', folded);
+      fixArt(!folded && answered);
       lessonEl.style.setProperty('--fb-fold-h', `${height}px`);
       if (folded) {
         stage.style.paddingBottom = `${height + FOLDED_GAP_PX}px`;
@@ -132,6 +133,7 @@ export function runLesson(ctx, el, config) {
     answered = false;
     window.scrollTo(0, 0);
     fbSheet.reset();
+    artHeight = 0;
     feedback.classList.remove('is-open', 'is-correct', 'is-wrong', 'is-dunno');
     feedback.innerHTML = '';
     stage.style.paddingBottom = '';
@@ -295,6 +297,17 @@ export function runLesson(ctx, el, config) {
     }).catch((err) => console.error(err));
   }
 
+  // Al responder, el cuadro conserva el alto que tenía (main.css lo calcula con el sitio libre): el hueco que se deja para la
+  // hoja no lo encoge y nada salta. Con la hoja plegada se suelta para crecer hasta la franja.
+  let artHeight = 0;
+  function fixArt(on) {
+    const box = $('.q-art', stage);
+    if (!box) return;
+    if (on && !box.classList.contains('is-fixed')) artHeight = artHeight || box.offsetHeight;
+    box.classList.toggle('is-fixed', on);
+    box.style.height = on && artHeight ? `${artHeight}px` : '';
+  }
+
   // dunno: «No lo sé» (sin opción elegida): como un fallo para la ronda, sin sonido ni rojo y sin puntos.
   function answer(optionId, button, { dunno = false } = {}) {
     if (answered) return;
@@ -307,6 +320,7 @@ export function runLesson(ctx, el, config) {
     xpLive += gained;
     answers.push({ q, correct, retry: item.retry, combo: round.combo, chosen: dunno ? null : optionId, ...(dunno ? { dunno: true } : {}) });
     if (!roundDone(round)) save();
+    fixArt(true);
     $('.q-dunno', stage)?.remove();
 
     $$('.option', stage).forEach((b) => {

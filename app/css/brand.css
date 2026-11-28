@@ -234,7 +234,12 @@
   --fb-grip-pad: .5rem;
   --fb-grip-gap: .35rem;
   --fb-fold-btn: 7.5rem;
-  --fb-fold-chrome: 9.5rem;
+  /* Pregunta con cuadro en el móvil (main.css): alto mínimo del cuadro, su respiro hasta las respuestas y la línea del título. */
+  --q-art-min: 9rem;
+  --q-art-gap: .7rem;
+  --q-title-gap: .35rem;
+  --q-title-line: 1.15rem;
+  --q-title-h: calc(var(--q-title-line) + var(--q-title-gap));
   --recall-face: 104px; /* cara del pintor en la sesión «Repasar a …» */
   --chip-dot: 9px;      /* punto de aviso de los botones de la cabecera (Cuadro del día) */
   /* Cuadro del día: el chip redondo de la cabecera (main.css) y su pantalla (cuadro-dia.css). */

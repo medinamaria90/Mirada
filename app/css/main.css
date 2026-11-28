@@ -719,8 +719,19 @@ html.reduce-motion .feedback, html.reduce-motion .fb-toggle .icon { transition: 
    En «¿Cuál es de X?» y «¿Cuál es anterior?» los cuadros son las respuestas: se quedan como están. */
 @media (max-width: 1023px) {
   .lesson.is-fb-folded .lesson-stage:not([data-type="which"]):not([data-type="before"]) > :is(.q-head, .options) { display: none; }
-  .lesson.is-fb-folded .lesson-stage:not([data-type="which"]):not([data-type="before"]) > .q-art { flex: 1; margin: 0; }
-  .lesson.is-fb-folded .lesson-stage .art-hero { --h: calc(var(--screen-h) - var(--fb-fold-h, 0px) - var(--fb-fold-chrome)); }
+  .lesson.is-fb-folded .lesson-stage:not([data-type="which"]):not([data-type="before"]) > .q-art { margin: 0; }
+}
+/* La pregunta entera cabe sin desplazar en un móvil normal, con «No lo sé» a la vista: el cuadro toma el alto que dejan la
+   pregunta y las respuestas (contenedor de tamaño: su alto lo decide el flex de la pantalla, no una medida fija) y su título va
+   pegado debajo, en una línea. Al responder, la ronda fija ese alto (lesson.js) para que el hueco de la hoja no lo encoja;
+   plegada la hoja, lo suelta y el cuadro crece hasta la franja. El test (.test-lesson) sigue con su medida. */
+@media (max-width: 1023px) {
+  .lesson:not(.test-lesson) .lesson-stage:not([data-type="which"]):not([data-type="before"]) > .q-art {
+    flex: 1 1 0; min-height: var(--q-art-min); margin-bottom: var(--q-art-gap); container-type: size;
+  }
+  .lesson:not(.test-lesson) .lesson-stage:not([data-type="which"]):not([data-type="before"]) > .q-art .art-hero { --h: calc(100cqh - var(--q-title-h)); }
+  .lesson:not(.test-lesson) .q-art .q-title { margin-top: var(--q-title-gap); min-height: var(--q-title-line); -webkit-line-clamp: 1; line-clamp: 1; }
+  .lesson:not(.test-lesson) .lesson-stage:not([data-type="which"]):not([data-type="before"]) > .q-art.is-fixed { flex: none; }
 }
 
 .sheet-backdrop { position: fixed; inset: 0; z-index: 9; background: var(--scrim); }

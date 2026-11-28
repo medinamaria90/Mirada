@@ -2803,6 +2803,11 @@ for (const scheme of ['light', 'dark']) {
           const a = artist.get(art.get(id).artistId);
           const label = type === 'movement' ? movement.get(a.movementId).name : a.name;
           for (let i = 0; i < n; i++) if ((await options.nth(i).innerText()).split('\n').pop().trim() === label) target = i;
+          // En el móvil la pregunta cabe entera sin desplazar, con «No lo sé» a la vista (el cuadro toma el alto que sobra).
+          if (cfg.width >= 360 && cfg.width < 1024 && cfg.height >= 640) {
+            const fit = await p8.evaluate(() => { const d = document.querySelector('.q-dunno')?.getBoundingClientRect(); return { scroll: document.documentElement.scrollHeight - innerHeight, dunno: d ? d.bottom <= innerHeight && d.height >= 48 : true }; });
+            check(fit.scroll <= 1 && fit.dunno, `[${cfg.tag}] la pregunta ${type} no cabe sin desplazar: ${JSON.stringify(fit)}`);
+          }
           if (!done.has(type)) {
             done.add(type);
             const forbidden = [...forbiddenFor([id], null, true), movement.get(a.movementId).name];

@@ -37,3 +37,11 @@ test('hoja plegable: la ronda la usa, con «Seguir» fuera del texto plegable y 
   assert.doesNotMatch(css, /\.feedback\.is-folded [^{]*\[data-action="continue"\][^{]*\{[^}]*display: none/, '«Seguir» nunca se esconde');
   assert.match(css, /html\.reduce-motion \.feedback[^{]*\{ transition: none; \}/, 'respeta «reducir animaciones»');
 });
+
+test('pregunta en el móvil: el cuadro toma el alto que sobra (sin medida fija) y lo conserva al responder', () => {
+  const css = readFileSync(new URL('../app/css/main.css', import.meta.url), 'utf8');
+  assert.match(css, /> \.q-art \{\s*flex: 1 1 0; min-height: var\(--q-art-min\);[^}]*container-type: size;/, 'el cuadro crece con el sitio libre');
+  assert.match(css, /> \.q-art \.art-hero \{ --h: calc\(100cqh - var\(--q-title-h\)\); \}/, 'su alto sale del contenedor');
+  const src = readFileSync(new URL('../app/js/ui/screens/lesson.js', import.meta.url), 'utf8');
+  assert.match(src, /fixArt\(true\);\n\s*\$\('\.q-dunno', stage\)/, 'al responder se fija el alto antes de abrir la hoja');
+});
