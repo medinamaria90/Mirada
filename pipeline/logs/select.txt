@@ -3,4 +3,4 @@ arcimboldo         invit    34    24    8/8   n1=3 L2:5  | sin imagen apta:5, du
 sofonisba          invit    43    28    3/3   n1=3   | sin imagen apta:11, sin título:2, duplicado/versión:2, excluida:1, varios autores:1
 TOTAL 11 obras de 175 pintores
 por país: Italia 11
-títulos por fuente: {'wikidata-es': 1103, 'traducido': 198, 'revisar-idioma': 1, 'manual': 31, 'traducir': 135}
+títulos por fuente: {'traducido': 198, 'wikidata-es': 1103, 'revisar-idioma': 1, 'manual': 31, 'traducir': 135}
