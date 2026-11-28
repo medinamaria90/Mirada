@@ -480,21 +480,33 @@ Nunca lanza excepciones hacia fuera: si no hay audio, las llamadas no hacen nada
 
 ## 6 bis. Estadísticas
 
-Contador de visitas sin cookies ni datos personales: GoatCounter (`app/js/stats.js`), para saber si la
-gente vuelve. Vacío por defecto: sin código no se carga nada ni se hace ninguna petición.
+Dos piezas, sin cookies ni datos personales (aprobadas por María el 28/11; sustituyen a GoatCounter, que nunca llegó a
+configurarse):
 
-- **Activarlo**: poner el código de la cuenta (la parte `<código>` de `https://<código>.goatcounter.com`)
-  en `GOATCOUNTER_CODE`, en `app/js/stats-config.js`. Se carga en reposo, tras pintar, como el audio.
-- **Qué se mide** (nombres de evento fijos): la página vista (la cuenta GoatCounter sola);
-  `vuelve/dia-1`, `dia-2`, `dia-3`, `dia-4-a-6` y `dia-7-o-mas` al abrir la app (días distintos con
-  actividad, calculados en local; como mucho uno al día); `ronda/termina` y `racha/1`, `2-3`, `4-7`,
-  `8+` (racha, una vez al día); en el test, `test/empieza`, `test/termina`, `test/tramo-<1 a 5>` y
-  `test/comparte`.
-- **Qué no se mide**: ids de usuario, cuadros, respuestas, resultados ni cualquier dato personal. Con
-  «no rastrear» o control global de privacidad activos, y en `localhost`, no se cuenta nada.
-- **En el navegador** solo se guarda `mirada.stats` (días de visita y último envío de cada evento).
-- El e2e permite peticiones únicamente a `gc.zgo.at` y `*.goatcounter.com`, y comprueba que con el
-  código vacío no hay ninguna.
+- **Cloudflare Web Analytics** en el proyecto de Pages: panel de referencia en Cloudflare (visitas, páginas, países,
+  rendimiento). No se ve desde la app.
+- **Contador propio** (Pages Functions + D1, gratis) para el panel de Superusuario, con «en línea ahora»:
+  - Navegador (`app/js/stats.js`, en reposo tras pintar): id de sesión al azar en `sessionStorage` (`mirada.sesion`,
+    muere con la pestaña), aviso `POST /api/ping` con el tipo de pantalla de `parseRoute` sin ids (`stage`, no
+    `etapa-velazquez`; lista cerrada en `app/js/stats-screens.js`) y un latido cada 60 s con la pestaña a la vista.
+    `sendBeacon` o `fetch` con `keepalive`, sin esperar ni lanzar. No envía nada en `localhost`/`*.local`, con navegador
+    automatizado (`navigator.webdriver`: e2e) ni con «no rastrear» o GPC. El service worker no toca `/api/`.
+  - Servidor (`functions/api/ping.js`): sesión nueva → +1 visita del día y +1 a su país (`request.cf.country`, nunca
+    la IP ni el agente); cada pantalla +1 a la suya; el latido solo renueva la sesión. Contadores agregados por
+    día/tipo/clave con upsert (tabla `counts`), no una fila por evento; `sessions(id, seen)` para «en línea» (vistas en
+    los últimos 2 min). Limpieza en 1 de cada 50 avisos: sesiones de más de 6 h y contadores de más de 400 días.
+  - `POST /api/stats { clave }` → visitas por día (14 días, hora de España), pantallas y países de ese tramo, en línea
+    ahora. Clave por confianza en el primer uso: si no hay huella, la primera válida (≥ 10 caracteres) se guarda
+    (PBKDF2-SHA-256, sal aleatoria, 20.000 iteraciones, en `config`); después se exige. 8 fallos en una hora frenan con
+    429. `POST /api/clave { actual, nueva }` la cambia. La app la recuerda en `localStorage` (`mirada.su.clave`).
+  - Base D1 `sfumato-stats` (binding `STATS` en el proyecto `sfumato`, configurado por API, sin `wrangler.toml`).
+    Esquema en `functions/_lib/schema.js`. Para que María elija otra clave sin saber la actual: borrar la fila
+    `config.k = 'clave'` con el conector de Cloudflare.
+  - Panel (Perfil → Ajustes → Superusuario → «Estadísticas»; `ui/su-stats.js`, `ui/su-stats-panel.js`,
+    `css/su-stats.css`): en línea ahora en grande, barras SVG de 14 días, pantallas y países en español
+    (`Intl.DisplayNames`); se refresca cada 30 s mientras se ve.
+  - Pruebas: `tests/estadisticas-servidor.test.js` (SQL de verdad sobre `node:sqlite`) y
+    `tests/estadisticas-cliente.test.js`; el e2e comprueba que no sale ningún aviso.
 
 ## 7. Calidad
 

@@ -63,11 +63,12 @@ puede ser quien construyó y no modifica código. Informes anteriores en `docs/e
   con el modo secreto (Perfil → Ajustes, 5 toques en el título, código 1612).
 - Código, letras, imágenes y música se sirven desde la propia app (más rápido y sin depender de nadie).
   Un servicio externo se permite si aporta algo claro y no usa cookies ni datos personales (salvo
-  aprobación expresa): hoy, el contador de visitas GoatCounter (`app/js/stats.js`) y Supabase (acceso con
-  Google y progreso en la nube, `app/js/cloud/`; solo con sesión iniciada; privacidad en
-  `app/privacidad.html`), aprobado por María 27/11; y el alojamiento en Cloudflare Pages (sin cookies), aprobado por
-  María 28/11. Cada servicio nuevo, con el visto bueno de María y
-  anotado aquí.
+  aprobación expresa): hoy, Supabase (acceso con Google y progreso en la nube, `app/js/cloud/`; solo con sesión
+  iniciada; privacidad en `app/privacidad.html`), aprobado por María 27/11; el alojamiento en Cloudflare Pages (sin
+  cookies), aprobado por María 28/11; y, también aprobados el 28/11, Cloudflare Web Analytics (sin cookies) y el
+  contador propio de visitas en Pages Functions + D1 (`functions/`, `app/js/stats.js`; sin cookies ni datos
+  personales; panel en Superusuario; SPEC §6 bis), que sustituyen a GoatCounter (nunca se configuró). Cada servicio
+  nuevo, con el visto bueno de María y anotado aquí.
 - **Valor supremo de los textos: que sean didácticos y enganchen.** Que quien lo lea piense «qué
   interesante el arte, quiero saber más de esta gente». Por encima de la exhaustividad: frases vivas,
   anécdotas, el porqué de cada pintor y cada época; nada de tono de enciclopedia. Modelo validado por María:
@@ -120,6 +121,7 @@ variables `MIRADA_PLAYWRIGHT` (carpeta del paquete) y `MIRADA_CHROME` (ejecutabl
 ## Estructura
 
 - `app/` — la app estática que se publica (index.html, css, js, data, img, fonts).
+- `functions/` — Pages Functions del contador de visitas (`/api/ping`, `/api/stats`, `/api/clave`) sobre D1.
 - `tests/`, `tools/` — pruebas y herramientas (catálogo, atlas de miniaturas, e2e).
 - `docs/SPEC.md` — contrato técnico (esquema del catálogo, audio, diseño, calidad).
 - `docs/BITACORA.md` — decisiones y versiones, en orden. `docs/eval/` — evaluaciones y auditoría de UX.

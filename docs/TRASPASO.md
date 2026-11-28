@@ -514,11 +514,10 @@ Sitio del botón «Repasar»: lo decidió el evaluador independiente comparando 
 
 ## 6. Avisos
 
-- **Estadísticas en Superusuario** (`app/js/ui/su-stats.js`): fila que abre el panel de GoatCounter
-  (`https://<código>.goatcounter.com`, código en `app/js/stats-config.js`; sin código no hay fila). Para que
-  salga «Visitantes esta semana: N», María debe activar en GoatCounter → Settings la casilla **«Allow adding
-  visitor counts on your website»** (el JSON público `/counter/TOTAL.json`). Sin eso, solo se ve el enlace.
-  Nunca se mete un token de API en el código.
+- **Estadísticas en Superusuario** (`app/js/ui/su-stats.js`): contador propio en Pages Functions + D1 (SPEC §6 bis).
+  La primera vez que María abre «Estadísticas» elige su clave; si la olvida, borrar la fila `clave` de la tabla
+  `config` de la base D1 `sfumato-stats` con el conector y vuelve a elegir. Web Analytics de Cloudflare queda como
+  panel de referencia en su cuenta. GoatCounter quitado (nunca se configuró).
 
 - La **música** la han validado pruebas automáticas (no satura, armonía correcta) pero nadie la ha
   escuchado: pídele opinión a María.

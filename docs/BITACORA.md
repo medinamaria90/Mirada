@@ -560,3 +560,16 @@ general en `tests/itinerario.test.js`.
 - **Píldora del mapa fija (28/11):** la píldora «Continuar» ya no salta de lado para esquivar carteles (mareaba). Siempre abajo
   y centrada sobre la barra; el final del mapa deja aire (`--map-pill-clear`) para que nada quede tapado para siempre, la
   flecha apunta arriba o abajo hacia la parada sin girar, y aparece o se va con un fundido, sin moverse.
+
+## Estadísticas en el panel de Superusuario (28/11)
+
+- **Aprobado por María (28/11):** Cloudflare Web Analytics (sin cookies) como panel de referencia en su cuenta, y
+  estadísticas en su panel de Superusuario: visitas por día, pantallas, países y, siempre, cuántos hay en línea ahora.
+- Web Analytics no da tiempo real y su API pediría un token que tendría que crear María: el panel de la app usa un
+  **contador propio** en Pages Functions + D1 (gratis): `functions/api/{ping,stats,clave}.js`, base `sfumato-stats`
+  (binding `STATS`). Contadores agregados por día con upsert (no una fila por evento) y sesiones de pestaña con id al
+  azar para «en línea ahora» (últimos 2 min). Sin cookies, sin IP ni agente de usuario; nada en local, en pruebas
+  automáticas ni con «no rastrear». El service worker no toca `/api/`. Detalle en SPEC §6 bis.
+- Clave del panel por confianza en el primer uso: la primera vez María la elige y se guarda solo su huella (PBKDF2).
+- Fuera GoatCounter (`stats-config.js`, la fila antigua y sus eventos): nunca se llegó a configurar.
+- Privacidad: apartado «Visitas» en lenguaje llano.
