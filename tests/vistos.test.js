@@ -123,6 +123,7 @@ test('el catálogo no tiene la misma obra con dos ids (ni id, ni imagen, ni pint
   assert.deepEqual(dup((w) => w.img), []);
   assert.deepEqual(dup((w) => `${w.artistId}|${w.title}|${w.year}`), []);
   for (const oldId of Object.keys(MOVED_WORKS)) assert.ok(!works.some((w) => w.id === oldId), `${oldId} fuera del catálogo`);
+  for (const newId of Object.values(MOVED_WORKS)) assert.ok(works.some((w) => w.id === newId), `${newId} (la que queda) en el catálogo`);
 });
 
 test('todo cuadro que cuenta para completar un nivel acaba saliendo en sus rondas (ninguno imposible de ver)', async () => {
