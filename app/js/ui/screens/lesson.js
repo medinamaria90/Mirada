@@ -10,6 +10,7 @@ import { createRng } from '../../engine/rng.js';
 import { isCorrect, questionAlt, optionText, makeQuestion, makeWhichQuestion, artworksInQuestion, retryQuestion } from '../../engine/questions.js';
 import { createRound, currentItem, answerRound, roundDone, roundProgress } from '../../engine/planner.js';
 import { xpForAnswer } from '../../engine/progress.js';
+import { markSeenBefore, isFirstSight } from '../../engine/answered.js';
 import { feedbackFor } from '../../engine/feedback.js';
 import { titleSlotHtml, revealTitle } from '../title-slot.js';
 import { veilsHtml, unveil } from '../signature-veil.js';
@@ -46,9 +47,9 @@ export function runLesson(ctx, el, config) {
   function knownRound() {
     const base = config.questions;
     const extras = config.extras || [];
-    const checked = knownOnly(index, [...base, ...extras], askable(), rng);
+    const checked = markSeenBefore(knownOnly(index, [...base, ...extras], askable(), rng), progressNow());
     const questions = checked.slice(0, base.length).filter(Boolean);
-    return questions.length ? createRound(questions, checked.slice(base.length).filter(Boolean)) : createRound(base, extras);
+    return questions.length ? createRound(questions, checked.slice(base.length).filter(Boolean)) : createRound(markSeenBefore(base, progressNow()), extras);
   }
   let round = resume ? resume.round : knownRound();
   const answers = resume ? resume.answers.slice() : [];
@@ -192,7 +193,7 @@ export function runLesson(ctx, el, config) {
   }
 
   function questionHtml(q, retry) {
-    const tag = retry ? 'Otra vez' : q.isNew ? 'Cuadro nuevo' : '';
+    const tag = retry ? 'Otra vez' : isFirstSight(q) ? 'Cuadro nuevo' : '';
     const head = `${tag ? `<p class="q-tag">${tag}</p>` : ''}<h1 class="q-prompt">${esc(q.prompt)}</h1>`;
     if (q.type === 'before') return beforeQuestionHtml(index, q, head);
     if (q.type === 'which') {
@@ -288,7 +289,7 @@ export function runLesson(ctx, el, config) {
     const q = item.q;
     const correct = !dunno && isCorrect(q, optionId);
     round = answerRound(round, correct, (qq) => retryQuestion(index, qq, rng));
-    const gained = xpForAnswer({ correct, isNew: q.isNew, combo: round.combo, retry: item.retry });
+    const gained = xpForAnswer({ correct, isNew: isFirstSight(q), combo: round.combo, retry: item.retry });
     xpLive += gained;
     answers.push({ q, correct, retry: item.retry, combo: round.combo, chosen: dunno ? null : optionId, ...(dunno ? { dunno: true } : {}) });
     if (!roundDone(round)) save();

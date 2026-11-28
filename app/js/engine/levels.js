@@ -8,6 +8,7 @@
 // al jugar, y las preguntadas en las rondas) y con ≥ 75 % de aciertos en la ronda.
 
 import { levelOf, noAuthorQuestion } from './catalog.js';
+import { answeredIds } from './answered.js';
 
 export const LEVELS_MASTERY = 0.75;
 const MAX_SEEN = 80; // obras vistas que se guardan por pintor
@@ -26,14 +27,20 @@ export function requiredWorks(index, artistId, level = 1) {
   return level === 1 ? works : works.filter((w) => !noAuthorQuestion(w));
 }
 
+// Lo visto en sus rondas y lo respondido en cualquier otra (repasos, salas, retos…): lo que el planificador ya no da por nuevo.
+export function knownWorks(progress, artistId) {
+  return new Set([...seenWorks(progress, artistId), ...answeredIds(progress)]);
+}
+
 export function pendingWorks(progress, index, artistId, level = 1) {
-  const seen = seenWorks(progress, artistId);
+  const seen = knownWorks(progress, artistId);
   return requiredWorks(index, artistId, level).filter((w) => !seen.has(w.id));
 }
 
-// Obras vistas tras jugar una ronda: lo ya visto + «Conoce a» (nivel 1) + las preguntadas del pintor.
+// Obras vistas tras jugar una ronda: lo ya visto + lo suyo respondido en otras rondas + «Conoce a» (nivel 1) + las preguntadas.
 export function seenAfterRound(progress, index, artistId, level, answers) {
   const seen = seenWorks(progress, artistId);
+  for (const id of answeredIds(progress)) if (index.artwork(id)?.artistId === artistId) seen.add(id);
   if (level === 1) for (const w of index.learnWorks(artistId)) seen.add(w.id);
   for (const a of answers) {
     if (!a || a.retry || !a.q) continue;
