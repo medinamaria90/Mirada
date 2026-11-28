@@ -5,6 +5,7 @@ import { addDays, isDayKey } from '../engine/dates.js';
 import { LEGACY_IDS } from './legacy-ids.js';
 import { emptyRoster } from '../engine/roster.js';
 import { migrateLevelOrder, LEVEL_ORDER } from './level-order.js';
+import { migrateMovedWorks } from './moved-works.js';
 import { migratePassRule, PASS_RULE } from './pass-rule.js';
 
 export const SCHEMA_VERSION = 11;
@@ -212,7 +213,8 @@ export function migrate(raw, migrations = MIGRATIONS, target = SCHEMA_VERSION, d
   // Niveles por importancia (28/11): se traduce antes de completar con los valores por defecto, que ya traen la marca.
   // Sin versión nueva, por lo mismo que la portada de abajo.
   // Aprobar abre el siguiente nivel (28/11): lo aprobado con cuadros sin ver pasa a superado. Igual, sin versión nueva.
-  const out = mergeDefaults(defaults, migratePassRule(migrateLevelOrder(data)));
+  // Y las obras que cambian de id (state/moved-works.js).
+  const out = mergeDefaults(defaults, migrateMovedWorks(migratePassRule(migrateLevelOrder(data))));
   // Lo que llegue sin pasar por la interfaz (estado importado o editado a mano) también se limpia.
   if (isPlain(out.settings)) {
     out.settings.name = normalizeName(out.settings.name);

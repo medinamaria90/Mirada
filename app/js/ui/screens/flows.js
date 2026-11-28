@@ -14,7 +14,7 @@ import { knownArtists } from '../../engine/chrono.js';
 import { planFree, planWeekly, dailyGrid, shareText } from '../../engine/daily.js';
 import { salaStatus, isReviewUnlocked, needsIntro, isPathMastered, isKnownArtist, nextStep, movementStatus } from '../../engine/progress.js';
 import { finishRound } from '../../engine/finish.js';
-import { seenWorks, deepStatus, approvedPending } from '../../engine/levels.js';
+import { knownWorks, deepStatus, approvedPending } from '../../engine/levels.js';
 import { pendingLore } from '../../engine/lore.js';
 import { stageTitle, avatarWork, seenOf, metArtistIds } from '../../engine/painters.js';
 import { avatarHtml } from '../avatar.js';
@@ -429,7 +429,7 @@ export function renderStage(ctx, el, artistId, branchId = '') {
   withLore(ctx, el, { type: 'artist', id: artistId }, () => withStory(ctx, el, artistId, 1, (shown, fromStory) => {
     // Una de las preguntas de repaso, de un pintor dominado hace días (sin anunciarlo).
     const review = contrabandWork(ctx.store.get().progress, index, artistId, ctx.today());
-    const seen = [...seenWorks(ctx.store.get().progress, artistId)];
+    const seen = [...knownWorks(ctx.store.get().progress, artistId)];
     // Tras la historia no hay «Conoce a»: lo recién visto son solo los cuadros de la historia.
     const met = metArtistIds(ctx.store.get().progress, index);
     const plan = planStage(index, artistId, randomSeed(), { review: review ? [review] : [], seen, shown, learnShown: !fromStory, branchId, met });
@@ -469,7 +469,7 @@ export function renderDeep(ctx, el, artistId, level) {
     const progress = ctx.store.get().progress;
     const met = metArtistIds(progress, index);
     const pending = approvedPending(progress, index, artistId, level).map((w) => w.id);
-    const plan = planStage(index, artistId, randomSeed(), { level, seen: [...seenWorks(progress, artistId)], pending, shown, met });
+    const plan = planStage(index, artistId, randomSeed(), { level, seen: [...knownWorks(progress, artistId)], pending, shown, met });
     playEra(movement.era);
     ctx.setCleanup(play(ctx, el, { plan, accent: movement.accent, title: stageTitle(artist, stage), kind: 'stage', extra: { artistId, level }, shareTopic: `${artist.name}, ${stageTitle(artist, stage)}`, returnTo, contextArtist }));
   }, { returnTo })); // sin la pista del nivel 1: cada «a fondo» trae su «Fíjate en…»

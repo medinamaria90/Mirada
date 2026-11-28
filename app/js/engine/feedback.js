@@ -6,6 +6,7 @@
 
 import { BEFORE_TYPE, beforeFeedback } from './question-before.js';
 import { SCOPE_STYLE, SCOPE_TAGS } from './catalog.js';
+import { isFirstSight } from './answered.js';
 
 // --- Elección de la pista ---------------------------------------------------------------
 // Tipos de cuadro: el típico enseña el rasgo del autor; el atípico se reconoce por otra cosa
@@ -251,7 +252,7 @@ export function feedbackFor(index, q, correct, memo = new Map(), rng = null, { r
   let line;
 
   if (correct) {
-    title = pick(retry ? PRAISE_RETRY : q.isNew ? PRAISE_NEW : PRAISE);
+    title = pick(retry ? PRAISE_RETRY : isFirstSight(q) ? PRAISE_NEW : PRAISE);
     if (q.type === 'movement' && movement) who = `${artist.name} · ${movement.name}`;
     line = teach();
   } else if (q.type === 'movement' && movement) {

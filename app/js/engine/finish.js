@@ -2,6 +2,7 @@
 // día visto, dominio de etapas y salas, medallas, meta diaria, racha y nivel. Puro.
 
 import { recordAnswer, artKey, artistKey, updateFallados } from './srs.js';
+import { isFirstSight } from './answered.js';
 import { logAnswers, finishRecall, noteRound, roundKeys } from './recall.js';
 import { rankFor, RANKS } from './ranks.js';
 import { settleOffer } from './deepen.js';
@@ -29,14 +30,14 @@ export function finishRound(progress, index, result, today, opts = {}) {
 
   let xp = 0;
   for (const a of result.answers) {
-    xp += xpForAnswer({ correct: a.correct, isNew: a.q.isNew, combo: a.combo, retry: a.retry });
+    xp += xpForAnswer({ correct: a.correct, isNew: isFirstSight(a.q), combo: a.combo, retry: a.retry });
     if (a.retry) continue;
     p.stats.answered += 1;
     const artId = subjectArtwork(a.q);
     if (a.correct) {
       p.stats.correct += 1;
       if (artId && !p.collection[artId]) p.collection[artId] = today;
-      if (a.q.isNew) {
+      if (isFirstSight(a.q)) {
         p.stats.newCorrect += 1;
         award('new-1');
       }

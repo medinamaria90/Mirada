@@ -9,6 +9,7 @@
 // (levelCovered), y las que falten salen primero en las rondas siguientes de ese pintor y en «Repasar» (approvedPending).
 
 import { levelOf, noAuthorQuestion } from './catalog.js';
+import { answeredIds } from './answered.js';
 
 export const LEVELS_MASTERY = 0.75;
 const MAX_SEEN = 80; // obras vistas que se guardan por pintor
@@ -20,21 +21,26 @@ export function seenWorks(progress, artistId) {
   return new Set(Array.isArray(list) ? list.filter((id) => typeof id === 'string') : []);
 }
 
-// Obras que hay que haber visto para dominar el nivel: todas las del nivel 1 (las con firma o
-// atribución dudosa están en «Conoce a», se ven al jugar) y las preguntables de un «a fondo».
+// Obras que hay que haber visto para completar el nivel: solo las que pueden salir. En el nivel 1, las de «Conoce a» (se
+// ven al jugar, aunque lleven firma o atribución dudosa) y las preguntables; en un «a fondo», las preguntables.
 export function requiredWorks(index, artistId, level = 1) {
-  const works = index.levelWorks(artistId, level);
-  return level === 1 ? works : works.filter((w) => !noAuthorQuestion(w));
+  return index.levelWorks(artistId, level).filter((w) => (level === 1 && w.role === 'learn') || !noAuthorQuestion(w));
+}
+
+// Lo visto en sus rondas y lo respondido en cualquier otra (repasos, salas, retos…): lo que el planificador ya no da por nuevo.
+export function knownWorks(progress, artistId) {
+  return new Set([...seenWorks(progress, artistId), ...answeredIds(progress)]);
 }
 
 export function pendingWorks(progress, index, artistId, level = 1) {
-  const seen = seenWorks(progress, artistId);
+  const seen = knownWorks(progress, artistId);
   return requiredWorks(index, artistId, level).filter((w) => !seen.has(w.id));
 }
 
-// Obras vistas tras jugar una ronda: lo ya visto + «Conoce a» (nivel 1) + las preguntadas del pintor.
+// Obras vistas tras jugar una ronda: lo ya visto + lo suyo respondido en otras rondas + «Conoce a» (nivel 1) + las preguntadas.
 export function seenAfterRound(progress, index, artistId, level, answers) {
   const seen = seenWorks(progress, artistId);
+  for (const id of answeredIds(progress)) if (index.artwork(id)?.artistId === artistId) seen.add(id);
   if (level === 1) for (const w of index.learnWorks(artistId)) seen.add(w.id);
   for (const a of answers) {
     if (!a || a.retry || !a.q) continue;
@@ -56,6 +62,12 @@ export function approvedPending(progress, index, artistId, below = Infinity) {
   return levels.flatMap((l) => pendingWorks(progress, index, artistId, l)).filter((w) => !noAuthorQuestion(w));
 }
 
+// Obras preguntables de los niveles superados (vistas o no).
+function passedRequired(progress, index, artistId) {
+  const levels = [1, ...index.deepLevels(artistId).map((l) => l.id)].filter((l) => levelPassed(progress, artistId, l));
+  return levels.flatMap((l) => requiredWorks(index, artistId, l)).filter((w) => !noAuthorQuestion(w));
+}
+
 // Las obras pendientes de niveles superados que han salido en cualquier ronda (Repasar, otro pintor…) cuentan ya como
 // vistas: así dejan de tener prioridad. Devuelve progress.artists actualizado (el mismo objeto si no cambia nada).
 export function markPendingSeen(progress, index, answers) {
@@ -65,7 +77,7 @@ export function markPendingSeen(progress, index, answers) {
     const id = a.q.type === 'which' ? a.q.targetArtworkId : a.q.artworkId;
     const artistId = index.artwork(id)?.artistId;
     const rec = artistId && artists[artistId];
-    if (!rec || !approvedPending(progress, index, artistId).some((w) => w.id === id)) continue;
+    if (!rec || !passedRequired(progress, index, artistId).some((w) => w.id === id && !seenWorks({ artists }, artistId).has(id))) continue;
     artists = { ...artists, [artistId]: { ...rec, works: [...seenWorks({ artists }, artistId).add(id)].slice(-MAX_SEEN) } };
   }
   return artists;

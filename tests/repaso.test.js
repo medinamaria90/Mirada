@@ -249,7 +249,10 @@ test('repasar: nunca pintores sin jugar, nunca vacía con 3 o más vistos y no t
   few.artists[x.id] = { plays: 1, best: 0.8, mastered: true, last: '2026-11-20' };
   big.worksOf(x.id).slice(0, 2).forEach((w) => { few.collection[w.id] = '2026-11-20'; });
   assert.equal(hasReview(few, big), false);
-  assert.equal(reviewSession(few, big, today).works.length, 2);
+  // Los 2 vistos y, como mucho, uno sin ver de su nivel aprobado (approvedPending), nunca uno ya respondido repetido.
+  const two = reviewSession(few, big, today).works;
+  assert.equal(two.filter((id) => few.collection[id]).length, 2);
+  assert.ok(two.length <= 3 && new Set(two).size === two.length);
   few.collection[big.worksOf(x.id)[2].id] = '2026-11-20';
   assert.equal(hasReview(few, big), true);
   assert.ok(reviewSession(few, big, today).works.length >= REVIEW_MIN, 'con 3 vistos no sale vacía');

@@ -31295,35 +31295,6 @@
   "fama": 1
  },
  {
-  "id": "w110044386",
-  "pintorId": "rosales",
-  "qid": "Q110044386",
-  "titulo": "Ciocciara",
-  "tituloFuente": "wikidata-es",
-  "level": 2,
-  "etapa": "Más obras",
-  "forzada": false,
-  "anio": "c. 1862",
-  "anioSort": 1862,
-  "anioCalidad": "circa",
-  "coleccion": null,
-  "tipo": [
-   "painting"
-  ],
-  "archivo": "Eduardo Rosales - Ciociara (1862 c.a.).jpg",
-  "archivoUrl": "https://commons.wikimedia.org/wiki/File:Eduardo_Rosales_-_Ciociara_(1862_c.a.).jpg",
-  "srcW": 1133,
-  "srcH": 1920,
-  "mime": "image/jpeg",
-  "licencia": "Public domain",
-  "autorArchivo": "Eduardo Rosales",
-  "creditoArchivo": "https://www.museodelprado.es/en/the-collection/art-work/ciocciara/3f59040b-531c-4710-ae07-508852a19db1",
-  "sitelinks": 0,
-  "confianza": "high",
-  "avisos": [],
-  "fama": 1
- },
- {
   "id": "w12162390",
   "pintorId": "homer",
   "qid": "Q12162390",
