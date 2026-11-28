@@ -222,6 +222,10 @@
   --lock-note-gap: 6px;               /* cinta de oro en el canto de lo completado */
   --map-tablet-hit: 11px;          /* la tablilla mide unos 26 px: con esto, el toque llega a --hit */
   --map-cue-dur: 2.2s;             /* pulso de la burbuja recomendada */
+  --map-travel-min: 600ms;         /* viaje de la píldora «Continuar» a su parada: lo que dura si está cerca… */
+  --map-travel-max: 900ms;         /* …y como mucho, por lejos que quede */
+  --map-guide-dur: .9s;            /* latido de la parada al llegar (dos veces) */
+  --map-guide-ring: 14px;          /* hasta dónde se abre su halo */
   --map-line-x: 30px;
   --map-indent: 16px;
   /* Aro de niveles (ui/deep-badges.js): cuánto sale del retrato, grosor del tramo hecho y del siguiente (en la caja de 100 del

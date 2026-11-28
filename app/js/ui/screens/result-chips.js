@@ -19,10 +19,7 @@ export function roundChips(index, r) {
   const { events, otherMedals = [], branch = null } = r;
   const find = (type) => events.find((e) => e.type === type);
   const out = [];
-  const deep = find('deep-mastered');
-  const artist = deep ? index.artist(deep.artistId) : null;
-  const stage = artist ? index.deepLevels(artist.id).find((l) => l.id === deep.level) : null;
-  if (stage) out.push({ key: 'deep', icon: 'check', tone: 'gold', title: artist.short || artist.name, sub: `Nivel ${stage.id} superado`, to: `pintor-${artist.id}` });
+  // El nivel superado no lleva ficha: ya lo dice la cabecera («Tiziano · Nivel 2 superado ›», que abre su ficha).
   if (branch) {
     out.push({ key: 'branch', icon: 'fork', tone: 'brand', title: branch.branch.name, sub: branch.done ? 'Rama completa' : `Rama · ${branch.mastered}/${branch.total}`, to: branchRoute(branch.branch.id) });
   }

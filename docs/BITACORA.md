@@ -539,3 +539,20 @@ general en `tests/itinerario.test.js`.
 - `app/_headers` porta las cabeceras de `render.yaml`; `app/404.html` da 404 a lo que no existe.
 - DNS: el CNAME `sfumato` de la zona dibulios.com (Cloudflare) apunta a `sfumato.pages.dev`, con proxy. Render queda
   sin autodespliegue y sin borrar. Supabase no cambia: el dominio es el mismo.
+
+## La guía alterna pintores (28/11)
+
+- **Fallo que vio María:** tres lecciones seguidas de Rafael («Repasar a Rafael», «Sigue: Rafael · nivel 2» y su etapa
+  «Umbría»). Una verificación vio además que, con Tiziano a medias, la guía pasaba por Veronés y los niveles 2 de Leonardo y
+  2-5 de Rafael antes de volver a él.
+- **Regla de María:** nunca más de 2 lecciones seguidas del mismo pintor (repasos, niveles e historias cuentan). La tercera
+  se cambia por otro: primero el que quedó a medias, con lo pendiente más antiguo (nivel 1 o un nivel «a fondo» empezados sin
+  superar); si no, el orden del camino (la parada abierta y, si no, el primer nivel abierto de otro). Nunca algo cerrado ni
+  sin guía; si solo queda el mismo pintor, vale. Siguen igual «Repetir» tras una ronda floja, nada de «Repasar a X» justo tras
+  X y aprobar abre el siguiente nivel (se propone después).
+- `engine/alternate.js` sobre `nextStep`; se cuenta con `progress.recent` (las últimas rondas, sin estado nuevo ni migración).
+  Pruebas en `tests/guia-alterna.test.js` (los dos casos de María y una sesión larga).
+- **Botón con el pintor siempre:** al aprobar un nivel, el siguiente decía solo el nombre de la etapa («Siguiente: Carlos
+  V»). Ahora «Sigue: Tiziano · nivel 3» (`levelStepLabel` en `engine/essentials.js`; sin el nivel si no cabe en 38).
+- **Resultado sin duplicado:** fuera la ficha «Tiziano · Nivel 2 superado» bajo la cabecera, que ya dice lo mismo y abre la
+  ficha del pintor.

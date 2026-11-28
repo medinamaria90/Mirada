@@ -53,7 +53,7 @@ test('regla 4: 3 pintores a medias o 5 fallados, sin repaso antes → «Repasar�
   assert.equal(step(q, { plan: { kind: 'daily' }, outcome: outcome(0.7) }).kind, 'review');
 });
 
-test('regla 5: rama con siguiente → «Siguiente en la rama»; nivel «a fondo» con siguiente → «Siguiente: <etapa>»', () => {
+test('regla 5: rama con siguiente → «Siguiente en la rama»; nivel «a fondo» con siguiente → «Sigue: <pintor> · nivel N», nunca la etapa a secas', () => {
   const branch = big.branches?.[0];
   if (branch) {
     const p = mastered(emptyProgress(), big.path.map((x) => x.id));
@@ -69,7 +69,9 @@ test('regla 5: rama con siguiente → «Siguiente en la rama»; nivel «a fondo�
   p.deep = { [`${a.id}:2`]: { plays: 1, best: 0.9, mastered: true } };
   const s = nextStep(p, deepIndex, TODAY, { plan: { kind: 'stage', artistId: a.id, level: 2 }, outcome: outcome(0.9, [{ type: 'deep-mastered', artistId: a.id, level: 2 }]) });
   assert.equal(s.kind, 'deep');
-  assert.equal(s.label, 'Siguiente: Últimos años');
+  const name = a.short || a.name;
+  assert.ok([`Sigue: ${name} · nivel 3`, `Sigue: ${name}`].includes(s.label), s.label);
+  assert.doesNotMatch(s.label, /Últimos años/);
 });
 
 test('regla 5 bis: lo pendiente atrás (Prueba de época o el pintor a medias que la cierra), de vez en cuando', () => {

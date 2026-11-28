@@ -1,12 +1,15 @@
-// Píldora flotante con lo que recomienda el itinerario («Sigue: Leonardo», «Repasar», «Profundiza en Leonardo: nivel 2»): sale
-// cuando la parada recomendada no está a la vista (con una flecha hacia donde queda) y siempre que el paso no tiene parada en el
-// mapa. Al tocarla LANZA el paso (lo mismo que el botón del resultado), no solo desplaza el mapa. Si la parada está a la vista,
-// basta su burbuja (map-cue.js). Se coloca abajo, en el hueco de la fila donde no tapa ni carteles ni paradas.
+// Píldora flotante del itinerario. Si lo recomendado tiene parada en el mapa y no está a la vista, dice «Continuar» (con una
+// flecha hacia donde queda) y al tocarla el mapa viaja hasta la parada, que late un momento (map-travel.js): se abre tocando su
+// burbuja con el verbo (map-cue.js) o la parada. Con la parada a la vista, la píldora se esconde. Si el paso no tiene parada
+// («Repasar» general, el reto, el cierre…), dice el paso («Repasar a Piero») y lo LANZA, como el botón del resultado.
+// Se coloca abajo, en el hueco de la fila donde no tapa ni carteles ni paradas.
 // Devuelve { set(step, dot), stop }: set da el paso y el nodo con su burbuja (null si no tiene).
 
 import { $ } from '../dom.js';
 import { icons } from '../icons.js';
+import { travelTo } from './map-travel.js';
 
+const TRAVEL_LABEL = 'Continuar';
 const VIEW_MARGIN = '-96px 0px -96px 0px';   // la cabecera y la barra de abajo tapan esa franja
 const EDGE = 16;                             // aire con el borde de la columna
 const COVERS = '.stage, .lore, .sign-plate, .road-sign, .era-arch, .map-cue';   // lo que la píldora no debe tapar
@@ -43,6 +46,7 @@ export function watchReturn(el, launch) {
   let away = false;
   let frame = 0;
   let placedAt = 0;
+  let stopTravel = () => {};
   // Izquierda, centro o derecha de la columna: el primer hueco que no tape nada (si no lo hay, el que tape menos).
   const place = () => {
     placedAt = performance.now();
@@ -71,19 +75,26 @@ export function watchReturn(el, launch) {
   const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver(([entry]) => { away = !entry.isIntersecting; update(); }, { rootMargin: VIEW_MARGIN }) : null;
   const set = (nextStep, nextDot) => {
     step = nextStep;
-    text.textContent = nextStep?.label || '';
     if (nextDot !== dot) {
       if (dot) io?.unobserve(dot);
       dot = nextDot;
       away = !io;
       if (dot) io?.observe(dot);
     }
+    text.textContent = dot ? TRAVEL_LABEL : nextStep?.label || '';
+    if (dot) pill.setAttribute('aria-label', `${TRAVEL_LABEL}: ${nextStep?.label || ''}`);
+    else pill.removeAttribute('aria-label');
     placedAt = 0;
     update();
   };
-  pill.addEventListener('click', () => { if (step) launch(step); });
+  pill.addEventListener('click', () => {
+    if (!step) return;
+    if (!dot) { launch(step); return; }
+    stopTravel();
+    stopTravel = travelTo(dot);
+  });
   const news = new MutationObserver(onScroll);
   news.observe(el, { childList: true, subtree: false });
   window.addEventListener('scroll', onScroll, { passive: true });
-  return { set, stop: () => { io?.disconnect(); news.disconnect(); window.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); pill.remove(); } };
+  return { set, stop: () => { stopTravel(); io?.disconnect(); news.disconnect(); window.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); pill.remove(); } };
 }

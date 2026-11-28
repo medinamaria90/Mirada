@@ -12,10 +12,9 @@ test('la etiqueta del resultado dice pintor y número de nivel, no el nombre int
   assert.equal(levelLabel({ name: 'Goya' }, 3), 'Goya · Nivel 3');
 });
 
-test('la ficha del nivel superado no enseña «Savonarola» suelto', () => {
+test('el nivel superado no repite ficha bajo la cabecera (ya dice «Botticelli · Nivel 2 superado» y abre su ficha)', () => {
   const index = { artist: () => botticelli, movement: () => null, deepLevels: () => [{ id: 2, short: 'Savonarola' }] };
-  const [chip] = roundChips(index, { events: [{ type: 'deep-mastered', artistId: 'botticelli', level: 2 }] });
-  assert.deepEqual([chip.title, chip.sub], ['Botticelli', 'Nivel 2 superado']);
+  assert.deepEqual(roundChips(index, { events: [{ type: 'deep-mastered', artistId: 'botticelli', level: 2 }] }), []);
 });
 
 test('el medallón y el nombre abren la ficha del pintor, con su etiqueta accesible', async () => {

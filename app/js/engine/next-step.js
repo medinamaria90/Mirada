@@ -13,7 +13,7 @@
 //      RECALL_WAIT_ROUNDS rondas: tras avanzar en Botticelli no se propone «Repasar a Botticelli» enseguida);
 //   3. repaso que traía un pintor a medias (y sigue a medias) → su ronda, «Sigue: <pintor>» (avanza, no «vuelve»);
 //   4. 3 o más pintores a medias, o 5 o más fallados, sin repaso ni ahora ni en la sesión anterior → «Repasar»;
-//   5. nivel «a fondo» superado con el siguiente abierto, o rama con siguiente → «Siguiente: <etapa>» / «Siguiente en la rama»;
+//   5. nivel «a fondo» superado con el siguiente abierto, o rama con siguiente → «Sigue: Tiziano · nivel 3» / «Siguiente en la rama»;
 //   5 bis. pendiente atrás: si la parada abierta ya es de una época posterior y en una anterior queda su Prueba de época
 //      abierta y sin superar, o un pintor a medias que es lo único que la tiene cerrada, se recomienda eso («Prueba de
 //      época: Renacimiento», «Sigue: Miguel Ángel»). No siempre: nunca dos veces seguidas (`prevStep`), para no frenar;
@@ -24,11 +24,12 @@
 //   6. una parada abierta y sin jugar → «Sigue: <pintor>» (con su miniatura);
 //   7. camino dominado y reto semanal pendiente → «Reto semanal»; si no, el nivel que recomienda el rango del Perfil
 //      (rank-goals.js rankFocus: «Siguiente: <pintor> · nivel N») y, con el camino dominado, «Repasar» (nunca dos seguidos).
-// Si no, «Volver al camino». El botón principal siempre avanza en el juego (empieza la ronda, sin pasar por el mapa). Con 50-74 % no se recomienda repetir: eso va como acción secundaria (result-actions.js).
+// Encima de todo, nunca más de dos lecciones seguidas del mismo pintor (engine/alternate.js): la tercera se cambia por otro,
+// primero uno a medias. Si no, «Volver al camino». El botón principal siempre avanza en el juego (empieza la ronda, sin pasar por el mapa). Con 50-74 % no se recomienda repetir: eso va como acción secundaria (result-actions.js).
 // Devuelve { kind, to, label, artistId?, lore? }. Puro (las rutas son texto: ui/router.js no toca el DOM al importarse).
 
 import { UNLOCK_MIN, MASTERY, gateSteps, gateBefore, stepPassed, stepStatus, isPathMastered, artistStatus, hasMovementReview, isReviewUnlocked } from './progress.js';
-import { gateEssentials, essentialStepLabel, essentialOpen, STEP_LABEL_MAX } from './essentials.js';
+import { gateEssentials, essentialStepLabel, essentialOpen, levelStepLabel, STEP_LABEL_MAX } from './essentials.js';
 import { currentOffer } from './deepen.js';
 import { deepStatus } from './levels.js';
 import { pendingClosure, closureRoute, closureLabel } from './era-end.js';
@@ -40,6 +41,7 @@ import { rankConditions, rankFocus } from './rank-goals.js';
 import { deepRoute, stageRoute } from '../ui/router.js';
 import { forgottenSubject, recallRoute, recallLabel, ARTIST, MOVEMENT } from './recall.js';
 import { pendingLore, stepTarget, loreKey } from './lore.js';
+import { alternate } from './alternate.js';
 
 export const REVIEW_ROUTE = 'repaso';
 export const HOME_ROUTE = 'inicio';
@@ -166,7 +168,7 @@ function pathStep(progress, index, today, { plan = {}, outcome = null, goalJustM
   if (deepDone) {
     const next = index.deepLevels(deepDone.artistId).find((l) => l.id > deepDone.level);
     if (next && deepStatus(progress, index, deepDone.artistId, next.id) !== 'locked') {
-      return { kind: 'deep', to: deepRoute(deepDone.artistId, next.id), label: `Siguiente: ${next.short || next.name}` };
+      return { kind: 'deep', to: deepRoute(deepDone.artistId, next.id), label: levelStepLabel(shortName(index.artist(deepDone.artistId)), next.id), artistId: deepDone.artistId };
     }
   }
   if (kind === 'stage' && !isDeep && plan.artistId) {
@@ -214,7 +216,7 @@ const NO_LORE = new Set(['closure', 'origin']);
 // época o el cartel de un tramo, engine/lore.js), lo dice en `lore` («tramo:Los tres genios»): la interfaz la enseña antes
 // del destino (ui/screens/flows.js withLore), así que el itinerario nunca se salta un cartel ni una época.
 export function nextStep(progress, index, today, opts = {}) {
-  const step = pathStep(progress, index, today, opts);
+  const step = alternate(progress, index, pathStep(progress, index, today, opts));
   const target = NO_LORE.has(step.kind) ? null : stepTarget(step);
   const lore = target && pendingLore(progress, index, target);
   return lore ? { ...step, lore: loreKey(lore) } : step;
