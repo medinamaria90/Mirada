@@ -20,9 +20,11 @@ import { guestCardHtml, loadGuestCss } from '../guest-card.js';
 import { askableIds, introNeeded, knownOnly, guestIntro, roundWorkIds } from '../../engine/guest-intro.js';
 import { metArtistIds, seenOf, avatarWork, avatarCrop } from '../../engine/painters.js';
 import { avatarHtml } from '../avatar.js';
+import { createFbSheet, fbGripHtml, fbToggleHtml, FB_BODY_ID } from '../fb-sheet.js';
 
 const MAX_SUBSTITUTIONS = 3;
 const COMBO_SHOW = 3; // aciertos seguidos a partir de los que se ve el indicador
+const FOLDED_GAP_PX = 16; // respiro entre el cuadro y la franja de la hoja plegada
 const DUNNO_LABEL = 'No lo sé';
 // Último refuerzo «Fíjate en…» visto de cada pintor, para no repetirlo en la ronda siguiente (dura la sesión).
 const recentHints = new Map();
@@ -97,6 +99,18 @@ export function runLesson(ctx, el, config) {
   const feedback = $('.feedback', el);
   const bar = $('.progress', el);
   const combo = $('.combo', el);
+  const lessonEl = $('.lesson', el);
+  // Hoja plegada: el cuadro solo, grande y centrado sobre la franja (main.css .is-fb-folded); desplegada, como al responder.
+  const fbSheet = createFbSheet(feedback, {
+    onChange: (folded, height) => {
+      lessonEl.classList.toggle('is-fb-folded', folded);
+      lessonEl.style.setProperty('--fb-fold-h', `${height}px`);
+      if (folded) {
+        stage.style.paddingBottom = `${height + FOLDED_GAP_PX}px`;
+        window.scrollTo(0, 0);
+      } else if (height) requestAnimationFrame(revealAnswers);
+    },
+  });
 
   function updateBar(pulse = false) {
     const pct = Math.round(roundProgress(round) * 100);
@@ -117,6 +131,7 @@ export function runLesson(ctx, el, config) {
   function render() {
     answered = false;
     window.scrollTo(0, 0);
+    fbSheet.reset();
     feedback.classList.remove('is-open', 'is-correct', 'is-wrong', 'is-dunno');
     feedback.innerHTML = '';
     stage.style.paddingBottom = '';
@@ -323,23 +338,27 @@ export function runLesson(ctx, el, config) {
     const who = fb.who ? `<p class="fb-who">${artistLink(fb.artistId, fb.who)}</p>` : '';
     const titleLinked = !fb.who && fb.artistId && /^Es de /.test(fb.title);
     const title = titleLinked ? artistLink(fb.artistId, fb.title, 'fb-title') : `<p class="fb-title">${esc(fb.title)}</p>`;
+    // En la franja de la hoja plegada, el resultado corto: «Es de Botticelli», «Es Barroco» (sin el periodo).
+    const shortArtist = /^Es de /.test(fb.title) && fb.artistId ? index.artist(fb.artistId)?.short : '';
+    const short = `<span class="fb-short">${esc(shortArtist ? `Es de ${shortArtist}` : fb.title.split(' · ')[0])}</span>`;
     const lines = fb.lines.slice(0, 1).map((t) => `<p class="fb-line">${esc(t)}</p>`).join('');
     // Tras un fallo de autor, lo elegido se marca en su propia opción (sin línea aparte en la hoja);
     // el lector de pantalla lo oye en la hoja. En «¿Cuál es de X?», la miniatura lleva el pintor.
     const chosenSr = fb.chosen ? `<p class="sr-only fb-chosen">${esc(chosenSpeech(fb.chosen))}</p>` : '';
     if (fb.chosen && fb.chosen.artworkId) tagWrongArt(stage, fb.chosen.name);
     // El texto se desplaza dentro de la hoja si no cabe (zoom de texto); «Seguir» siempre a la vista.
-    feedback.innerHTML = `<div class="fb-inner">
-      <div class="fb-text">
+    // Asa arriba y botón para recoger la hoja y mirar el cuadro entero (ui/fb-sheet.js).
+    feedback.innerHTML = `<div class="fb-inner">${fbGripHtml()}
+      <div class="fb-text" id="${FB_BODY_ID}">
         <div class="fb-head">${dunno ? dunnoMark(q) : `<span class="fb-mark" aria-hidden="true">${correct ? icons.check(20) : icons.eye(20)}</span>`}
-        ${title}${gained ? `<span class="fb-xp">+${gained} puntos</span>` : ''}</div>
+        ${title}${short}${gained ? `<span class="fb-xp">+${gained} puntos</span>` : ''}${fbToggleHtml()}</div>
         ${who}${chosenSr}${lines}${beforeRibbonHtml(ctx, fb)}${caption}${curioHtml(subject, curioOpen)}
       </div>
       <button class="btn btn-primary btn-wide" data-action="continue">Seguir</button>
     </div>`;
     feedback.classList.add('is-open', correct ? 'is-correct' : dunno ? 'is-dunno' : 'is-wrong');
     const btn = $('[data-action="continue"]', feedback);
-    requestAnimationFrame(revealAnswers);
+    requestAnimationFrame(() => { revealAnswers(); fbSheet.refresh(); });
     setTimeout(() => btn.focus({ preventScroll: true }), 340);
   }
 
@@ -384,6 +403,25 @@ export function runLesson(ctx, el, config) {
     }
   }
 
+  // Con la hoja desplegada encima, tocar el cuadro (o lo que asoma de la pregunta) la recoge; ya recogida, el cuadro se abre en
+  // el visor. Con teclado (clic sin detalle) el visor se abre directo: la hoja se recoge con su botón.
+  function sheetCoversArt() {
+    if (!answered || !feedback.classList.contains('is-open') || fbSheet.isFolded()) return false;
+    const art = $('.q-art', stage);
+    if (!art) return false;
+    const a = art.getBoundingClientRect();
+    const s = feedback.getBoundingClientRect();
+    return s.left < a.right && s.right > a.left;
+  }
+  function onStageTap(ev) {
+    if (ev.detail === 0 || ev.target.closest('a') || !sheetCoversArt()) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    ctx.audio.sfx('tap');
+    fbSheet.fold(true, { guard: true });
+  }
+  stage.addEventListener('click', onStageTap);
+
   function finish() {
     cleanup();
     finished = true;
@@ -414,7 +452,7 @@ export function runLesson(ctx, el, config) {
     curio: (b) => {
       ctx.audio.sfx('tap');
       curioOpen = toggleCurio(b);
-      requestAnimationFrame(revealAnswers);
+      requestAnimationFrame(() => { revealAnswers(); fbSheet.refresh(); });
     },
     work: (b) => {
       ctx.audio.sfx('tap');
@@ -453,6 +491,8 @@ export function runLesson(ctx, el, config) {
     if (cleaned) return;
     cleaned = true;
     document.removeEventListener('keydown', onKey);
+    stage.removeEventListener('click', onStageTap);
+    fbSheet.dispose();
     offError();
     offActions();
   }

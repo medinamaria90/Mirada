@@ -227,8 +227,16 @@
      SVG), y el respiro del halo. */
   --ri-face: 112px;    /* cara del pintor en la entrada del repaso */
   --fb-face: 40px;     /* cara del pintor en la hoja tras «No lo sé» */
+  /* Hoja de respuesta plegable (ui/fb-sheet.js): asa, su hueco arriba, ancho mínimo de «Seguir» en la franja y lo que ocupan la
+     barra de la ronda, el título y los márgenes cuando el cuadro se ve solo sobre la franja. */
+  --fb-grip-w: 36px;
+  --fb-grip-h: 4px;
+  --fb-grip-pad: .5rem;
+  --fb-grip-gap: .35rem;
+  --fb-fold-btn: 7.5rem;
+  --fb-fold-chrome: 9.5rem;
   --recall-face: 104px; /* cara del pintor en la sesión «Repasar a …» */
-  --chip-dot: 9px;      /* punto de aviso de los botones de la cabecera (Cuadro del día, «Repasar») */
+  --chip-dot: 9px;      /* punto de aviso de los botones de la cabecera (Cuadro del día) */
   /* Cuadro del día: el chip redondo de la cabecera (main.css) y su pantalla (cuadro-dia.css). */
   --cuadro-chip: 36px;
   --cuadro-chip-inset: 3px;
@@ -244,7 +252,6 @@
   --cuadro-veil-grow: 1.35; /* y su ampliación, para que el borde borroso quede fuera del velo */
   --cuadro-veil-radius: 4px;
   --chip-dot-at: 5px;
-  --chip-dot-edge: 1px; /* en la esquina, cuando el botón lleva texto al lado */
   --ring-out: 12px;
   --ring-out-lg: 10px;
   --hit: 48px;                     /* objetivo táctil mínimo (Material 3) */
