@@ -17,9 +17,14 @@ self.addEventListener('activate', (event) => {
 // (p. ej. los bloqueos de IP de Cloudflare durante el fútbol en España) no falla: se queda colgada, y sin este límite la
 // app instalada se quedaba en la pantalla de arranque. La petición a la red sigue y, si llega, renueva la caché.
 const NETWORK_TIMEOUT_MS = 3000;
+// Tras un plazo vencido, durante este tiempo lo que esté en caché se sirve al momento: si no, cada nivel de
+// importaciones de módulos esperaría otros 3 s y el arranque tardaría más de 20 s.
+const SLOW_NETWORK_MS = 30000;
+let slowUntil = 0;
 
 function fromNetwork(request, init) {
   return fetch(request, init).then((res) => {
+    slowUntil = 0; // la red contesta: se vuelve a esperarla primero
     if (res.ok) {
       const copy = res.clone();
       caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => { /* sin espacio: se sirve igual */ });
@@ -31,8 +36,12 @@ function fromNetwork(request, init) {
 // La copia en caché si la red tarda; si no hay copia, se sigue esperando a la red.
 function cachedAfterTimeout(request, network) {
   let timer;
-  const late = new Promise((resolve) => { timer = setTimeout(resolve, NETWORK_TIMEOUT_MS); })
-    .then(() => caches.match(request))
+  const wait = Date.now() < slowUntil ? 0 : NETWORK_TIMEOUT_MS;
+  const late = new Promise((resolve) => { timer = setTimeout(resolve, wait); })
+    .then(() => {
+      if (wait) slowUntil = Date.now() + SLOW_NETWORK_MS;
+      return caches.match(request);
+    })
     .then((hit) => hit || network);
   network.then(() => clearTimeout(timer), () => clearTimeout(timer));
   return late;
