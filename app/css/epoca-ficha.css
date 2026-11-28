@@ -1,0 +1,51 @@
+/* Ficha de una época (ui/screens/era-page.js): la estructura de la ficha del pintor (ficha.css) sin retrato, con los círculos de
+   sus tarjetas, un artículo corto con cuadros y la fila de sus pintores. Todo color sale de brand.css; el acento, de la época. */
+
+:root {
+  --ep-overlap: 44px;            /* cuánto sube el nombre sobre el final de la portada */
+  --ep-face: 64px;               /* retrato de un pintor en «Sus pintores» */
+  --ep-lock: 26px;
+  --ep-fig-h: clamp(190px, 58vw, 340px);  /* alto máximo de un cuadro del artículo */
+  --ep-block-gap: 2rem;
+  --ep-text-gap: .85rem;
+  --ep-hl-label: 116px;          /* «Conocer el Renacimiento» en dos líneas */
+}
+
+.ep-id { position: relative; margin-top: calc(-1 * var(--ep-overlap)); padding: 0 var(--ap-pad); }
+.ep-kicker {
+  display: inline-flex; align-items: center; min-height: 26px; margin: 0 0 .45rem; padding: 0 .7rem; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface)); color: var(--ink); font: 600 .78rem/1.2 var(--font); letter-spacing: .08em; text-transform: uppercase;
+}
+.ep-meta { display: grid; gap: .15rem; }
+.ep-row .hl-t { max-width: var(--ep-hl-label); }
+.ep-row { gap: 20px; }
+
+/* Artículo: bloques cortos con su título, su texto y un cuadro entero que se abre en grande. */
+.ep-article { gap: var(--ep-block-gap); }
+.ep-block { display: grid; gap: var(--ep-text-gap); }
+.ep-block p { margin: 0; font: 400 1.06rem/1.55 var(--font); text-wrap: pretty; }
+.ep-fig { display: grid; justify-items: center; gap: .45rem; margin: .3rem 0; }
+.ep-fig .ep-art { width: min(100%, calc(var(--ep-fig-h) * var(--arw) / var(--arh))); height: auto; border-radius: var(--radius-sm); box-shadow: var(--frame-shadow); }
+.ep-fig figcaption { color: var(--ink-2); font: 400 .9rem/1.3 var(--font); text-align: center; }
+
+/* Sus pintores: una fila de retratos que se desliza; los que esperan, en gris y con candado. */
+.ep-prow { display: flex; gap: 14px; margin: 0 calc(-1 * var(--ap-pad)); padding: .2rem var(--ap-pad) .4rem; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.ep-prow::-webkit-scrollbar { display: none; }
+.ep-prow > li { flex: 0 0 auto; }
+.ep-painter {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; width: calc(var(--ep-face) + 1.5rem); min-height: var(--hit); padding: 0; border: 0;
+  background: none; color: var(--ink); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.ep-face { position: relative; display: block; width: var(--ep-face); height: var(--ep-face); transition: transform var(--dur-pop) var(--ease); }
+.ep-painter:active .ep-face { transform: scale(.94); }
+.ep-painter:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 3px; border-radius: var(--radius-sm); }
+.ep-pname { display: -webkit-box; max-width: 100%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .85rem; line-height: 1.15; text-align: center; }
+.ep-painter.is-locked .ep-av { filter: grayscale(1); opacity: .55; }
+.ep-painter.is-locked .ep-pname { color: var(--ink-2); }
+.ep-lock {
+  position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: var(--ep-lock); height: var(--ep-lock); border-radius: 999px;
+  background: var(--surface); color: var(--ink-2); box-shadow: 0 0 0 2px var(--bg);
+}
+.ep-note { margin: 0; color: var(--ink-2); font-size: .95rem; line-height: 1.3; }
+@media (hover: hover) { .ep-painter:hover .ep-face { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .ep-face { transition: none; } }

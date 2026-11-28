@@ -6,13 +6,12 @@
 
 import { esc, onAction, accentStyle, announce, focusHeading, prefersReducedMotion, $ } from '../dom.js';
 import { icons } from '../icons.js';
-import { levelLabel, missingLine, fichaLabel, fichaRoute } from '../../engine/result-labels.js';
+import { levelLabel, fichaLabel, fichaRoute } from '../../engine/result-labels.js';
 import { mediumSrc, tinySrc, coverOf } from '../art.js';
 import { MASTERY, UNLOCK_MIN, isStepUnlocked, gateSteps } from '../../engine/progress.js';
 import { nextStep, DONE_TITLE } from '../../engine/next-step.js';
 import { RANKS } from '../../engine/ranks.js';
 import { isoWeek } from '../../engine/dates.js';
-import { pendingWorks } from '../../engine/levels.js';
 import { tierOf, isMasterTier, avatarCrop, avatarWork, seenOf } from '../../engine/painters.js';
 import { deepRoute, stageRoute, branchRoute } from '../router.js';
 import { practiceAction } from './result-actions.js';
@@ -27,6 +26,8 @@ import { branchAfterRound } from '../../engine/branches.js';
 import { setMapFocus, setBranchFocus } from './path-map.js';
 import { lastStep, rememberStep } from '../last-step.js';
 import { noteOffer, skipOffer } from '../../engine/deepen.js';
+import { levelsTourDue, noteLevelsTourOffer, LEVELS_TOUR_BUTTON } from '../../engine/levels-tour.js';
+import { queueLevelsTour } from '../levels-tour-queue.js';
 
 export { extraRounds } from './result-actions.js';
 
@@ -71,8 +72,6 @@ function lineHtml(ctx, r) {
   const artist = plan.artistId ? index.artist(plan.artistId) : null;
   const who = artist ? artist.short || artist.name : '';
   if (outcome.ownShort && artist) return `<p class="res-line">Acierta más cuadros de ${esc(who)} y ganas su medalla</p>`;
-  const missing = outcome.coverShort && artist ? pendingWorks(ctx.store.get().progress, index, artist.id, plan.level || 1).length : 0;
-  if (missing) return `<p class="res-line">${missingLine(missing, r.mainIsRetry)}</p>`;
   const trait = plan.kind === 'stage' && artist ? mainTrait(artist) : '';
   return trait ? `<p class="res-line">${esc(trait)}</p>` : '';
 }
@@ -166,7 +165,7 @@ export function renderResult(ctx, el, opts) {
   // Ronda elegida desde un pintor: repetirla queda como secundario discreto, «Repetir <pintor>».
   const replay = opts.contextArtist && plan.kind === 'stage' && plan.artistId === opts.contextArtist && index.artist(plan.artistId)
     ? { to: isDeep ? deepRoute(plan.artistId, plan.level) : stageRoute(plan.artistId, inBranch?.branch.id), name: index.artist(plan.artistId).short || index.artist(plan.artistId).name } : null;
-  const practice = blocked ? null : practiceAction(ctx, plan, { retry, closing: goalJustMet, prevKind: opts.prevKind, main: next.to, weak: outcome.accuracy < MASTERY, replay });
+  const practice = blocked ? null : practiceAction(ctx, plan, { retry, closing: goalJustMet, prevKind: opts.prevKind, main: next.to, mainLabel: next.label, weak: outcome.accuracy < MASTERY, replay });
   // La guía propone el Cuadro del día una sola vez al día.
   if (practice?.to === CUADRO_ROUTE) ctx.store.update((s) => ({ ...s, progress: markNudged(s.progress, ctx.dailyDay()) }));
   const backLabel = opts.branchId && plan.kind === 'stage' && !isDeep ? 'Volver a la rama' : 'Volver al camino';
@@ -177,7 +176,12 @@ export function renderResult(ctx, el, opts) {
   ].filter(Boolean);
   // Con tres, compartir va solo con su icono.
   if (secondary.length === 3) secondary[2].iconOnly = true;
-  const mainButton = mainButtonHtml(ctx, next, opts.primary);
+  // Primera vez que se aprueba el nivel 1 de un pintor del camino con varios niveles: el principal enseña sus niveles en el
+  // mapa (ui/levels-tour.js) y su «Entendido» sigue con el mismo siguiente paso.
+  const levelsTour = !inBranch && !opts.branchId && !blocked && levelsTourDue(opts.before, p, index, plan);
+  if (levelsTour) ctx.store.update((s) => ({ ...s, progress: noteLevelsTourOffer(s.progress) }));
+  const mainButton = levelsTour ? `<button class="btn btn-primary btn-wide" data-action="levels" data-primary>${LEVELS_TOUR_BUTTON}</button>`
+    : mainButtonHtml(ctx, next, opts.primary);
 
   const master = heroMedal?.id.startsWith('artist-') ? index.artist(heroMedal.id.slice('artist-'.length)) : null;
   const deepStage = deepDone && index.deepLevels(deepDone.artistId).find((l) => l.id === deepDone.level);
@@ -198,7 +202,7 @@ export function renderResult(ctx, el, opts) {
         ${fichaButton(ficha, medalHtml(ctx, heroMedal, deepDone, work), 'res-ficha-medal')}
         <p class="res-kicker">${ficha ? `<button type="button" class="res-ficha" data-action="ficha" aria-label="${esc(fichaLabel(ficha))}"><span>${esc(kicker)}</span><span class="res-ficha-go" aria-hidden="true">›</span></button>` : esc(kicker)}</p>
         <h1 class="res-title">${goalJustMet && next.kind !== 'retry' ? DONE_TITLE : headline(outcome.accuracy)}</h1>
-        ${lineHtml(ctx, { plan, outcome, low, mainIsRetry: next.kind === 'retry' || (Boolean(plan.artistId) && next.artistId === plan.artistId), gated, isDaily, firstTry: opts.firstTry, rankUp: events.find((e) => e.type === 'rank') })}
+        ${lineHtml(ctx, { plan, outcome, low, gated, isDaily, firstTry: opts.firstTry, rankUp: events.find((e) => e.type === 'rank') })}
       </div>
       <dl class="res-tally">
         <div><dt>Aciertos</dt><dd>${outcome.score}/${outcome.total}</dd></div>
@@ -230,6 +234,12 @@ export function renderResult(ctx, el, opts) {
     ficha: () => {
       ctx.audio.sfx('tap');
       ctx.go(fichaRoute(ficha));
+    },
+    levels: () => {
+      ctx.audio.sfx('tap');
+      queueLevelsTour({ artistId: plan.artistId, to: toPath ? 'inicio' : next.to });
+      setMapFocus('', `artist:${plan.artistId}`, true);
+      ctx.go('inicio', { replace: true });
     },
     'not-now': () => {
       ctx.store.update((s) => ({ ...s, progress: skipOffer(s.progress, ctx.today()) }));

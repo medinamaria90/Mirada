@@ -6,19 +6,24 @@
    "title": "Quién fue Masaccio",
    "cards": [
     {
-     "text": "Retrocedemos a 1425, antes de Botticelli. Este joven despistado, «Masaccio» («Tomasón»), murió con 26 años, pero sin él no se entiende a Botticelli ni el Renacimiento.",
+     "text": "Retrocedemos a 1425, veinte años antes de que naciera Botticelli. Masaccio murió con 26 años y le bastaron seis de oficio para cambiar la pintura: con él empieza el Renacimiento.",
      "artwork": "w369582",
      "source": "https://es.wikipedia.org/wiki/Masaccio"
     },
     {
-     "text": "Antes las figuras flotaban sobre fondos de oro. En la capilla Brancacci de Florencia, Masaccio las pintó con peso y sombra, como personas reales. Miguel Ángel iba allí a copiarlas.",
-     "artwork": "w3711791",
+     "text": "Antes, los santos flotaban planos sobre fondos de oro. Masaccio aún usa el oro, pero sus figuras pesan y sufren: la Magdalena, de rojo, abre los brazos y no le vemos la cara.",
+     "artwork": "w1054459",
      "source": "https://es.wikipedia.org/wiki/Masaccio"
     },
     {
-     "text": "Fíjate en la Magdalena, de rojo y de espaldas al pie de la cruz, con los brazos abiertos. No le vemos la cara y aun así se nota su dolor: Masaccio lo cuenta con el cuerpo.",
-     "artwork": "w1054459",
-     "source": "https://es.wikipedia.org/wiki/Masaccio"
+     "text": "En la capilla Brancacci de Florencia pintó gente con peso, sombra y gestos de carne y hueso. Décadas después, el joven Miguel Ángel, el de la Capilla Sixtina, iba allí a copiarla.",
+     "artwork": "w3711791",
+     "source": "https://es.wikipedia.org/wiki/Capilla_Brancacci"
+    },
+    {
+     "text": "Fíjate en san Pedro, de manto amarillo: según la Biblia, su sombra curaba a los enfermos al pasar sobre ellos. Y Masaccio fue de los primeros en pintar sombras de verdad.",
+     "artwork": "w3947827",
+     "source": "https://es.wikipedia.org/wiki/Capilla_Brancacci"
     }
    ]
   },

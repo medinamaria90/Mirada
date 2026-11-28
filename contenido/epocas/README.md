@@ -26,6 +26,10 @@ Como mucho, una **tarjeta extra** con su propio «kicker», en el sitio que pida
 - `artwork`: obra con `role` «learn» del mismo movimiento; a ser posible, una distinta en cada tarjeta.
 - `source`: URL real que respalda lo dicho (museo de referencia, Wikipedia, enciclopedia). Datos con fuente, nada de memoria; si un dato no se puede respaldar, no se escribe.
 
+**Cinco oficiales.** Cinco tarjetas llevan `"oficial": true`: las que más enganchan y dan la visión global. Son las únicas que enseña la presentación de la época en el camino; la última lleva «Más sobre el Renacimiento ›», que abre la **ficha de la época** (`#ficha-epoca-<id>`), con dos círculos: «Conocer…» (las oficiales) y «Ampliar…» (el resto, que así no se pierde).
+
+**Ficha de la época** (`ficha`): `corto` (nombre con artículo, «el Renacimiento»), `donde`, cinco `bloques` en este orden —Qué es, Cuándo y dónde, Qué cambia, Cómo se reconoce, Sus grandes nombres— cada uno con `titulo`, `artwork` (obra «learn» de la época, que no repita las de las tarjetas si se puede) y `texto` (párrafos separados por una línea en blanco; como mucho 900 palabras en total, con el tono de las tarjetas), y `fuentes` (URL; solo salen en «Fuentes y créditos»).
+
 `python3 -I tools/sync_epocas.py` valida todo esto y copia los archivos a `app/data/epocas/` con su `index.json`.
 
 Primera tanda (11 movimientos, 4 tarjetas) y segunda (8 tarjetas): las fuentes se contrastaron con búsquedas web (fichas de museos, Wikipedia, Britannica, artículos académicos), sin acceso directo a Wikipedia en español, por eso casi todas las URL son de museos o de referencias en inglés. Pendiente: sustituirlas por la ficha del museo o la sección de Wikipedia en español cuando se pueda.

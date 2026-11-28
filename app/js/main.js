@@ -29,8 +29,8 @@ const SIGN_IN_FAILED = 'No se ha podido entrar';
 // Módulos del inicio fuera de la cadena estática: al abrir en el inicio se precargan a la vez (sin cascada de
 // importaciones). La lista la da tools/home-graph.mjs y tests/arranque-mapa.test.js comprueba que coincide.
 const HOME_MODULES = [
-  'engine/branches.js', 'engine/daylight.js', 'engine/goals.js', 'engine/level-ring.js', 'engine/questions.js', 'engine/review.js', 'state/game-clock.js', 'ui/deep-badges.js',
-  'ui/icons.js', 'ui/map-actor.js', 'ui/map-critters.js', 'ui/map-land.js', 'ui/map-life.js', 'ui/map-scene.js', 'ui/map-sky.js', 'ui/map-zoom.js', 'ui/screens/home.js', 'ui/screens/map-memory.js',
+  'engine/branches.js', 'engine/daylight.js', 'engine/goals.js', 'engine/level-ring.js', 'engine/lore.js', 'engine/questions.js', 'engine/review.js', 'state/game-clock.js', 'ui/deep-badges.js',
+  'ui/icons.js', 'ui/levels-tour-queue.js', 'ui/map-actor.js', 'ui/map-critters.js', 'ui/map-land.js', 'ui/map-life.js', 'ui/map-scene.js', 'ui/map-sky.js', 'ui/map-zoom.js', 'ui/screens/home.js', 'ui/screens/map-memory.js',
   'ui/screens/map-cue.js', 'ui/screens/map-return.js',
   'ui/screens/map-scroll.js', 'ui/screens/path-actions.js', 'ui/screens/path-art.js', 'ui/screens/path-curve.js', 'ui/screens/path-layout.js', 'ui/screens/path-lore.js', 'ui/screens/path-map.js', 'ui/screens/path-nodes.js',
   'ui/screens/path-signs.js', 'ui/shell.js', 'ui/story-prefetch.js',
@@ -52,6 +52,7 @@ const loadProfile = () => import('./ui/screens/profile.js');
 const loadGallery = () => import('./ui/screens/gallery.js');
 const loadBranch = () => import('./ui/screens/branch.js');
 const loadArtistPage = () => import('./ui/screens/artist-page.js');
+const loadEraPage = () => import('./ui/screens/era-page.js');
 const loadArtistWorks = () => import('./ui/screens/artist-works.js');
 const loadCredits = () => import('./ui/screens/credits.js');
 const loadAbout = () => import('./ui/screens/about.js');
@@ -273,7 +274,7 @@ async function boot() {
   window.addEventListener('pointerup', unlockOnce, true);
   window.addEventListener('keydown', unlockOnce, true);
 
-  const FLOW_ROUTES = new Set(['stage', 'deep', 'sala', 'review', 'srs', 'weekly', 'free', 'recall']);
+  const FLOW_ROUTES = new Set(['stage', 'deep', 'sala', 'review', 'srs', 'weekly', 'free', 'recall', 'concepts']);
   let firstRender = true;
   let renderToken = 0;
 
@@ -378,9 +379,11 @@ async function boot() {
       case 'review': return flow((m) => m.renderMovementReview(ctx, screen, route.movementId));
       case 'srs': return flow((m) => m.renderReview(ctx, screen));
       case 'recall': return flow((m) => m.renderRecall(ctx, screen, route.recallType, route.id));
+      case 'concepts': return flow((m) => m.renderConcepts(ctx, screen, route.slug, route.next));
       case 'cuadro': return lazy(token, screen, loadCuadro, (m) => m.renderCuadro(ctx, screen), true);
       case 'weekly': return flow((m) => m.renderWeekly(ctx, screen));
       case 'artist': return lazy(token, screen, loadArtistPage, (m) => m.renderArtistPage(ctx, screen, route.artistId, { focus: route.focus }), true);
+      case 'eraPage': return lazy(token, screen, loadEraPage, (m) => m.renderEraPage(ctx, screen, route.movementId), true);
       case 'works': return lazy(token, screen, loadArtistWorks, (m) => m.renderArtistWorks(ctx, screen, route.spec), true);
       case 'branch': return lazy(token, screen, loadBranch, (m) => m.renderBranch(ctx, screen, route.branchId));
       case 'gallery': return lazy(token, screen, loadGallery, (m) => m.renderGallery(ctx, screen, route.movementId), true);

@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { buildIndex } from '../app/js/engine/catalog.js';
 import { emptyProgress, hasMovementReview, nextStep, hasTramoSign } from '../app/js/engine/progress.js';
 import { firstTramo } from '../app/js/engine/branches.js';
+import { loreStops } from '../app/js/engine/lore.js';
 import { icons } from '../app/js/ui/icons.js';
 import { renderPathMap, pathLayout, eraLayout, MAP_W, STEP } from '../app/js/ui/screens/path-map.js';
 import { roadX, ROAD_HALF, branchSlots, branchLayout, branchLand } from '../app/js/ui/screens/path-layout.js';
@@ -37,6 +38,10 @@ function masterFirst(index, n) {
     const rec = { plays: 1, best: 0.9, mastered: true, last: TODAY };
     if (s.type === 'sala') p.salas[s.id] = rec; else p.artists[s.id] = rec;
   });
+  // Lo jugado desde la app pasó antes por su presentación y su cartel (ui/screens/flows.js withLore).
+  for (const stop of loreStops(index).filter((x) => x.pos < n)) {
+    if (stop.type === 'era') p.intros[stop.id] = TODAY; else p.signs[stop.key] = TODAY;
+  }
   // Sello de época (como lo pone finishRound): todas sus paradas dominadas.
   for (const m of index.visibleMovements) {
     const steps = index.stepsOf(m.id);
@@ -81,9 +86,9 @@ test('mapa: cada tramo tiene su paisaje aparte (sin src hasta acercarse), el sen
   assert.equal((html.match(/<svg class="path-trail"/g) || []).length, real.visibleMovements.length + 3, 'un sendero por tramo, el de la franja de abajo, el de la salida y el del museo');
   const firstEra = real.steps[0].movementId;
   const total = real.stepsOf(firstEra).length;
-  assert.ok(html.includes(`2 de ${total} pintores: ver presentación`), 'la puerta no dice al lector cuántas van');
+  assert.ok(html.includes(`2 de ${total} pintores: ver la época`), 'la puerta no dice al lector cuántas van');
   assert.ok(!html.includes(` · 2/${total}`), 'queda la cifra pegada a los siglos');
-  assert.ok(html.includes('finales s. XVIII–mediados s. XIX: ver presentación') || html.includes('finales s. XVIII–mediados s. XIX. Cerrada'), 'los siglos no llegan al lector');
+  assert.ok(html.includes('finales s. XVIII–mediados s. XIX: ver la época') || html.includes('finales s. XVIII–mediados s. XIX. Cerrada'), 'los siglos no llegan al lector');
   assert.ok(/class="lore lore-era is-open[^"]*" data-action="intro"/.test(html), 'el medallón abierto no lleva a la presentación');
   assert.ok(!/<button[^>]*class="arch-band/.test(html), 'la placa de la puerta no es un botón (se pulsa el medallón)');
   // El arco de la primera época va sobre la puerta de la muralla de salida; los demás, en su tramo.
@@ -93,8 +98,8 @@ test('mapa: cada tramo tiene su paisaje aparte (sin src hasta acercarse), el sen
   assert.equal((html.match(/<h2 class="era-arch"/g) || []).length, real.visibleMovements.length, 'un dintel por época');
   assert.ok(!html.includes('class="road-sign is-left"><button type="button" class="sign-plate" data-action="intro"'), 'queda la placa de época antigua');
   const locked = real.visibleMovements[2];
-  assert.ok(html.includes(`data-action="lore-lock" data-status="locked" data-lock="Se abre al cruzar la puerta del Manierismo y el Renacimiento del Norte"`) && !html.includes(`data-action="intro" data-id="${locked.id}"`), 'el medallón cerrado no avisa como un pintor cerrado');
-  assert.ok(html.includes('Cerrada: Se abre al cruzar la puerta del Manierismo y el Renacimiento del Norte'), 'una época cerrada no dice cómo se abre (con su artículo)');
+  assert.ok(html.includes(`data-action="lore-lock" data-status="locked" data-lock="Se abre al llegar aquí"`) && !html.includes(`data-action="intro" data-id="${locked.id}"`), 'el medallón cerrado no avisa como un pintor cerrado');
+  assert.ok(html.includes('Cerrada: Se abre al llegar aquí'), 'una época cerrada no dice cómo se abre');
   assert.ok(!html.includes('Termina ') && !html.includes('movement-head'), 'queda la cartela antigua');
 });
 
@@ -144,7 +149,7 @@ test('mapa: repaso al final de cada época con ≥ 3 pintores, sala junto a la �
   for (const era of pathLayout(real).eras) assert.equal(era.points.length, real.stepsOf(era.id).length + (hasMovementReview(real, era.id) ? 1 : 0));
   const all = renderPathMap(ctxWith(real, masterFirst(real, real.steps.length)));
   assert.equal((all.match(/class="stage stage-gallery is-mastered"/g) || []).length, real.visibleMovements.length, 'sin salas con todo dominado');
-  assert.ok(all.includes('class="path-era movement movement-mastered is-sealed') && all.includes('class="arch-band is-done"') && all.includes('class="lore lore-era is-done"') && all.includes(', completa: ver presentación'), 'una época completa no lo dice en su puerta');
+  assert.ok(all.includes('class="path-era movement movement-mastered is-sealed') && all.includes('class="arch-band is-done"') && all.includes('class="lore lore-era is-done"') && all.includes(', completa: ver la época'), 'una época completa no lo dice en su puerta');
   const sala = buildIndex(salaCatalog());
   const sh = renderPathMap(ctxWith(sala));
   assert.ok(sala.visibleMovements.some((m) => sala.isSala(m.id)));
@@ -416,6 +421,5 @@ test('mapa: el pintor a medias llena el aro con su nota y una muesca en el 75 %'
   assert.ok(Math.abs(-mark - 75) < 1.5, 'la muesca marca el 75 %');
   assert.equal(startedLine(ring), 'Has acertado el 50\u00a0%; hace falta un 75\u00a0%');
   assert.equal(startedLine({ ...ring, best: 0.7 }), 'Te falta poco: has acertado el 70\u00a0%; hace falta un 75\u00a0%');
-  assert.equal(startedLine({ ...ring, best: 0.8, missing: 3 }), 'Te faltan 3 cuadros por ver');
   assert.equal(startedRing(masterFirst(real, 2), real, id), null, 'dominado: sin aro a medias');
 });
