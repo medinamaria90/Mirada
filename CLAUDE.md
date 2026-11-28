@@ -23,11 +23,13 @@ empezar: tiene el estado, las decisiones tomadas y la lista de pendientes en ord
 
 - Cada novedad se sube a producción en cuanto está hecha, sin pedir permiso: María la prueba en tiempo real desde el
   móvil y da feedback. Aún no hay usuarios.
-- Producción es **Cloudflare Pages** (proyecto `sfumato`, gratis) y se publica sola en cada push a `main` que toque
-  `app/` o `tools/`: no hay que lanzar nada. Lo hace GitHub Actions (`.github/workflows/despliegue.yml`: construye con
-  `bash tools/fetch_images.sh app/img` y sube `app/` con `wrangler pages deploy`) en cuanto existe el secreto
-  `CLOUDFLARE_API_TOKEN`; hasta entonces, la integración de Git de Pages (máx. 500 construcciones al mes). Cabeceras en
-  `app/_headers`. Render (`sfumato-arte`) queda parado, sin autodespliegue. Aprobado por María 28/11.
+- Producción es **GitHub Pages** (desde el 28/11 por la noche) y se publica sola en cada push a `main` que toque
+  `app/` o `tools/`: no hay que lanzar nada (`.github/workflows/github-pages.yml`: construye con
+  `bash tools/fetch_images.sh app/img` y publica `app/`; ~4 min; límite 1 GB, hoy ~730 MB). Se dejó Cloudflare Pages
+  porque las operadoras españolas bloquean IP de Cloudflare durante el fútbol (LaLiga) y la app no cargaba. El dominio
+  propio está en Settings → Pages del repo (no hace falta archivo CNAME). GitHub Pages ignora `app/_headers`: el
+  service worker pide revalidado el código. Cloudflare Pages (`sfumato.pages.dev`) queda sin construcciones automáticas
+  (`despliegue.yml` solo a mano), reservado para la API de estadísticas. Render (`sfumato-arte`) queda parado.
 - Pruebas justas: `node --test tests/` antes de publicar; el e2e completo solo cuando el cambio lo
   pida. María hace las pruebas de estrés a mano.
 
@@ -65,8 +67,8 @@ puede ser quien construyó y no modifica código. Informes anteriores en `docs/e
   Un servicio externo se permite si aporta algo claro y no usa cookies ni datos personales (salvo
   aprobación expresa): hoy, el contador de visitas GoatCounter (`app/js/stats.js`) y Supabase (acceso con
   Google y progreso en la nube, `app/js/cloud/`; solo con sesión iniciada; privacidad en
-  `app/privacidad.html`), aprobado por María 27/11; y el alojamiento en Cloudflare Pages (sin cookies), aprobado por
-  María 28/11. Cada servicio nuevo, con el visto bueno de María y
+  `app/privacidad.html`), aprobado por María 27/11; y el alojamiento en GitHub Pages (sin cookies),
+  aprobado por María 28/11. Cada servicio nuevo, con el visto bueno de María y
   anotado aquí.
 - **Valor supremo de los textos: que sean didácticos y enganchen.** Que quien lo lea piense «qué
   interesante el arte, quiero saber más de esta gente». Por encima de la exhaustividad: frases vivas,

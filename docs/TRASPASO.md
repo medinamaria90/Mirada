@@ -21,7 +21,7 @@ Documento para el agente que continúa el proyecto en Claude Code. Las reglas pe
   es? / ¿Cuál es de X?) mezclando pintores ya aprendidos. Racha, meta diaria, niveles, medallas, Cuadro
   del día, reto semanal, reto a un amigo por enlace, colección, salas por movimiento, detalle del día,
   repaso espaciado, música sintetizada por época.
-- **Dónde se ve:** https://sfumato.dibulios.com (Cloudflare Pages desde el 28/11; ver §1 bis). Cada push a `main` se
+- **Dónde se ve:** https://sfumato.dibulios.com (GitHub Pages desde la noche del 28/11; ver §1 bis). Cada push a `main` se
   publica solo. María la mira ahí desde el móvil y da feedback: es su forma de aportar, así que cada cambio visible se
   sube cuanto antes.
 - **Repositorio:** github.com/medinamaria90/Mirada (público por ahora para que GitHub Actions sea gratis).
@@ -30,6 +30,18 @@ Documento para el agente que continúa el proyecto en Claude Code. Las reglas pe
 ## 1 bis. Dominio y despliegue
 
 - **Dominio:** dibulios.com, registrado y gestionado en Cloudflare (cuenta de María; su DNS NO está en WordPress.com).
+- **Producción (desde el 28/11, 22:45): GitHub Pages** (Fastly), `.github/workflows/github-pages.yml`, cada push a `main`
+  que toque `app/` o `tools/`; un despliegue cada vez; caché de construcción en `actions/cache`; para si el sitio pasa de
+  950 MB (límite 1 GB). DNS: CNAME `sfumato` → `medinamaria90.github.io`, solo DNS, TTL 60. Dominio propio guardado en
+  Settings → Pages (con despliegue por Actions no hace falta archivo CNAME); certificado de Let's Encrypt de GitHub.
+  **Por qué:** el sábado 28/11 la app no cargaba para la familia de María: Movistar, Vodafone, Orange y DIGI bloquean
+  IP de Cloudflare durante los partidos (orden judicial de LaLiga; estado en https://hayahora.futbol), y las de
+  `sfumato.pages.dev` caían en esos rangos. La IP de GitHub Pages no se ha bloqueado en partidos. GitHub Pages no admite
+  cabeceras (`app/_headers` no se usa ahí); el service worker revalida el código. El SW sirve la caché si la red no
+  contesta en 3 s (una conexión bloqueada se queda colgada, no falla).
+- **Antes (solo unas horas del 28/11): Cloudflare Pages.** Lo que sigue queda como referencia: el proyecto existe, con
+  las construcciones de Git apagadas y `despliegue.yml` solo a mano; se reserva `sfumato.pages.dev` para la API de
+  estadísticas (Functions + D1, llamada desde la app entre orígenes, y si se bloquea solo se pierde la estadística).
 - **Producción (desde el 28/11): Cloudflare Pages**, proyecto `sfumato` (https://sfumato.pages.dev). Se publica solo
   en cada push a `main` que toque `app/` o `tools/`, de una de dos formas:
   - **GitHub Actions** (`.github/workflows/despliegue.yml`), la definitiva: construye con `bash tools/fetch_images.sh

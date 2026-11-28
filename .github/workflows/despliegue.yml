@@ -5,10 +5,8 @@
 # y Pages sigue construyendo por su cuenta con la integración de Git. Con él, tras subir, apaga esas construcciones.
 name: Despliegue
 
+# Desde el 28/11 producción es GitHub Pages (github-pages.yml): este flujo solo se lanza a mano.
 on:
-  push:
-    branches: [main]
-    paths: ['app/**', 'tools/**', '.github/workflows/despliegue.yml']
   workflow_dispatch:
 
 concurrency:

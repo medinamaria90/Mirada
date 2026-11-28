@@ -560,3 +560,13 @@ general en `tests/itinerario.test.js`.
 - **Píldora del mapa fija (28/11):** la píldora «Continuar» ya no salta de lado para esquivar carteles (mareaba). Siempre abajo
   y centrada sobre la barra; el final del mapa deja aire (`--map-pill-clear`) para que nada quede tapado para siempre, la
   flecha apunta arriba o abajo hacia la parada sin girar, y aparece o se va con un fundido, sin moverse.
+
+## 28/11, noche — Producción a GitHub Pages por los bloqueos del fútbol
+
+- Síntoma: la familia de María veía una pantalla oscura que no cargaba (Android, navegador). Causa: los bloqueos de IP de
+  Cloudflare de LaLiga en Movistar, Vodafone, Orange y DIGI (activos desde las 19:20), que alcanzan a `sfumato.pages.dev`.
+  Servidor, DNS, certificado y código estaban bien (probado en Chromium, Firefox y WebKit).
+- Service worker: si la red no contesta en 3 s se sirve la copia en caché y, tras un plazo vencido, la caché responde al
+  momento durante 30 s (con la red colgada la app instalada arranca en ~3 s; antes, nunca).
+- Producción pasa a GitHub Pages (`github-pages.yml`); CNAME `sfumato` → `medinamaria90.github.io`. Cloudflare Pages se
+  queda sin construcciones automáticas, reservado para la API de estadísticas.
