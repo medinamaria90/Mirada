@@ -1,0 +1,19 @@
+# Cabeceras de Cloudflare Pages (sustituye a las de render.yaml).
+# Código, estilos, datos y páginas siempre revalidados: sin mezclar módulos de dos versiones tras un despliegue,
+# y un index.html viejo en caché no deja fuera hojas de estilo nuevas.
+/js/*
+  Cache-Control: no-cache
+/css/*
+  Cache-Control: no-cache
+/data/*
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+/*.html
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+
+# La dirección *.pages.dev no se indexa: la buena es sfumato.dibulios.com.
+https://sfumato.pages.dev/*
+  X-Robots-Tag: noindex
