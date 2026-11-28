@@ -4,9 +4,10 @@
 
 import { loadCss } from './lazy-css.js';
 import { formHtml, changeHtml, statsHtml, messageHtml } from './su-stats-panel.js';
+import { apiUrl, timeoutSignal } from '../api-base.js';
 
-export const STATS_URL = '/api/stats';
-export const PASS_URL = '/api/clave';
+export const STATS_PATH = '/api/stats';
+export const PASS_PATH = '/api/clave';
 export const PASS_KEY = 'mirada.su.clave';
 export const REFRESH_MS = 30 * 1000;
 export const MIN_PASS = 10;
@@ -14,8 +15,12 @@ export const MIN_PASS = 10;
 const readPass = () => { try { return localStorage.getItem(PASS_KEY) || ''; } catch { return ''; } };
 const savePass = (v) => { try { if (v) localStorage.setItem(PASS_KEY, v); else localStorage.removeItem(PASS_KEY); } catch { /* sin almacenamiento: se pedirá otra vez */ } };
 
-async function post(url, body, fetchFn) {
-  const res = await fetchFn(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' });
+// text/plain y sin credenciales: petición simple, sirve igual en el mismo origen que con la API en otro (CORS).
+async function post(path, body, fetchFn) {
+  const res = await fetchFn(apiUrl(path), {
+    method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), cache: 'no-store',
+    credentials: 'omit', mode: 'cors', signal: timeoutSignal(),
+  });
   let data = {};
   try { data = await res.json(); } catch { /* respuesta sin JSON */ }
   return { status: res.status, data };
@@ -24,7 +29,7 @@ async function post(url, body, fetchFn) {
 /** Lee las cifras. → { kind: 'ok', data } | 'setup' (aún no hay clave) | 'wrong' | 'wait' | 'offline'. */
 export async function fetchStats(clave, fetchFn = globalThis.fetch) {
   try {
-    const { status, data } = await post(STATS_URL, { clave }, fetchFn);
+    const { status, data } = await post(STATS_PATH, { clave }, fetchFn);
     if (status === 200) return { kind: 'ok', data };
     if (status === 401) return { kind: data.setup ? 'setup' : 'wrong' };
     if (status === 429) return { kind: 'wait' };
@@ -36,7 +41,7 @@ export async function fetchStats(clave, fetchFn = globalThis.fetch) {
 
 export async function changePass(actual, nueva, fetchFn = globalThis.fetch) {
   try {
-    const { status } = await post(PASS_URL, { actual, nueva }, fetchFn);
+    const { status } = await post(PASS_PATH, { actual, nueva }, fetchFn);
     return status === 200 ? 'ok' : status === 401 ? 'wrong' : status === 429 ? 'wait' : 'error';
   } catch {
     return 'error'; // sin red

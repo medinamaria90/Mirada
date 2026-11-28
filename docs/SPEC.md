@@ -499,6 +499,10 @@ configurarse):
     ahora. Clave por confianza en el primer uso: si no hay huella, la primera válida (≥ 10 caracteres) se guarda
     (PBKDF2-SHA-256, sal aleatoria, 20.000 iteraciones, en `config`); después se exige. 8 fallos en una hora frenan con
     429. `POST /api/clave { actual, nueva }` la cambia. La app la recuerda en `localStorage` (`mirada.su.clave`).
+  - Origen de la API: `API_BASE` en `app/js/api-base.js` (vacío = mismo origen). Si los estáticos salen de Cloudflare,
+    se pone ahí el origen de la API (p. ej. `https://sfumato.pages.dev`); `functions/api/_middleware.js` responde CORS
+    solo a los orígenes de `functions/_lib/cors.js`, sin credenciales. Las llamadas son peticiones simples (`text/plain`,
+    sin comprobación previa) y se cortan a los 6 s.
   - Base D1 `sfumato-stats` (binding `STATS` en el proyecto `sfumato`, configurado por API, sin `wrangler.toml`).
     Esquema en `functions/_lib/schema.js`. Para que María elija otra clave sin saber la actual: borrar la fila
     `config.k = 'clave'` con el conector de Cloudflare.

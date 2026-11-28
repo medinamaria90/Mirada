@@ -5,8 +5,9 @@
 // envía nada. Se importa en diferido, ya en reposo tras pintar, así que no cuenta en el arranque.
 
 import { parseRoute } from './ui/router.js';
+import { apiUrl, timeoutSignal } from './api-base.js';
 
-export const PING_URL = '/api/ping';
+export const PING_PATH = '/api/ping';
 export const SESSION_KEY = 'mirada.sesion';
 export const BEAT_MS = 60 * 1000;
 const SESSION_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789';
@@ -45,17 +46,21 @@ export function sessionId(storage, random = cryptoRandom) {
   return id;
 }
 
-/** Envío que nunca lanza ni espera: sendBeacon si existe; si no, fetch con keepalive y el error tragado. */
-export function makeSend(nav, fetchFn) {
+/** Envío que nunca lanza ni espera: fetch con keepalive, corte a los pocos segundos y el error tragado. text/plain y
+ *  sin credenciales: petición simple, sin comprobación previa de CORS aunque la API viva en otro origen. */
+export function makeSend(fetchFn, base) {
+  const url = apiUrl(PING_PATH, base);
   return (body) => {
-    const text = JSON.stringify(body);
     try {
-      if (typeof nav?.sendBeacon === 'function' && nav.sendBeacon(PING_URL, text)) return true;
-    } catch { /* sendBeacon puede lanzar con cuerpos raros: se prueba con fetch */ }
-    try {
-      fetchFn?.(PING_URL, { method: 'POST', body: text, keepalive: true, headers: { 'Content-Type': 'text/plain' } })?.catch?.(() => {});
-    } catch { /* sin red ni fetch: el aviso se pierde y la app sigue */ }
-    return false;
+      const p = fetchFn?.(url, {
+        method: 'POST', body: JSON.stringify(body), keepalive: true, credentials: 'omit', mode: 'cors',
+        headers: { 'Content-Type': 'text/plain' }, signal: timeoutSignal(),
+      });
+      p?.catch?.(() => {});
+      return Boolean(p);
+    } catch {
+      return false; // sin fetch: el aviso se pierde y la app sigue
+    }
   };
 }
 
@@ -97,7 +102,7 @@ export function startStats({ fixedScreen = '' } = {}) {
   });
   let storage = null;
   try { storage = window.sessionStorage; } catch { /* bloqueado */ }
-  shared = createPinger({ enabled, session: enabled ? sessionId(storage) : '', send: makeSend(nav, window.fetch?.bind(window)), doc: document });
+  shared = createPinger({ enabled, session: enabled ? sessionId(storage) : '', send: makeSend(window.fetch?.bind(window)), doc: document });
   if (!enabled) return shared;
   shared.start();
   if (fixedScreen) shared.screen(fixedScreen);

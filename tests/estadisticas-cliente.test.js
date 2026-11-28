@@ -4,7 +4,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { canCount, screenOf, sessionId, makeSend, createPinger, SESSION_KEY, PING_URL } from '../app/js/stats.js';
+import { canCount, screenOf, sessionId, makeSend, createPinger, SESSION_KEY } from '../app/js/stats.js';
+import { apiUrl } from '../app/js/api-base.js';
+import { corsHeaders } from '../functions/_lib/cors.js';
+import { onRequest as apiMiddleware } from '../functions/api/_middleware.js';
 import { fetchStats, changePass } from '../app/js/ui/su-stats.js';
 import { statsHtml, chartSvg, countryName, formHtml } from '../app/js/ui/su-stats-panel.js';
 
@@ -36,18 +39,40 @@ test('sesión: al azar, en la pestaña, y sin almacenamiento sigue funcionando',
   assert.match(sessionId(null), /^[a-z0-9]{20}$/);
 });
 
-test('envío: sin red ni sendBeacon no lanza ni espera', async () => {
-  const sent = [];
-  assert.equal(makeSend({ sendBeacon: (url, body) => { sent.push([url, body]); return true; } }, null)({ s: 'x' }), true);
-  assert.deepEqual(sent, [[PING_URL, '{"s":"x"}']]);
-  let rejected = 0;
-  const offlineFetch = () => { rejected++; return Promise.reject(new TypeError('Failed to fetch')); };
-  assert.equal(makeSend({ sendBeacon: () => { throw new Error('raro'); } }, offlineFetch)({}), false);
-  assert.equal(makeSend({ sendBeacon: () => false }, offlineFetch)({}), false);
-  assert.equal(makeSend({}, () => { throw new Error('sin fetch'); })({}), false);
-  assert.equal(makeSend(undefined, undefined)({}), false);
-  assert.equal(rejected, 2);
+test('envío: misma web o API en otro origen; sin red, con corte por tiempo y sin lanzar', async () => {
+  const calls = [];
+  const ok = (url, init) => { calls.push([url, init]); return Promise.resolve({ status: 204 }); };
+  assert.equal(makeSend(ok, '')({ s: 'x' }), true);
+  assert.equal(makeSend(ok, 'https://sfumato.pages.dev/')({ s: 'x' }), true);
+  assert.equal(calls[0][0], '/api/ping');
+  assert.equal(calls[1][0], 'https://sfumato.pages.dev/api/ping');
+  const init = calls[0][1];
+  assert.equal(init.headers['Content-Type'], 'text/plain', 'petición simple: sin comprobación previa de CORS');
+  assert.equal(init.credentials, 'omit');
+  assert.equal(init.keepalive, true);
+  assert.ok(init.signal instanceof AbortSignal, 'corte por tiempo');
+  assert.equal(init.body, '{"s":"x"}');
+  assert.equal(makeSend(() => Promise.reject(new TypeError('Failed to fetch')))({}), true);
+  assert.equal(makeSend(() => { throw new Error('sin fetch'); })({}), false);
+  assert.equal(makeSend(undefined)({}), false);
   await new Promise((r) => setTimeout(r, 10)); // ningún rechazo sin atrapar
+  assert.equal(apiUrl('/api/stats', ''), '/api/stats');
+  assert.equal(apiUrl('/api/stats', 'https://api.ejemplo.org//'), 'https://api.ejemplo.org/api/stats');
+});
+
+test('CORS: solo los orígenes de la lista, comprobación previa respondida y cabeceras en cada respuesta', async () => {
+  assert.equal(corsHeaders('https://sfumato.dibulios.com')['Access-Control-Allow-Origin'], 'https://sfumato.dibulios.com');
+  assert.deepEqual(corsHeaders('https://malo.example'), {});
+  assert.deepEqual(corsHeaders(null), {});
+  const req = (method, origin) => new Request('https://sfumato.pages.dev/api/stats', { method, headers: origin ? { Origin: origin } : {} });
+  const pre = await apiMiddleware({ request: req('OPTIONS', 'https://sfumato.dibulios.com'), next: () => assert.fail('no sigue') });
+  assert.equal(pre.status, 204);
+  assert.equal(pre.headers.get('Access-Control-Allow-Origin'), 'https://sfumato.dibulios.com');
+  const res = await apiMiddleware({ request: req('POST', 'https://sfumato.dibulios.com'), next: async () => new Response('{}', { status: 401 }) });
+  assert.equal(res.status, 401);
+  assert.equal(res.headers.get('Access-Control-Allow-Origin'), 'https://sfumato.dibulios.com');
+  const foreign = await apiMiddleware({ request: req('POST', 'https://malo.example'), next: async () => new Response('{}') });
+  assert.equal(foreign.headers.get('Access-Control-Allow-Origin'), null);
 });
 
 test('pinger: una pantalla por cambio; latido solo con la pestaña a la vista; apagado no envía nada', () => {
