@@ -422,3 +422,49 @@ Berruguete y Degas.
 Alternancia (28/11): con la memoria de sesión de `lesson.js`, el «fíjate» de la obra ya no sale siempre primero: si lo
 último visto de ese pintor fue otra pista propia, o se le parece (comparación de palabras clave, `similar`), toca una frase
 de estilo, y viceversa. Más variedad en los «fíjate» de Rafael, Rembrandt y Tiziano y 9 que solo describían la escena.
+
+## 28/11 · Visores de tarjetas: misma forma de avanzar, volver y salir
+Criterio de María: época, tramo e historia de pintor pueden verse distintos (claro / oscuro sobre el cuadro), pero se
+recorren igual. Componente común `app/js/ui/deck-nav.js` (+ `css/deck.css`): barras arriba, etiqueta discreta («Época»,
+«Tramo» o el pintor), compartir y X; tocar a la derecha avanza, a la izquierda vuelve, y deslizar; abajo «Seguir» y, como
+atajo, «Saltar» (paso del camino) o «Ir a las preguntas». En la última tarjeta el principal es lo que toca (Seguir en el
+itinerario, «Ir a las preguntas», «Volver al camino», «Volver», «Empezar») y el secundario, «Más sobre… ›» (la ficha del
+pintor; en época y tramo, la ficha de época cuando exista: `eraFichaRoute` en `era-cards.js`). Fuera «Descubre la época»,
+«Descubre más», los puntos, el avance solo con pausa y la insignia del rango en la cabecera. La X sale al camino sin seguir.
+
+## 28/11 · Niveles «a fondo» por importancia
+
+- **Decisión de María:** los niveles de un pintor se ordenan por importancia, no por etapa. Lo imprescindible es el nivel 2
+  (las pinturas negras de Goya pasan del 6 al 2; Las Meninas, del 5 al 2) y, si hay varios, los siguientes; después, lo de
+  más fama; el resto por fama media. El nivel 1 no cambia y las obras de cada nivel siguen juntas: solo cambia el número.
+- 13 pintores cambian de orden (Caravaggio ya estaba bien). Fuente: `pipeline/etapas.json` (el `nivel` es la importancia;
+  la lista sigue en orden cronológico para el corte por `hasta`, y `seleccionar.py` ya no la ordena por nivel),
+  `ajustes.json` (`etapa`), `seleccion.json`, historias, títulos cortos e `imprescindibles.json`. Volver a seleccionar con
+  `seleccionar.py` da exactamente el mismo reparto.
+- Sin atajo: un imprescindible ya no se abre saltándose los niveles anteriores (no hace falta: es el nivel 2, y los de
+  nivel 3 o 4 van detrás de los anteriores de su pintor, también en el orden de «Te falta conocer…»).
+- Cada historia movida dice en su primera tarjeta en qué momento de la vida estamos («Ya anciano y sordo…»,
+  «Retrocedemos a sus primeros años en Sevilla…»).
+- **Progreso:** `state/level-order.js` traduce al cargar (en `schema.migrate`, sin versión nueva para no romper móviles con
+  la app en caché) los niveles hechos (`progress.deep`), la rotación de «Profundiza» y las historias vistas; marca
+  `progress.levelOrder` (y `@orden:1` en la lista de historias) para hacerlo una sola vez. Una ronda «a fondo» a medias de
+  esos pintores se descarta. Pruebas en `tests/niveles-importancia.test.js`.
+
+## 28/11 · Preguntas de concepto tras las tarjetas de época y de tramo
+
+- **Decisión de María:** la época (medallón) y el tramo (rombo) llevan preguntas tras sus tarjetas, como los pintores.
+- **Banco** (`contenido/preguntas-concepto.json` → `app/data/`, con `tools/sync_preguntas.py`): 82 preguntas diseñadas
+  como experto, 4 por época y 2 por tramo del camino, de cuatro tipos y siempre con cuadros del catálogo: «¿Cuál de estos
+  cuadros es…?», «¿Qué tienen en común?», «¿Qué cambia respecto a lo anterior?» y «¿Por qué rompe con lo anterior?». Cada
+  opción, con su porqué (≤180) y fuente. Revisión independiente en `docs/eval/preguntas-concepto-revision.md` (82: 56 bien,
+  20 a corregir, 6 a cambiar, más dos fallos de sistema: la buena siempre la primera y casi siempre la más larga); todo
+  aplicado y la comprobación rechaza ya opciones desequilibradas en longitud.
+- **Al llegar a la última tarjeta**, «Ir a las preguntas» (en la época, «Seguir» pasa a secundario): 3 en la época (2
+  «¿De qué época es?» con cuadros de pintores ya conocidos, si los hay; si no, del banco, prefiriendo los cuadros de las
+  tarjetas recién vistas, y 1 de concepto) y 2 en el tramo. El primer tramo de cada época no tiene cartel (va con el
+  medallón): sus preguntas entran en la tanda de la época. Desde el cartel del mapa, ruta propia
+  `#preguntas-tramo-<slug>[--<pintor>]`.
+- **Reglas:** se pueden saltar (la X sigue adelante), sin puntos, sin reintentos y sin desbloquear nada; sus fallos cuentan
+  para «Repasar el Barroco» (`engine/recall.js`; una época aún no aprendida no cuenta como olvido); ni títulos ni firmas
+  antes de responder; rotan por las menos recientes (`progress.concepts.recent`) y nunca repiten la última. Código en
+  `engine/concepts.js`, `ui/concept-quiz.js`, `ui/concept-question.js`; pruebas en `tests/preguntas-concepto.test.js`.

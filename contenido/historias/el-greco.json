@@ -34,11 +34,43 @@
   },
   {
    "level": 2,
+   "stage": "Plenitud",
+   "title": "El último periodo",
+   "cards": [
+    {
+     "text": "En su última etapa en Toledo, desde 1596, no para de recibir encargos. Sus figuras se estiran hacia el cielo como llamas, como en esta Resurrección de Cristo.",
+     "artwork": "w617629",
+     "source": "https://es.wikipedia.org/wiki/El_Greco#La_visi%C3%B3n_del_Apocalipsis"
+    },
+    {
+     "text": "En 1612 pinta para su propia capilla funeraria La adoración de los pastores. Los pastores, muy alargados, muestran estupor y asombro.",
+     "artwork": "w1114913",
+     "source": "https://es.wikipedia.org/wiki/El_Greco#%C3%9Altimo_periodo"
+    },
+    {
+     "text": "También retrata como pocos: capta rasgos y carácter. Un especialista lo coloca junto a Tiziano y Rembrandt. Aquí, fray Hortensio Paravicino, en 1609.",
+     "artwork": "w949323",
+     "focus": [
+      0.5,
+      0,
+      1.8
+     ],
+     "source": "https://es.wikipedia.org/wiki/El_Greco#Estilo_y_t%C3%A9cnica_pict%C3%B3rica"
+    },
+    {
+     "text": "Fíjate en san Martín, a caballo, que corta con la espada su capa verde para compartirla con un mendigo desnudo. El caballo blanco parece de mármol.",
+     "artwork": "w6119366",
+     "source": "https://es.wikipedia.org/wiki/El_Greco"
+    }
+   ]
+  },
+  {
+   "level": 3,
    "stage": "Italia",
    "title": "Creta, Venecia y Roma",
    "cards": [
     {
-     "text": "Nace en Creta, entonces de Venecia. Allí pinta iconos de estilo posbizantino, con reglas fijas y fondo de oro. A los 22 años ya figura en un documento como «maestro».",
+     "text": "Retrocedemos a su juventud. Nace en Creta, entonces de Venecia, y pinta iconos posbizantinos, con reglas fijas y fondo de oro. A los 22 años ya figura como «maestro».",
      "artwork": "w3078569",
      "source": "https://es.wikipedia.org/wiki/El_Greco#Creta"
     },
@@ -60,12 +92,12 @@
    ]
   },
   {
-   "level": 3,
+   "level": 4,
    "stage": "Toledo",
    "title": "Llegada y madurez en Toledo",
    "cards": [
     {
-     "text": "Llega a Toledo en 1577 queriendo ganarse a Felipe II. No lo logra y se queda. Su primer gran encargo: el retablo de Santo Domingo el Antiguo, con esta Asunción en el centro.",
+     "text": "En 1577, con 36 años, llega a España soñando con pintar para Felipe II. Se instala en Toledo, y allí le llega su primer gran encargo: el retablo de esta Asunción.",
      "artwork": "w11837891",
      "source": "https://es.wikipedia.org/wiki/El_Greco#Llegada_a_Toledo_y_primeras_obras_maestras"
     },
@@ -87,38 +119,6 @@
     {
      "text": "Fíjate en los dos apóstoles: Pedro, de amarillo, con las llaves; Pablo, de rojo, con la mano sobre un libro. Dos caracteres opuestos, uno junto al otro.",
      "artwork": "w9396559",
-     "source": "https://es.wikipedia.org/wiki/El_Greco"
-    }
-   ]
-  },
-  {
-   "level": 4,
-   "stage": "Plenitud",
-   "title": "El último periodo",
-   "cards": [
-    {
-     "text": "Desde 1596 no para de recibir encargos. La visión del Apocalipsis, de sus últimos años, es su estilo más extremo: un san Juan gigante de manto azul luminoso.",
-     "artwork": "w1220013",
-     "source": "https://es.wikipedia.org/wiki/El_Greco#La_visi%C3%B3n_del_Apocalipsis"
-    },
-    {
-     "text": "En 1612 pinta para su propia capilla funeraria La adoración de los pastores. Los pastores, muy alargados, muestran estupor y asombro.",
-     "artwork": "w1114913",
-     "source": "https://es.wikipedia.org/wiki/El_Greco#%C3%9Altimo_periodo"
-    },
-    {
-     "text": "También retrata como pocos: capta rasgos y carácter. Un especialista lo coloca junto a Tiziano y Rembrandt. Aquí, fray Hortensio Paravicino, en 1609.",
-     "artwork": "w949323",
-     "focus": [
-      0.5,
-      0,
-      1.8
-     ],
-     "source": "https://es.wikipedia.org/wiki/El_Greco#Estilo_y_t%C3%A9cnica_pict%C3%B3rica"
-    },
-    {
-     "text": "Fíjate en san Martín, a caballo, que corta con la espada su capa verde para compartirla con un mendigo desnudo. El caballo blanco parece de mármol.",
-     "artwork": "w6119366",
      "source": "https://es.wikipedia.org/wiki/El_Greco"
     }
    ]

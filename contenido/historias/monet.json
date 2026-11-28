@@ -29,11 +29,43 @@
   },
   {
    "level": 2,
+   "stage": "Impresión",
+   "title": "Exposiciones impresionistas",
+   "cards": [
+    {
+     "text": "Monet tiene 33 años cuando su grupo expone por primera vez, en 1874. Un crítico, burlándose de Impresión, sol naciente, habló de «los impresionistas». Y el nombre se quedó.",
+     "artwork": "w328523",
+     "focus": [
+      0.62,
+      0.47,
+      2
+     ],
+     "source": "https://es.wikipedia.org/wiki/Claude_Monet#Exposiciones_impresionistas"
+    },
+    {
+     "text": "En diciembre de 1873 Monet y sus amigos fundan una sociedad de artistas para exponer juntos, sin pasar por el Salón oficial. Aquí, Campo de amapolas cerca de Argenteuil.",
+     "artwork": "w3231771",
+     "source": "https://es.wikipedia.org/wiki/Claude_Monet#Exposiciones_impresionistas"
+    },
+    {
+     "text": "El marchante Durand-Ruel impulsa su carrera, pero el dinero le va mal casi hasta 1895. La exposición de 1882 es la última del grupo en la que participa.",
+     "artwork": "w20272169",
+     "source": "https://es.wikipedia.org/wiki/Claude_Monet"
+    },
+    {
+     "text": "Fíjate en Camille con un kimono rojo, una peluca rubia y abanicos japoneses por la pared: París vivía la fiebre del Japón.",
+     "artwork": "w10322900",
+     "source": "https://es.wikipedia.org/wiki/Claude_Monet"
+    }
+   ]
+  },
+  {
+   "level": 3,
    "stage": "Formación",
    "title": "Formación y Salón",
    "cards": [
     {
-     "text": "De adolescente, en El Havre, era caricaturista. El pintor Eugène Boudin le aconsejó pintar paisajes al aire libre. Así empezó su camino. Aquí, la playa de Sainte-Adresse.",
+     "text": "Retrocedemos a su adolescencia en El Havre, donde era caricaturista. El pintor Eugène Boudin le aconsejó pintar paisajes al aire libre. Aquí, la playa de Sainte-Adresse.",
      "artwork": "w3966658",
      "source": "https://es.wikipedia.org/wiki/Claude_Monet#Formaci%C3%B3n"
     },
@@ -55,44 +87,12 @@
    ]
   },
   {
-   "level": 3,
-   "stage": "Impresión",
-   "title": "Exposiciones impresionistas",
-   "cards": [
-    {
-     "text": "La primera exposición del grupo fue en 1874, en el estudio del fotógrafo Nadar. Un crítico, burlándose de Impresión, sol naciente, habló de «los impresionistas». Y se quedó.",
-     "artwork": "w328523",
-     "focus": [
-      0.62,
-      0.47,
-      2
-     ],
-     "source": "https://es.wikipedia.org/wiki/Claude_Monet#Exposiciones_impresionistas"
-    },
-    {
-     "text": "En 1873, en Argenteuil, conoce a Caillebotte. Ese diciembre se funda una sociedad de artistas para exponer juntos. Aquí, Campo de amapolas cerca de Argenteuil.",
-     "artwork": "w3231771",
-     "source": "https://es.wikipedia.org/wiki/Claude_Monet#Exposiciones_impresionistas"
-    },
-    {
-     "text": "El marchante Durand-Ruel impulsa su carrera, pero el dinero le va mal casi hasta 1895. La exposición de 1882 es la última del grupo en la que participa.",
-     "artwork": "w20272169",
-     "source": "https://es.wikipedia.org/wiki/Claude_Monet"
-    },
-    {
-     "text": "Fíjate en Camille con un kimono rojo, una peluca rubia y abanicos japoneses por la pared: París vivía la fiebre del Japón.",
-     "artwork": "w10322900",
-     "source": "https://es.wikipedia.org/wiki/Claude_Monet"
-    }
-   ]
-  },
-  {
    "level": 4,
    "stage": "Giverny",
    "title": "Giverny",
    "cards": [
     {
-     "text": "En 1883 alquila una casa en Giverny y diseña su célebre jardín. En 1890, con mejores ventas, la compra. Aquí, Prados en Giverny (1888).",
+     "text": "Ya maduro, en 1883 alquila una casa en Giverny y diseña su célebre jardín. En 1890, con mejores ventas, la compra. Aquí, Prados en Giverny (1888).",
      "artwork": "w3909928",
      "source": "https://es.wikipedia.org/wiki/Claude_Monet#Giverny"
     },
@@ -119,7 +119,7 @@
    "title": "Últimos años y nenúfares",
    "cards": [
     {
-     "text": "Entre 1899 y 1901 pinta en Londres el Parlamento y la niebla sobre el Támesis. En 1904 expone treinta y siete vistas del río. Aquí, el puente de Waterloo.",
+     "text": "Su última etapa empieza en Londres: entre 1899 y 1901 pinta el Parlamento y la niebla sobre el Támesis. En 1904 expone treinta y siete vistas del río. Aquí, el puente de Waterloo.",
      "artwork": "w3795194",
      "source": "https://es.wikipedia.org/wiki/Claude_Monet#Vistas_de_Londres_%281899-1904%29"
     },
