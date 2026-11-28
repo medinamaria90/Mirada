@@ -222,10 +222,11 @@ test('estado v10 → v11: partidas del Cuadro del día vacías, el diario de ant
   assert.equal(readSession(half, index, Date.now()), null, 'una ronda diaria a medias se descarta sin error');
 });
 
-test('rutas: #cuadro-del-dia, #reto-diario como alias y los enlaces de reto diario antiguos llevan al Cuadro del día', () => {
+test('rutas: #cuadro-del-dia y #reto-diario como alias; los enlaces de reto antiguos llevan a la portada', () => {
   const today = '2026-11-27';
   assert.deepEqual(parseRoute('#cuadro-del-dia', { today }), { name: 'cuadro' });
   assert.deepEqual(parseRoute('#reto-diario', { today }), { name: 'cuadro' });
-  assert.deepEqual(parseRoute('#reto-d20261120-4', { today }), { name: 'cuadro' });
-  assert.equal(parseRoute('#reto-w202647-3', { today }).name, 'challenge', 'el semanal sigue igual');
+  assert.deepEqual(parseRoute('#reto-d20261120-4', { today }), { name: 'home' });
+  assert.deepEqual(parseRoute('#reto-w202647-3', { today }), { name: 'home' });
+  assert.deepEqual(parseRoute('#reto-semanal', { today }), { name: 'weekly' });
 });

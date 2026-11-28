@@ -40,8 +40,6 @@ export function medalBadge(ctx, id, animate = false, size = 'sm') {
     inner = icons.frames(size === 'lg' ? 32 : 20);
   } else if (kind === 'weekly') {
     inner = icons.calendar(size === 'lg' ? 32 : 20);
-  } else if (kind === 'challenge') {
-    inner = icons.duel(size === 'lg' ? 32 : 20);
   } else if (kind === 'new') {
     inner = icons.eye(size === 'lg' ? 32 : 20);
   } else if (kind === 'goal') {
@@ -65,7 +63,7 @@ export function allMedalIds(index) {
     ...index.path.map((a) => `artist-${a.id}`),
     ...index.visibleMovements.map((m) => `movement-${m.id}`),
     ...STREAK_MEDALS.map((n) => `streak-${n}`),
-    'goal-1', 'daily-1', 'daily-perfect', 'challenge-1', 'weekly-1',
+    'goal-1', 'daily-1', 'daily-perfect', 'weekly-1',
     ...index.path.map((a) => `eye-${a.id}`),
   ];
 }
@@ -82,7 +80,6 @@ export function medalHow(id) {
   if (id === 'goal-1') return 'Cumple la meta del día';
   if (id === 'daily-1') return 'Juega un cuadro del día';
   if (id === 'daily-perfect') return 'Acierta un cuadro del día a la primera';
-  if (id === 'challenge-1') return 'Juega un reto que te mande alguien';
   if (id === 'new-1') return 'Acierta un cuadro que no habías visto';
   return '';
 }

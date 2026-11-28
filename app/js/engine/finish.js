@@ -6,7 +6,7 @@ import { logAnswers, finishRecall } from './recall.js';
 import { rankFor, RANKS } from './ranks.js';
 import { settleOffer } from './deepen.js';
 import { seenAfterRound, levelCovered, deepKey, LEVELS_MASTERY } from './levels.js';
-import { xpForAnswer, unseenArtists, MASTERY, STAGE_MASTERY, XP, stageRoundMastered, movementStatus, isReviewUnlocked, hasEye, normalizeGoal, touchStreak, STREAK_MEDALS, isStepUnlocked, isExtraStep } from './progress.js';
+import { xpForAnswer, MASTERY, STAGE_MASTERY, XP, stageRoundMastered, movementStatus, isReviewUnlocked, hasEye, normalizeGoal, touchStreak, STREAK_MEDALS, isStepUnlocked, isExtraStep } from './progress.js';
 
 function subjectArtwork(q) {
   return q.type === 'which' ? q.targetArtworkId : q.artworkId;
@@ -28,10 +28,9 @@ export function finishRound(progress, index, result, today, opts = {}) {
   };
 
   let xp = 0;
-  const unseen = new Set(result.unseen ? unseenArtists(progress, index, result.answers.map((a) => a.q)) : []);
   for (const a of result.answers) {
     xp += xpForAnswer({ correct: a.correct, isNew: a.q.isNew, combo: a.combo, retry: a.retry });
-    if (a.retry || unseen.has(a.q.artistId)) continue;
+    if (a.retry) continue;
     p.stats.answered += 1;
     const artId = subjectArtwork(a.q);
     if (a.correct) {
@@ -45,14 +44,14 @@ export function finishRound(progress, index, result, today, opts = {}) {
     if (artId) p.srs = recordAnswer(p.srs, artKey(artId), a.correct, today);
   }
 
-  p.fallados = updateFallados(p.fallados, result.answers, today, (a) => unseen.has(a.q.artistId));
-  p.seen = markSeen(p.seen, index, result.answers, today, unseen);
+  p.fallados = updateFallados(p.fallados, result.answers, today);
+  p.seen = markSeen(p.seen, index, result.answers, today);
   // «Repasar a…»: la sesión terminada pone a cero la cuenta de su pintor o época; las demás rondas apuntan sus respuestas.
   if (result.kind === 'recall' && (result.artistId || result.movementId)) {
     Object.assign(p, finishRecall(p, result.recallType, result.artistId || result.movementId, today));
   } else {
     const round = { artistId: result.kind === 'stage' ? result.artistId : '', movementId: result.kind === 'sala' ? result.movementId : '' };
-    p.slips = logAnswers(p.slips, result.answers, index, today, { skip: (a) => unseen.has(a.q.artistId), round });
+    p.slips = logAnswers(p.slips, result.answers, index, today, { round });
   }
 
   const total = result.firstTry.length;
@@ -124,10 +123,6 @@ export function finishRound(progress, index, result, today, opts = {}) {
   // Ojo de…: pintores de esta ronda con todas sus obras en la caja más alta.
   const touched = new Set(result.answers.map((a) => a.q && a.q.artistId).filter((id) => index.pathIndex(id) >= 0));
   for (const id of touched) if (hasEye(p, index, id)) award(`eye-${id}`);
-  if (result.challenge) {
-    p.challenges.played += 1;
-    award('challenge-1');
-  }
 
   p.stats.rounds += 1;
   p.xp += xp;
@@ -157,13 +152,12 @@ export function finishRound(progress, index, result, today, opts = {}) {
   return { progress: settleOffer(p, result, today), events, xp, score, total, accuracy, mastered: roundMastered, ownShort, coverShort };
 }
 
-// Último día en que salió cada pintor con etapa en una pregunta (sin reintentos ni pintores aún no
-// vistos): lo usan el cuadro de repaso de cada etapa y los pintores dormidos (engine/review.js).
-function markSeen(seen, index, answers, today, unseen) {
+// Último día en que salió cada pintor con etapa en una pregunta (sin reintentos): lo usan el cuadro de repaso de cada etapa y los pintores dormidos (engine/review.js).
+function markSeen(seen, index, answers, today) {
   const out = seen && typeof seen === 'object' && !Array.isArray(seen) ? { ...seen } : {};
   for (const a of answers) {
     const id = a.q && a.q.artistId;
-    if (!a.retry && id && !unseen.has(id) && index.pathIndex(id) >= 0) out[id] = today;
+    if (!a.retry && id && index.pathIndex(id) >= 0) out[id] = today;
   }
   return out;
 }

@@ -273,7 +273,7 @@ async function boot() {
   window.addEventListener('pointerup', unlockOnce, true);
   window.addEventListener('keydown', unlockOnce, true);
 
-  const FLOW_ROUTES = new Set(['stage', 'deep', 'sala', 'review', 'srs', 'weekly', 'challenge', 'free', 'recall']);
+  const FLOW_ROUTES = new Set(['stage', 'deep', 'sala', 'review', 'srs', 'weekly', 'free', 'recall']);
   let firstRender = true;
   let renderToken = 0;
 
@@ -323,7 +323,7 @@ async function boot() {
     }
     if (currentRouteName) scrollByRoute.set(currentRouteName, window.scrollY);
     const token = ++renderToken;
-    let route = parseRoute(location.hash, { today: ctx.dailyDay() });
+    let route = parseRoute(location.hash);
     // Historia compartida: se ve encima del camino (o de la bienvenida) y la dirección queda en el inicio, sin saltar a una ronda
     // a medias.
     if (route.name === 'story') {
@@ -352,7 +352,7 @@ async function boot() {
     if (route.redirect) return go(route.redirect, { replace: true });
     const welcome = () => lazy(token, screen, loadWelcome, (m) => m.renderWelcome(ctx, screen));
     // Un reto, una época o el Cuadro del día compartidos se pueden ver sin pasar por la bienvenida.
-    if (!onboarded && route.name !== 'challenge' && route.name !== 'cuadro' && route.name !== 'era') return welcome();
+    if (!onboarded && route.name !== 'cuadro' && route.name !== 'era') return welcome();
 
     // Ronda a medias: se retoma en su ruta y, al abrir la app en el inicio, se vuelve a ella.
     const session = readSession(store.get(), index, Date.now());
@@ -384,8 +384,7 @@ async function boot() {
       case 'works': return lazy(token, screen, loadArtistWorks, (m) => m.renderArtistWorks(ctx, screen, route.spec), true);
       case 'branch': return lazy(token, screen, loadBranch, (m) => m.renderBranch(ctx, screen, route.branchId));
       case 'gallery': return lazy(token, screen, loadGallery, (m) => m.renderGallery(ctx, screen, route.movementId), true);
-      case 'challenge': return flow((m) => m.renderChallenge(ctx, screen, route.challenge));
-      case 'free': return flow((m) => m.renderFree(ctx, screen));
+        case 'free': return flow((m) => m.renderFree(ctx, screen));
       case 'collection': return lazy(token, screen, loadCollection, (m) => m.renderCollection(ctx, screen), true);
       case 'profile': return lazy(token, screen, loadProfile, (m) => m.renderProfile(ctx, screen));
       case 'medals': return lazy(token, screen, loadProfile, (m) => m.renderMedals(ctx, screen));
@@ -419,7 +418,7 @@ async function boot() {
       // Progreso de otro dispositivo: se aplica su tema y se repinta (salvo en mitad de una ronda).
       applyTheme(store.get().settings.theme);
       document.documentElement.classList.toggle('reduce-motion', Boolean(store.get().settings.reducedMotion));
-      if (!FLOW_ROUTES.has(parseRoute(location.hash, { today: ctx.dailyDay() }).name)) render();
+      if (!FLOW_ROUTES.has(parseRoute(location.hash).name)) render();
       toast(MOVE_TOAST);
     });
   });

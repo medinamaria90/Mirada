@@ -21,10 +21,10 @@ export function extraRounds(ctx, plan, { prevKind = null, weak = false } = {}) {
 }
 
 // La acción para seguir practicando, una sola y por prioridad: repetir la ronda si no salió y, si no, otra ronda. Ninguna
-// al cerrar el día ni en un duelo; nunca la misma que el botón principal (`main`: su ruta).
+// al cerrar el día; nunca la misma que el botón principal (`main`: su ruta).
 // replay: { to, name } si la ronda se eligió desde un pintor: repetirla, «Repetir <pintor>», en lugar de otra ronda.
-export function practiceAction(ctx, plan, { retry = null, closing = false, duel = false, prevKind = null, main = '', weak = false, replay = null } = {}) {
-  if (closing || duel) return null;
+export function practiceAction(ctx, plan, { retry = null, closing = false, prevKind = null, main = '', weak = false, replay = null } = {}) {
+  if (closing) return null;
   if (retry && retry !== main) return { to: retry, label: replay ? `Repetir ${replay.name}` : 'Repetir' };
   if (replay) return replay.to !== main ? { to: replay.to, label: `Repetir ${replay.name}` } : null;
   return extraRounds(ctx, plan, { prevKind, weak }).find((r) => r.to !== main) || null;

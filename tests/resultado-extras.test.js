@@ -112,7 +112,6 @@ test('resultado: una sola acción para practicar, por prioridad (repetir y, si n
   assert.equal(practiceAction(ctx, { kind: 'stage' }, { prevKind: 'srs' }), null, 'nunca dos repasos seguidos');
   assert.equal(practiceAction(ctx, { kind: 'stage' }, { main: 'repaso' }), null, 'no repite el botón principal');
   assert.equal(practiceAction(ctx, { kind: 'stage' }, { closing: true }), null, 'al cerrar el día, sin llamadas a seguir jugando');
-  assert.equal(practiceAction(ctx, { kind: 'stage' }, { duel: true }), null);
 });
 
 test('resultado: con 50-74 % «Repetir» va como secundario y el principal es el siguiente paso; con menos del 50 %, principal', () => {

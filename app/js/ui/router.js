@@ -1,7 +1,5 @@
 // Enrutado por location.hash con nombres planos (§2).
 
-import { decodeChallenge } from '../engine/challenge.js';
-
 export const ROUTES = {
   home: 'inicio',
   welcome: 'bienvenida',
@@ -20,15 +18,16 @@ export const ROUTES = {
 
 // Nombre antiguo de la pantalla de logros: los enlaces que ya lo usan siguen valiendo.
 const OLD_MEDALS = 'medallas';
-// El reto diario ya no existe: su ruta y sus enlaces de reto (token d<AAAAMMDD>) llevan al Cuadro del día.
+// El reto diario ya no existe: su ruta lleva al Cuadro del día.
 const OLD_DAILY = 'reto-diario';
+// Retar a un amigo ya no existe: los enlaces de reto antiguos (reto-<semilla>-<aciertos>) llevan a la portada.
+const OLD_CHALLENGE = /^reto-[a-z0-9]{2,24}-\d{1,2}$/;
 // Rutas antiguas del repaso: redirigen a la sesión única (#repaso).
 const OLD_REVIEWS = new Set(['repaso5', 'repaso-rapido']);
 
 // Ronda «a fondo» de un pintor: a-fondo-<pintor>-<nivel> (nivel 2 en adelante).
 export const deepRoute = (artistId, level) => `a-fondo-${artistId}-${level}`;
 
-// opts.today: día del reto diario (para rechazar retos de fechas futuras).
 // Un nombre que no es ninguna ruta devuelve { name: 'invalid' } (se avisa y se va al inicio).
 // Ruta de la etapa de un pintor; desde una rama lleva la rama («etapa-giotto--gotico») para seguir en ella.
 export const stageRoute = (artistId, branchId = '') => `etapa-${artistId}${branchId ? `--${branchId}` : ''}`;
@@ -54,7 +53,7 @@ export function stageReturnTo(branchId, prev) {
 export const GOAL_SCREENS = new Set([ROUTES.profile, ROUTES.medals]);
 export const isGoalScreen = (route) => GOAL_SCREENS.has(route);
 
-export function parseRoute(hash, opts = {}) {
+export function parseRoute(hash) {
   const name = String(hash || '').replace(/^#/, '');
   if (name === '' || name === ROUTES.home) return { name: 'home' };
   if (!/^[a-z0-9-]*$/.test(name)) return { name: 'invalid' };
@@ -104,8 +103,7 @@ export function parseRoute(hash, opts = {}) {
   if (m) return { name: 'closure', key: m[1] };
   m = /^movimiento-([a-z0-9-]+)$/.exec(name);
   if (m) return { name: 'intro', movementId: m[1] };
-  const challenge = decodeChallenge(name, opts);
-  if (challenge) return challenge.kind === 'daily' ? { name: 'cuadro' } : { name: 'challenge', challenge };
+  if (OLD_CHALLENGE.test(name)) return { name: 'home' };
   return { name: 'invalid' };
 }
 

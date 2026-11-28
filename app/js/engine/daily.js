@@ -1,7 +1,7 @@
-// Rondas mezcladas de todo el camino: la ronda libre, el reto semanal y los retos por enlace. Solo usa pintores con etapa propia
+// Rondas mezcladas de todo el camino: la ronda libre y el reto semanal. Solo usa pintores con etapa propia
 // y obras conocidas (nivel general). El reto diario ya no existe: lo sustituye el Cuadro del día (engine/cuadro-dia.js).
 
-import { planGeneral, planStage, planMovementReview, planSala } from './planner.js';
+import { planGeneral } from './planner.js';
 
 export function dailyPool(index) {
   const stageWorks = index.path.flatMap((a) => index.worksOf(a.id));
@@ -9,7 +9,7 @@ export function dailyPool(index) {
   return famous.length >= 10 ? famous : stageWorks;
 }
 
-// Ronda libre: 10 preguntas mezcladas de todo el camino (también sirve para retos `g<semilla>`).
+// Ronda libre: 10 preguntas mezcladas de todo el camino.
 export const FREE_DIFFICULTY = [0.35, 0.7];
 
 export function planFree(index, seed) {
@@ -17,7 +17,7 @@ export function planFree(index, seed) {
 }
 
 // Reto semanal: 15 preguntas de todo el camino, iguales para todos en una semana ISO
-// (semilla = semana, p. ej. '2026-W48'). Se comparte por enlace (`w202648`).
+// (semilla = semana, p. ej. '2026-W48').
 export const WEEKLY_SIZE = 15;
 export const WEEKLY_DIFFICULTY = [0.35, 0.75];
 
@@ -33,37 +33,4 @@ export function dailyGrid(firstTry) {
 
 export function shareText({ title, score, total, grid, url }) {
   return [`${title} · ${score}/${total}`, grid, url].filter(Boolean).join('\n');
-}
-
-// --- Retos por enlace (engine/challenge.js los codifica) ----------------------------------
-
-// Reconstruye la ronda del reto; null si el catálogo no la permite o si la puntuación del amigo
-// no cabe en la ronda (enlace manipulado).
-export function planChallenge(index, descriptor) {
-  const plan = buildChallengePlan(index, descriptor);
-  if (!plan || !plan.questions || !plan.questions.length) return null;
-  const score = descriptor.score;
-  if (score != null && (!Number.isInteger(score) || score < 0 || score > plan.questions.length)) return null;
-  return plan;
-}
-
-function buildChallengePlan(index, descriptor) {
-  if (!descriptor) return null;
-  if (descriptor.kind === 'stage') {
-    const artist = index.path[descriptor.idx];
-    return artist ? planStage(index, artist.id, descriptor.seed) : null;
-  }
-  if (descriptor.kind === 'review') {
-    const m = index.movements[descriptor.idx];
-    return m ? planMovementReview(index, m.id, descriptor.seed) : null;
-  }
-  if (descriptor.kind === 'sala') {
-    const m = index.movements[descriptor.idx];
-    return m && index.isSala(m.id) ? planSala(index, m.id, descriptor.seed) : null;
-  }
-  if (descriptor.kind === 'weekly') return planWeekly(index, descriptor.week);
-  if (descriptor.kind === 'general') {
-    return planFree(index, descriptor.seed);
-  }
-  return null;
 }

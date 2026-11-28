@@ -19,7 +19,6 @@ import { practiceAction } from './result-actions.js';
 import { markNudged, CUADRO_ROUTE } from '../../engine/cuadro-dia.js';
 import { roundChips, chipsHtml, wireChips } from './result-chips.js';
 import { mainTrait } from '../../engine/feedback.js';
-import { encodeChallenge, tokenForRound } from '../../engine/challenge.js';
 import { shareText, dailyGrid } from '../../engine/daily.js';
 import { medalBadge } from './medals.js';
 import { medalInfo } from '../../engine/medal-info.js';
@@ -57,16 +56,11 @@ function heroArt(work) {
     <img src="${esc(mediumSrc(work))}" alt="" style="object-position:${crop.x}% ${crop.y}%" decoding="async" fetchpriority="high"></button>`;
 }
 
-// La frase bajo el titular, por prioridad: el duelo, la cuadrícula del reto, el ánimo de una ronda floja, por qué aún no
+// La frase bajo el titular, por prioridad: la cuadrícula del reto, el ánimo de una ronda floja, por qué aún no
 // está dominado o, en una etapa, el rasgo del pintor (lo aprendido).
 function lineHtml(ctx, r) {
   const { index } = ctx;
   const { plan, outcome } = r;
-  if (r.friendScore != null) {
-    const mine = outcome.score;
-    const verdict = mine > r.friendScore ? 'Ganas tú' : mine < r.friendScore ? 'Gana tu amigo' : 'Empate';
-    return `<p class="res-line"><strong>${verdict}</strong> · ${mine} a ${r.friendScore}</p>`;
-  }
   if (r.isDaily) return `<div class="grid-row res-grid" role="img" aria-label="${outcome.score} aciertos de ${outcome.total}">${r.firstTry.map((ok) => `<span class="sq ${ok ? 'is-ok' : ''}"></span>`).join('')}</div>`;
   // Subida de rango: qué has conseguido y qué viene ahora, en una línea (la cuadrícula del reto va antes).
   if (r.rankUp && !r.low) return `<p class="res-line res-rank">${icons.gem(18)}<span>${esc(RANK_UP(r.rankUp))}</span></p>`;
@@ -120,13 +114,12 @@ function mainButtonHtml(ctx, step, primaryText) {
   return `<button class="btn btn-primary btn-wide" data-action="go" data-to="${esc(step.to)}" data-primary>${lead}<span>${esc(step.label)}</span></button>`;
 }
 
-// opts: { plan, outcome, title, accent, friendScore?, firstTry, shareTopic?, primary?, onDone?, before?, branchId?, prevKind?,
+// opts: { plan, outcome, title, accent, firstTry, shareTopic?, primary?, onDone?, before?, branchId?, prevKind?,
 // goalJustMet? } (prevKind: tipo de la sesión anterior; goalJustMet: esta sesión cumple la meta del día).
 export function renderResult(ctx, el, opts) {
   const { index } = ctx;
   const { outcome, plan } = opts;
   const p = ctx.store.get().progress;
-  const token = tokenForRound(index, plan);
   const isDaily = plan.kind === 'weekly'; // el reto semanal comparte su cuadrícula (el diario ya no existe)
   const events = outcome.events;
   const medals = events.filter((e) => e.type === 'medal');
@@ -157,13 +150,11 @@ export function renderResult(ctx, el, opts) {
   const step = plan.kind === 'stage' && !isDeep ? { type: 'artist', id: plan.artistId } : plan.kind === 'sala' ? { type: 'sala', id: plan.movementId } : null;
   // La siguiente parada normal: las extra (pintores nuevos en tramos ya superados) no cuentan.
   const nextOf = step ? gateSteps(p, index.steps.slice(index.stepIndex(step.type, step.id) + 1))[0] || null : null;
-  const duel = opts.friendScore != null;
   const goalJustMet = opts.goalJustMet ?? Boolean(goal);
-  // El siguiente paso (engine/next-step.js); los duelos no llevan recomendación.
+  // El siguiente paso (engine/next-step.js).
   const week = typeof ctx.dailyDay === 'function' ? isoWeek(ctx.dailyDay()).key : '';
-  const next = duel ? { kind: 'path', to: 'inicio', label: 'Volver al camino' }
-    : nextStep(p, index, ctx.today(), { plan, outcome, goalJustMet, prevKind: opts.prevKind, branchId: inBranch?.branch.id || opts.branchId || '', week, origin: opts.origin || '', prevStep: lastStep() });
-  if (!duel) rememberStep(next.kind);
+  const next = nextStep(p, index, ctx.today(), { plan, outcome, goalJustMet, prevKind: opts.prevKind, branchId: inBranch?.branch.id || opts.branchId || '', week, origin: opts.origin || '', prevStep: lastStep() });
+  rememberStep(next.kind);
   // «Profundiza en…» a la vista: cuenta para la rotación; «Ahora no» o jugar otra cosa la saltan (engine/deepen.js).
   if (next.kind === 'deepen') ctx.store.update((s) => ({ ...s, progress: noteOffer(s.progress, index, next.offer) }));
   const blocked = next.kind === 'retry';
@@ -171,19 +162,18 @@ export function renderResult(ctx, el, opts) {
   const toPath = next.kind === 'path' || next.kind === 'done';
 
   // Secundarias: volver (si el principal no vuelve ya), una para practicar (nunca la misma que el principal; ninguna al
-  // cerrar el día ni en un duelo) y compartir.
+  // cerrar el día) y compartir.
   // Ronda elegida desde un pintor: repetirla queda como secundario discreto, «Repetir <pintor>».
   const replay = opts.contextArtist && plan.kind === 'stage' && plan.artistId === opts.contextArtist && index.artist(plan.artistId)
     ? { to: isDeep ? deepRoute(plan.artistId, plan.level) : stageRoute(plan.artistId, inBranch?.branch.id), name: index.artist(plan.artistId).short || index.artist(plan.artistId).name } : null;
-  const practice = blocked ? null : practiceAction(ctx, plan, { retry, closing: goalJustMet, duel, prevKind: opts.prevKind, main: next.to, weak: outcome.accuracy < MASTERY, replay });
+  const practice = blocked ? null : practiceAction(ctx, plan, { retry, closing: goalJustMet, prevKind: opts.prevKind, main: next.to, weak: outcome.accuracy < MASTERY, replay });
   // La guía propone el Cuadro del día una sola vez al día.
   if (practice?.to === CUADRO_ROUTE) ctx.store.update((s) => ({ ...s, progress: markNudged(s.progress, ctx.dailyDay()) }));
-  const shareLabel = isDaily ? 'Copiar resultado' : 'Devolver el reto';
   const backLabel = opts.branchId && plan.kind === 'stage' && !isDeep ? 'Volver a la rama' : 'Volver al camino';
   const secondary = [
     toPath ? null : next.kind === 'deepen' ? { action: 'not-now', label: 'Ahora no' } : { action: 'done', label: backLabel },
     practice ? { action: 'go', to: practice.to, label: practice.label, icon: practice.icon } : null,
-    token && !blocked && (isDaily || duel) ? { action: 'share', label: shareLabel, icon: isDaily ? 'copy' : 'duel' } : null,
+    isDaily && !blocked ? { action: 'share', label: 'Copiar resultado', icon: 'copy' } : null,
   ].filter(Boolean);
   // Con tres, compartir va solo con su icono.
   if (secondary.length === 3) secondary[2].iconOnly = true;
@@ -207,8 +197,8 @@ export function renderResult(ctx, el, opts) {
       <div class="res-head">
         ${fichaButton(ficha, medalHtml(ctx, heroMedal, deepDone, work), 'res-ficha-medal')}
         <p class="res-kicker">${ficha ? `<button type="button" class="res-ficha" data-action="ficha" aria-label="${esc(fichaLabel(ficha))}"><span>${esc(kicker)}</span><span class="res-ficha-go" aria-hidden="true">›</span></button>` : esc(kicker)}</p>
-        <h1 class="res-title">${goalJustMet && !duel && next.kind !== 'retry' ? DONE_TITLE : headline(outcome.accuracy)}</h1>
-        ${lineHtml(ctx, { plan, outcome, low, mainIsRetry: next.kind === 'retry' || (Boolean(plan.artistId) && next.artistId === plan.artistId), gated, isDaily, friendScore: opts.friendScore, firstTry: opts.firstTry, rankUp: events.find((e) => e.type === 'rank') })}
+        <h1 class="res-title">${goalJustMet && next.kind !== 'retry' ? DONE_TITLE : headline(outcome.accuracy)}</h1>
+        ${lineHtml(ctx, { plan, outcome, low, mainIsRetry: next.kind === 'retry' || (Boolean(plan.artistId) && next.artistId === plan.artistId), gated, isDaily, firstTry: opts.firstTry, rankUp: events.find((e) => e.type === 'rank') })}
       </div>
       <dl class="res-tally">
         <div><dt>Aciertos</dt><dd>${outcome.score}/${outcome.total}</dd></div>
@@ -266,11 +256,8 @@ export function renderResult(ctx, el, opts) {
     },
     share: () => {
       ctx.audio.sfx('tap');
-      const url = `${location.href.split('#')[0]}#${encodeChallenge(token, outcome.score)}`;
-      const text = isDaily
-        ? shareText({ title: `Sfumato · Reto semanal ${plan.week.slice(6)}`, score: outcome.score, total: outcome.total, grid: dailyGrid(opts.firstTry), url })
-        : `He acertado ${outcome.score} de ${outcome.total} en Sfumato${opts.shareTopic ? ` (${opts.shareTopic})` : ''}. ¿Me superas?\n${url}`;
-      copyText(el, text);
+      const url = location.href.split('#')[0];
+      copyText(el, shareText({ title: `Sfumato · Reto semanal ${plan.week.slice(6)}`, score: outcome.score, total: outcome.total, grid: dailyGrid(opts.firstTry), url }));
     },
   };
   onAction(el, actions);

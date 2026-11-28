@@ -11,8 +11,6 @@ import {
   planStage, planSala, planMovementReview, planSrsReview, planGeneral, salaLearnWorks, createRound, answerRound,
 } from '../app/js/engine/planner.js';
 import { planWeekly, dailyPool } from '../app/js/engine/daily.js';
-import { tokenForRound, encodeChallenge, decodeChallenge } from '../app/js/engine/challenge.js';
-import { planChallenge } from '../app/js/engine/daily.js';
 import { emptyProgress, salaStatus, artistStatus, movementStatus, isReviewUnlocked, nextStep, needsIntro, needsTramo, hasTramoSign, MASTERY } from '../app/js/engine/progress.js';
 import { finishRound } from '../app/js/engine/finish.js';
 import { migrate, defaultState, SCHEMA_VERSION } from '../app/js/state/schema.js';
@@ -202,23 +200,6 @@ test('sala: se desbloquea en orden, da XP, colección y medalla del movimiento, 
   const p2 = { ...emptyProgress(), artists: Object.fromEntries(before.slice(0, -1).map((s) => [s.id, { plays: 1 }])) };
   const r2 = finishRound(p2, salas, { kind: 'stage', artistId: last, answers: a2, firstTry: a2.map(() => true) }, '2026-11-23');
   assert.ok(r2.events.some((e) => e.type === 'unlock' && e.step.type === 'sala' && e.movementId === ROCOCO));
-});
-
-test('reto a un amigo: semilla de sala r<idx>x<seed> reconstruye la misma ronda; las demás siguen igual', () => {
-  const plan = planSala(salas, MODERN, 424242);
-  const token = tokenForRound(salas, plan);
-  assert.match(token, /^r[0-9a-z]+x[0-9a-z]+$/);
-  const dec = decodeChallenge(`#${encodeChallenge(token, 6)}`);
-  assert.equal(dec.kind, 'sala');
-  assert.deepEqual(planChallenge(salas, dec).questions, plan.questions);
-  // Un índice que no es sala no se acepta.
-  assert.equal(planChallenge(salas, { kind: 'sala', idx: 0, seed: 1 }), null);
-  const stage = planStage(real, real.path.at(-1).id, 99);
-  assert.deepEqual(planChallenge(real, decodeChallenge(encodeChallenge(tokenForRound(real, stage), 4))).questions, stage.questions);
-  const weekly = planWeekly(real, '2026-W48');
-  assert.deepEqual(planChallenge(real, decodeChallenge(encodeChallenge(tokenForRound(real, weekly), 4))).questions, weekly.questions);
-  const stage2 = planStage(salas, 'p22', 99);
-  assert.deepEqual(planChallenge(salas, decodeChallenge(encodeChallenge(tokenForRound(salas, stage2), 4))).questions, stage2.questions);
 });
 
 // --- Intro de movimiento -----------------------------------------------------------

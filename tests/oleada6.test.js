@@ -9,8 +9,6 @@ import { dirname, join } from 'node:path';
 import { buildIndex } from '../app/js/engine/catalog.js';
 import { planStage, planMovementReview, planSrsReview, planGeneral } from '../app/js/engine/planner.js';
 import { planWeekly, planFree, dailyPool, WEEKLY_SIZE } from '../app/js/engine/daily.js';
-import { decodeChallenge, encodeChallenge, tokenForRound } from '../app/js/engine/challenge.js';
-import { planChallenge } from '../app/js/engine/daily.js';
 import { emptyProgress, stageRoundMastered, isPathMastered, isPathComplete, stepsToMaster, hasEye, MASTERY, OWN_MASTERY, needed, EYE_BOX } from '../app/js/engine/progress.js';
 import { finishRound } from '../app/js/engine/finish.js';
 import { medalInfo } from '../app/js/engine/medal-info.js';
@@ -129,17 +127,8 @@ test('reto semanal: 15 preguntas deterministas por semana, compartible por enlac
   assert.notDeepEqual(planWeekly(real, '2026-W49').questions, a.questions);
   const pool = new Set(dailyPool(real).map((w) => w.id));
   for (const q of a.questions) assert.ok(pool.has(q.artworkId || q.targetArtworkId), 'de todo el camino');
-  const token = tokenForRound(real, a);
-  assert.equal(token, 'w202648');
-  const hash = encodeChallenge(token, 12);
-  const decoded = decodeChallenge(hash, { today: TODAY });
-  assert.deepEqual({ kind: decoded.kind, week: decoded.week, score: decoded.score }, { kind: 'weekly', week: '2026-W48', score: 12 });
-  assert.deepEqual(planChallenge(real, decoded).questions, a.questions);
-  assert.equal(decodeChallenge('reto-w202649-3', { today: TODAY }), null, 'semana futura');
-  assert.equal(decodeChallenge('reto-w202552-3', { today: TODAY }), null, 'antes del juego');
-  assert.equal(planChallenge(real, { ...decoded, score: 16 }), null, 'más aciertos que preguntas');
   assert.equal(parseRoute('#reto-semanal').name, 'weekly');
-  assert.equal(parseRoute('#reto-w202648-12', { today: TODAY }).name, 'challenge');
+  assert.deepEqual(parseRoute('#reto-w202648-12'), { name: 'home' }, 'un enlace de reto antiguo lleva a la portada');
 });
 
 test('reto semanal: se guarda una vez por semana y da su medalla', () => {
@@ -235,29 +224,4 @@ test('feedback: si una obra vuelve a salir en la ronda, no se repite su `look` (
   const second = feedbackFor(index, q, true, memo).lines[0];
   assert.equal(first, 'Mira la luz de la ventana.');
   assert.notEqual(second, first);
-});
-
-// --- Reto con pintores que aún no ha visto (jugador nuevo) --------------------------------------
-
-test('reto aceptado por un jugador nuevo: las preguntas de pintores no vistos no cuentan para la precisión', async () => {
-  const { unseenArtists, isKnownArtist } = await import('../app/js/engine/progress.js');
-  const { planWeekly } = await import('../app/js/engine/daily.js');
-  const p = emptyProgress();
-  const weekly = planWeekly(real, '2026-W48');
-  const questions = weekly.questions || weekly;
-  assert.ok(unseenArtists(p, real, questions).length > 0, 'un jugador nuevo no conoce a nadie');
-  const answers = questions.map((q, i) => ({ q, correct: i % 2 === 0, retry: false, combo: 1 }));
-  const firstTry = answers.map((a) => a.correct);
-  const out = finishRound(p, real, { kind: 'challenge', unseen: true, answers, firstTry, challenge: true }, TODAY);
-  assert.equal(out.progress.stats.answered, 0);
-  assert.equal(out.progress.stats.correct, 0);
-  assert.deepEqual(out.progress.srs, {});
-  assert.deepEqual(out.progress.collection, {});
-  assert.ok(out.progress.medals['challenge-1'], 'el reto sí cuenta como jugado');
-  // Un pintor ya jugado sí cuenta.
-  const known = masterAll(real);
-  assert.ok(isKnownArtist(known, real, real.path[0].id));
-  assert.equal(unseenArtists(known, real, questions).length, 0);
-  const out2 = finishRound(known, real, { kind: 'challenge', unseen: true, answers, firstTry, challenge: true }, TODAY);
-  assert.equal(out2.progress.stats.answered, questions.length);
 });

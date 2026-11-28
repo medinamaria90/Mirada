@@ -6,8 +6,6 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { buildIndex } from '../app/js/engine/catalog.js';
 import { planStage, planSrsReview, QUICK_REVIEW } from '../app/js/engine/planner.js';
-import { decodeChallenge, encodeChallenge, tokenForRound } from '../app/js/engine/challenge.js';
-import { planChallenge } from '../app/js/engine/daily.js';
 import { planWeekly } from '../app/js/engine/daily.js';
 import { emptyProgress, artistStatus, isStepUnlocked, stepPassed, nextStep, UNLOCK_MIN } from '../app/js/engine/progress.js';
 import { finishRound } from '../app/js/engine/finish.js';
@@ -47,29 +45,6 @@ test('desbloqueo con mérito: la siguiente etapa se abre con al menos la mitad d
   assert.equal(isStepUnlocked(p, index, { type: 'artist', id: second.id }), false);
 });
 
-test('retos por enlace: fechas reales, no futuras, desde 2026 y puntuación dentro de la ronda', () => {
-  const today = '2026-11-24';
-  assert.ok(decodeChallenge('reto-d20261124-9', { today }));
-  assert.ok(decodeChallenge('reto-d20260101-3', { today }));
-  assert.equal(decodeChallenge('reto-d20261125-9', { today }), null, 'futuro');
-  assert.equal(decodeChallenge('reto-d90261124-9', { today }), null, 'año 9026');
-  assert.equal(decodeChallenge('reto-d20251231-9', { today }), null, 'antes de 2026');
-  assert.equal(decodeChallenge('reto-d20260230-9', { today }), null, 'fecha que no existe');
-  assert.equal(decodeChallenge('reto-gzzzzzzzz-1'), null, 'semilla fuera de rango');
-  const weekly = planWeekly(real, '2026-W47');
-  const total = weekly.questions.length;
-  const okHash = encodeChallenge(tokenForRound(real, weekly), total);
-  assert.ok(planChallenge(real, decodeChallenge(okHash, { today })));
-  const tooMany = decodeChallenge(`reto-w202647-${total + 1}`, { today });
-  assert.ok(tooMany, 'el formato es válido…');
-  assert.equal(planChallenge(real, tooMany), null, '…pero la puntuación no cabe en la ronda');
-  const stage = planStage(real, real.path[3].id, 77);
-  const n = stage.questions.length;
-  assert.ok(planChallenge(real, decodeChallenge(encodeChallenge(tokenForRound(real, stage), n))));
-  assert.equal(planChallenge(real, decodeChallenge(`reto-${tokenForRound(real, stage)}-${n + 1}`)), null);
-  assert.equal(planChallenge(real, decodeChallenge('reto-szzx1-2')), null, 'etapa que no existe');
-});
-
 test('rutas: nombres válidos, el repaso rápido redirige a #repaso y enlaces que no valen', () => {
   const today = '2026-11-24';
   assert.deepEqual(parseRoute('', { today }), { name: 'home' });
@@ -78,7 +53,7 @@ test('rutas: nombres válidos, el repaso rápido redirige a #repaso y enlaces qu
   assert.deepEqual(parseRoute('#repaso', { today }), { name: 'srs' });
   assert.equal(parseRoute('#repaso-barroco', { today }).name, 'review');
   assert.equal(parseRoute('#etapa-leonardo', { today }).name, 'stage');
-  for (const bad of ['#reto-zzz', '#reto-d20991231-3', '#cualquier-cosa', '#/ruta', '#k=v', '#Inicio']) {
+  for (const bad of ['#reto-zzz', '#cualquier-cosa', '#/ruta', '#k=v', '#Inicio']) {
     assert.equal(parseRoute(bad, { today }).name, 'invalid', bad);
   }
 });

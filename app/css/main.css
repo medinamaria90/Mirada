@@ -497,7 +497,6 @@ html.reduce-motion .is-shaking { animation: none; }
 .intro .welcome-title { animation: rise .6s var(--ease) both; animation-delay: .2s; }
 .intro .welcome-line { animation: rise .6s var(--ease) both; animation-delay: .3s; }
 @keyframes hang { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
-.duel-badge { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ui); margin-bottom: .4rem; }
 
 /* ---------- Lección ---------- */
 .lesson, .learn { min-height: var(--screen-h); display: flex; flex-direction: column; }
@@ -807,11 +806,6 @@ html.reduce-motion .option-art.is-tagged .marco { animation: none !important; }
 .day.is-today .day-dot { box-shadow: 0 0 0 3px var(--bg), 0 0 0 4.5px var(--ink); }
 .day-label { font-size: .75rem; color: var(--ink-2); font-weight: 600; }
 
-.duel { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .9rem 1rem; border-radius: var(--radius); background: var(--accent-soft); }
-.duel-side { display: grid; justify-items: center; min-width: 76px; }
-.duel-num { font: 500 2rem/1 var(--font); font-variant-numeric: lining-nums tabular-nums; }
-.duel-who { font-size: .82rem; color: var(--ink-2); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
-.duel-vs { font: 500 1.15rem/1.1 var(--font); text-align: center; }
 
 .result-actions { display: grid; gap: .6rem; margin-top: auto; padding-top: .6rem; }
 .result-compact .result-body { justify-content: center; }
@@ -1052,7 +1046,6 @@ dialog { overscroll-behavior: contain; }
   .topbar-stats { gap: 0; }
   .key { display: none; }
   .option { padding-inline: .7rem; }
-  .duel-side { min-width: 0; }
   .week { gap: .1rem; }
 }
 
