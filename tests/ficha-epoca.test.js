@@ -29,13 +29,14 @@ test('ficha de época: cada época tiene cinco oficiales y entre los dos círcul
 test('ficha de época: el itinerario (prepareEraCards) monta solo las cinco oficiales', async () => {
   globalThis.fetch = async (url) => ({ ok: true, status: 200, json: async () => read(basename(new URL(url).pathname)) });
   // La hoja de estilo «carga» al momento.
+  const before = globalThis.document;
   globalThis.document = { head: { appendChild: () => {} }, createElement: () => ({ addEventListener: (ev, fn) => { if (ev === 'load') fn(); } }) };
   try {
     const cards = await prepareEraCards('renacimiento');
     assert.equal(cards.length, OFFICIAL_CARDS);
     assert.ok(cards.every((c) => c.oficial === true));
   } finally {
-    delete globalThis.document;
+    globalThis.document = before;
   }
 });
 
