@@ -21,23 +21,25 @@ Documento para el agente que continúa el proyecto en Claude Code. Las reglas pe
   es? / ¿Cuál es de X?) mezclando pintores ya aprendidos. Racha, meta diaria, niveles, medallas, Cuadro
   del día, reto semanal, reto a un amigo por enlace, colección, salas por movimiento, detalle del día,
   repaso espaciado, música sintetizada por época.
-- **Dónde se ve:** https://mirada.onrender.com (Render, sitio estático que sirve `app/` desde `main`).
-  El sitio se creó por URL pública sin conectar la cuenta de GitHub, así que **el push no dispara el
-  despliegue**: tras cada push hay que lanzarlo (conector de Render, `trigger_deploy`, servicio
-  `srv-dc2p5uks728c73b8ke80`; tarda unos 10 s) o que María conecte GitHub en el panel de Render para
-  que sea automático. María la mira ahí desde el móvil y da feedback: es
-  su forma de aportar, así que cada cambio visible se sube cuanto antes. La página privada de Claude
-  (https://claude.ai/artifact/J1Vrn64uAxVn3agRDpbBFm, v7) ya no se actualiza.
+- **Dónde se ve:** https://sfumato.dibulios.com (Cloudflare Pages desde el 28/11; ver §1 bis). Cada push a `main` se
+  publica solo. María la mira ahí desde el móvil y da feedback: es su forma de aportar, así que cada cambio visible se
+  sube cuanto antes.
 - **Repositorio:** github.com/medinamaria90/Mirada (público por ahora para que GitHub Actions sea gratis).
 - **Contenido actual:** 235 obras, 75 pintores (32 con etapa), 9 movimientos. Imágenes de ≤1000 px.
 
 ## 1 bis. Dominio y despliegue
 
-- **Dominio:** dibulios.com, registrado y gestionado en Cloudflare (cuenta de María).
-- **DNS:** CNAME `sfumato` → `sfumato-arte.onrender.com`, sin proxy (solo DNS, TTL automático), para que
-  Render emita el certificado.
-- **Render:** static site `sfumato-arte` (`srv-dc309qd6e07s738cruo0`), gestionado por el blueprint «mirada»
-  (`exs-dc2vukd9el5s73d178k0`) desde `render.yaml`, con `sfumato.dibulios.com` en `domains`.
+- **Dominio:** dibulios.com, registrado y gestionado en Cloudflare (cuenta de María; su DNS NO está en WordPress.com).
+- **Producción (desde el 28/11): Cloudflare Pages**, proyecto `sfumato` (https://sfumato.pages.dev), conectado al repo
+  de GitHub con la integración nativa de Pages: cada push a `main` construye con `bash tools/fetch_images.sh app/img`
+  (imagen de construcción v3) y publica `app/` (~7.000 archivos; ~4 min en total). Ramas que no son `main`: sin vistas
+  previas. Cabeceras en `app/_headers` (no-cache para código, estilos, datos y páginas, como en Render) y `app/404.html`
+  (sin ella Pages devolvería la portada con 200 para lo que no existe). Pages quita el `.html` de las URL con una
+  redirección 308 (`/privacidad.html` → `/privacidad`): funciona igual. Se gestiona con el conector de Cloudflare
+  (API de Pages: despliegues, registros de construcción).
+- **DNS:** CNAME `sfumato` → `sfumato.pages.dev`, con proxy de Cloudflare; Pages emite el certificado.
+- **Render (parado):** static site `sfumato-arte` (`srv-dc309qd6e07s738cruo0`), sin autodespliegue, se quedó en
+  9b97455 al acabarse los minutos de construcción del mes. No se ha borrado; `render.yaml` sigue en el repo por él.
 - **Dirección antigua:** sfumato-arte.onrender.com redirige sola al dominio nuevo llevándose el progreso
   (`app/js/state/mudanza.js`).
 
