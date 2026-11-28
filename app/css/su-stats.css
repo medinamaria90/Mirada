@@ -1,0 +1,44 @@
+/* Panel de estadísticas del Superusuario (ui/su-stats.js, ui/su-stats-panel.js). Colores de brand.css; medidas aquí. */
+.su-stats-box {
+  --su-pad: .25rem 0 1rem;
+  --su-gap: 1.1rem;
+  --su-online-size: 3rem;
+  --su-dot: .7rem;
+  --su-list-bar-h: 4px;
+  --su-bar-fill: var(--brand);
+  --su-bar-today: var(--brand-shadow);
+  --su-bar-track: var(--surface-2);
+  --su-chart-font: 7px;
+  display: grid; gap: var(--su-gap); padding: var(--su-pad);
+}
+.su-stats-box[hidden] { display: none; }
+.su-stats-panel, .su-stats-form { display: grid; gap: var(--su-gap); }
+.su-stats-msg, .su-empty { margin: 0; color: var(--ink-2); font-size: .95rem; }
+.su-stats-note { margin: 0; min-height: 1em; color: var(--ink-2); font-size: .9rem; }
+
+.su-online { display: flex; align-items: baseline; gap: .55rem; }
+.su-online-dot { align-self: center; width: var(--su-dot); height: var(--su-dot); border-radius: var(--radius-pill); background: var(--ok); box-shadow: 0 0 0 4px var(--ok-soft); }
+.su-online-n { font: 600 var(--su-online-size)/1 var(--font); color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.su-online-label { color: var(--ink-2); font-weight: 500; }
+
+.su-days { margin: 0; display: grid; gap: .5rem; }
+.su-days figcaption { display: flex; justify-content: space-between; gap: 1rem; font-weight: 600; color: var(--ink); }
+.su-days-sum { font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.su-chart { display: block; width: 100%; height: auto; overflow: visible; }
+.su-bar-track { fill: var(--su-bar-track); }
+.su-bar-fill { fill: var(--su-bar-fill); }
+.su-bar.is-today .su-bar-fill { fill: var(--su-bar-today); }
+.su-bar-value, .su-bar-day { font: 500 var(--su-chart-font)/1 var(--font); text-anchor: middle; fill: var(--ink-2); }
+.su-bar.is-today .su-bar-day { fill: var(--ink); font-weight: 600; }
+
+.su-list h4 { margin: 0 0 .4rem; font: 600 1rem/1.2 var(--font); color: var(--ink); }
+.su-list ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.su-list li { display: grid; grid-template-columns: 1fr auto; column-gap: .75rem; row-gap: .25rem; }
+.su-list-name { min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
+.su-list-n { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.su-list-bar { grid-column: 1 / -1; height: var(--su-list-bar-h); border-radius: var(--radius-pill); background: var(--brand-soft);
+  background-image: linear-gradient(var(--su-bar-fill), var(--su-bar-fill)); background-repeat: no-repeat; background-size: calc(var(--su-share) * 100%) 100%; }
+
+.su-stats-form label { font-weight: 600; color: var(--ink); }
+.su-stats-form input { min-height: var(--hit, 48px); padding: 0 .9rem; border-radius: var(--radius-sm); border: 1.5px solid var(--line-2); background: var(--surface); color: var(--ink); font: 500 1rem var(--font); }
+.su-stats-form input:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 2px; }

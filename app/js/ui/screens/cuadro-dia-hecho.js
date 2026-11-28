@@ -13,7 +13,6 @@ import { madridClock } from '../../engine/dates.js';
 import { isKnownArtist } from '../../engine/progress.js';
 import { cuadroGrid, cuadroShareText, cuadroCount, tryLabel, nextInLabel, CUADRO_TRIES } from '../../engine/cuadro-dia.js';
 import { gainsHtml } from '../cuadro-gains.js';
-import { countEvent } from '../../stats.js';
 
 const SHARE_PAGE = (slot) => `h/cuadro-${slot}.html`; // tools/share_pages.py: abre siempre el cuadro de hoy
 const STORY_DELAY_MS = 1600; // recién acabado, el resultado se disfruta un momento antes de que se abra la historia
@@ -76,7 +75,6 @@ export async function renderCuadroDone(ctx, el, data, record, { fresh = false, e
       ctx.audio.sfx('tap');
       const url = new URL(SHARE_PAGE(today.slot), location.href.split('#')[0]).href;
       const text = cuadroShareText(record, url);
-      countEvent('cuadro/comparte');
       if (navigator.share) {
         try { await navigator.share({ text }); return; } catch (err) { if (err && err.name === 'AbortError') return; }
       }
