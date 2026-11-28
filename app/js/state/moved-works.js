@@ -7,6 +7,9 @@
 // Id antiguo → id que queda.
 export const MOVED_WORKS = Object.freeze({
   w110044386: 'w27780651', // Rosales, Ciociara: duplicado de la del Prado (pipeline/excluir.json)
+  // Obras retiradas porque el velo de su firma tapaba el cuadro: lo ganado pasa a la que las sustituye, del mismo pintor y nivel.
+  w3630761: 'w23009844', // Sofonisba: la miniatura del medallón → Autorretrato ante el caballete
+  w18572318: 'w18572287', // Arcimboldo: Verano → Otoño
 });
 
 const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
