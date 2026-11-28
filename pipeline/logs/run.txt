@@ -12,3 +12,7 @@ ok lote 1: 2 fichas (1810 en total)
 fin: 1810 fichas; con museo 1752, con ciudad 1737, con técnica 1717, con medidas 1712, en España 371
 102M	.git
 3.7M	catalogo
+== reconciliar  18:45:54
+reconciliar: 1808 imágenes en releases, 1808 en img_meta, quitadas 0 que no estaban subidas
+103M	.git
+3.7M	catalogo
