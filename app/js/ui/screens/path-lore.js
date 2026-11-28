@@ -78,13 +78,13 @@ export function doorLock(progress, index, movement) {
 
 const lockAttrs = (door) => `data-action="lore-lock" data-status="locked" data-lock="${esc(door.lock)}" data-unlock="${esc(door.unlock)}"`;
 
-// Medallón de una época: abre su presentación; por delante del progreso, cerrado (candado y aviso, como un pintor cerrado).
+// Medallón de una época: abre su presentación (ya vista, su ficha: screens/path-actions.js); por delante del progreso, cerrado (candado y aviso, como un pintor cerrado).
 export function eraLore({ movement, sealed, done, total, door = null, stop, h, fresh, here, tag = 'li' }) {
   const count = `${done} de ${total} ${total === 1 ? 'pintor' : 'pintores'}`;
   return loreNode({
     kind: 'era', key: `era:${movement.id}`, x: stop.x, y: stop.y, h, tag, fresh: fresh && !door, here,
     state: door ? 'locked' : sealed ? 'done' : 'open',
-    label: door ? `${movement.name}, ${movement.period}. Cerrada: ${door.lock}` : `${movement.name}, ${movement.period}, ${sealed ? 'completa' : count}: ver presentación`,
+    label: door ? `${movement.name}, ${movement.period}. Cerrada: ${door.lock}` : `${movement.name}, ${movement.period}, ${sealed ? 'completa' : count}: ver la época`,
     attrs: door ? lockAttrs(door) : `data-action="intro" data-id="${esc(movement.id)}" aria-haspopup="false"`,
   });
 }

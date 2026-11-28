@@ -103,7 +103,8 @@ export async function openSignCards(ctx, kind, id, opener, { title: fallback = '
     onEnd: finish,
     onSkip: onDone ? finish : null,
     // «Más sobre este tramo ›»: la ficha de su época, para ampliar (si la hay).
-    more: kind === 'tramo' ? eraMore(ctx, ctx.index.artists.find((a) => a.section === id)?.movementId, MORE_TRAMO) : null,
+    // Tramo: «Más sobre este tramo ›»; rama con época propia (el gótico, la estampa japonesa, las «Más del…»): «Más sobre el Gótico ›».
+    more: kind === 'tramo' ? eraMore(ctx, ctx.index.artists.find((a) => a.section === id)?.movementId, MORE_TRAMO) : eraMore(ctx, ctx.index.branch(id)?.movementId),
     questions,
   });
   // La X la cierra mountSheet (closeSelector). El foco, en el título (como en la presentación de la época).

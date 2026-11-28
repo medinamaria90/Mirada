@@ -44,6 +44,9 @@ export const tramoSlug = (key) => String(key).normalize('NFD').replace(/[\u0300-
   .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 export const conceptsRoute = (key, next = '') => `preguntas-tramo-${tramoSlug(key)}${next ? `--${next}` : ''}`;
 
+// Ficha de una época (ui/screens/era-page.js): ficha-epoca-<id>.
+export const eraPageRoute = (movementId) => `ficha-epoca-${movementId}`;
+
 // Pantalla de una rama (su propio paisaje y sus pintores): rama-<id>.
 export const branchRoute = (branchId) => `rama-${branchId}`;
 
@@ -98,6 +101,9 @@ export function parseRoute(hash, opts = {}) {
   if (m) return { name: 'stage', artistId: m[1], branchId: m[2] || '' };
   m = /^historia-([a-z0-9-]+)-([1-9])$/.exec(name);
   if (m) return { name: 'story', artistId: m[1], level: Number(m[2]) };
+  // Ficha de una época (ui/screens/era-page.js): ficha-epoca-<movimiento>.
+  m = /^ficha-epoca-([a-z0-9-]+)$/.exec(name);
+  if (m) return { name: 'eraPage', movementId: m[1] };
   m = /^epoca-([a-z0-9-]+)$/.exec(name);
   if (m) return { name: 'era', movementId: m[1] };
   m = /^rama-([a-z0-9-]+)$/.exec(name);
