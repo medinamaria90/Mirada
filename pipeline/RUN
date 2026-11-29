@@ -1,7 +1,9 @@
-# 28/11 — Fuera dos obras cuyo velo de firma tapaba el cuadro: el autorretrato en miniatura de Sofonisba (Boston) y Verano de
-# Arcimboldo. Entran el Autorretrato ante el caballete de Sofonisba (Łańcut) y Otoño de Arcimboldo (Louvre). seleccion.json ya
-# va hecho en local; aquí, fichas, imagen, obras.json y paquete de la app.
-seleccionar sofonisba arcimboldo
+# 29/11 — Rama «Pintura de los virreinatos»: entran Cristóbal de Villalpando (México), Melchor Pérez de Holguín (Potosí) y
+# Miguel Cabrera (México), invitados del Barroco con 4-5 obras forzadas cada uno (extra.json). Aquí, candidatas, selección,
+# fichas, imágenes, obras.json y paquete de la app.
+resolve
+candidates villalpando perez-holguin cabrera
+seleccionar villalpando perez-holguin cabrera
 fichas
 reconciliar
 download 1 150
