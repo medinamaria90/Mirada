@@ -13,3 +13,10 @@ ok     cabrera            Q527206      31 candidatas; de las 80 primeras, 21 con
 fin 2026-11-29 09:35:58
 104M	.git
 3.7M	catalogo
+== seleccionar villalpando perez-holguin cabrera 09:36:02
+cabrera            invit    31    19    4/3   n1=4   | sin imagen apta:10, proporción ≠ medidas:1, fecha fuera de vida:1, duplicado/versión:1
+TOTAL 12 obras de 178 pintores
+por país: México 8, Bolivia 4
+títulos por fuente: {'wikidata-es': 1108, 'manual': 35, 'traducido': 201, 'revisar-idioma': 1, 'traducir': 135}
+104M	.git
+3.7M	catalogo

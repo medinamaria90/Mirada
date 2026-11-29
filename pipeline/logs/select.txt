@@ -1,6 +1,7 @@
 pintor             categ  cand aptas elegidas/obj  nivel 1 y «a fondo»  | motivos de descarte
-arcimboldo         invit    34    24    8/8   n1=3 L2:5  | sin imagen apta:5, duplicado/versión:4, varios autores:3, excluida:1, palabra:1
-sofonisba          invit    43    28    3/3   n1=3   | sin imagen apta:11, sin título:2, duplicado/versión:2, excluida:1, varios autores:1
-TOTAL 11 obras de 175 pintores
-por país: Italia 11
-títulos por fuente: {'traducido': 198, 'wikidata-es': 1103, 'revisar-idioma': 1, 'manual': 31, 'traducir': 135}
+villalpando        invit    23    17    4/3   n1=4   | sin imagen apta:6
+perez-holguin      invit     5     5    4/3   n1=4   | 
+cabrera            invit    31    19    4/3   n1=4   | sin imagen apta:10, proporción ≠ medidas:1, fecha fuera de vida:1, duplicado/versión:1
+TOTAL 12 obras de 178 pintores
+por país: México 8, Bolivia 4
+títulos por fuente: {'wikidata-es': 1108, 'manual': 35, 'traducido': 201, 'revisar-idioma': 1, 'traducir': 135}
