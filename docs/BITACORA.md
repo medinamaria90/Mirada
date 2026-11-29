@@ -658,3 +658,10 @@ general en `tests/itinerario.test.js`.
   vuelta como protagonista (mediana) 53 → 10 rondas, sin volver 48 → 14 %; preguntas de repaso con un conocido parecido
   51 → 94 %. Al 80 % casi igual en ritmo (ya era lento) y el mismo salto en los repasos.
 - Pruebas: `tests/ritmo-nuevos.test.js`, `tests/distractores-conocidos.test.js`.
+- **Freno de las falsas difíciles** (María, 29/11; `engine/lookalike.js` `hardOptionsOn`): si la última ronda terminada
+  quedó por debajo del 60 % de aciertos a la primera (`HARD_BRAKE_RATE`), la siguiente va con falsas normales, sin el
+  conocido parecido (repasos, «Repasar a X», repaso dentro de cada ronda, «a fondo» y el «¿Cuál es de X?» del nuevo).
+  Vuelven con una sola ronda al 60 %. Se guarda en `progress.lastAccuracy` (−1 sin rondas: partida nueva, como antes;
+  sin migración, vía `mergeDefaults`). Simulador, preguntas de repaso con conocido parecido: al 95 %, 94 → 94 %; al 80 %,
+  95 → 93 % (5 % de rondas frenadas); al 60 %, 95 → 70 % (49 % frenadas; sin el parecido forzado sale por azar ~40-50 %).
+  Prueba: `tests/freno-parecidos.test.js`.

@@ -90,6 +90,7 @@ export function metOnly(before, met) {
 // opts.review: obras de pintores anteriores que van, en ese orden, en las primeras preguntas de
 // repaso (el cuadro de repaso elegido por antigüedad: engine/review.js). Sin cambiar nada más: mismo
 // número de preguntas, mismos tipos y mismos distractores que cualquier otra ronda.
+// opts.hard === false: sin el conocido parecido entre las falsas (freno tras una ronda floja, engine/lookalike.js hardOptionsOn).
 export function planStage(index, artistId, seed, opts = {}) {
   const artist = index.artist(artistId);
   if (!artist) return null;
@@ -106,7 +107,7 @@ export function planStage(index, artistId, seed, opts = {}) {
   const pending = (opts.pending || []).map((id) => index.artwork(id)).filter((w) => w && w.artistId === artistId && !noAuthorQuestion(w));
   const own = ownSelection(index, artist, learn, rng, { level, seen, first: onlyWhich, pending });
   const planned = !onlyWhich
-    ? stageSlots(index, artist, learn, before, rng, opts.review || [], own, level)
+    ? stageSlots(index, artist, learn, before, rng, opts.review || [], own, level, opts.hard !== false)
     : firstStageSlots(index, artist, learn, rng, own);
   // La historia (opts.shown) y «Conoce a» (nivel 1, salvo opts.learnShown === false: tras la historia no sale) acaban de
   // enseñar sus cuadros: la ronda no abre con uno de ellos.
@@ -230,7 +231,8 @@ function guestCandidates(index, artistId, rng) {
   return { works: pick ? [pick].slice(0, GUEST_INTRO_MAX) : [], rolls: all.length > 0 };
 }
 
-function stageSlots(index, artist, learn, before, rng, reviewIds, selection, level = 1) {
+function stageSlots(index, artist, learn, before, rng, reviewIds, selection, level = 1, hard = true) {
+  const lookalike = hard ? knownLookalike : () => null;
   const { warm, fresh: ownFresh, reserve } = selection;
   // Calentamiento (obra vista) primero; luego sus obras no vistas.
   const ownWorks = [...warm, ...ownFresh].map((w) => ({ w, phase: w.role === 'learn' ? 'practice' : 'fresh' }));
@@ -297,7 +299,7 @@ function stageSlots(index, artist, learn, before, rng, reviewIds, selection, lev
     // Con el de la etapa y otro pintor ya aprendido de distractores: elegir siempre al aprendido
     // (o al más reciente) no basta. El aprendido, el más parecido al bueno (engine/lookalike.js).
     const mates = before.filter((a) => a.id !== w?.artistId && (!w || index.relation(index.refOfWork(w), a, RELAX_MAX)));
-    const mate = w && (knownLookalike(index, index.artist(w.artistId), before, rng, { work: w }) || (mates.length ? rng.pick(mates).id : null));
+    const mate = w && (lookalike(index, index.artist(w.artistId), before, rng, { work: w }) || (mates.length ? rng.pick(mates).id : null));
     if (w) review.push({ work: w, type: 'who', phase: guest ? 'fresh' : phaseAt(i), include: [artist.id, ...(mate ? [mate] : [])] });
   }
   const movementSlot = movementReviewSlot(index, artist, before, rng, pickWork, {
@@ -309,7 +311,7 @@ function stageSlots(index, artist, learn, before, rng, reviewIds, selection, lev
   for (let i = 0; i < reviewWhich; i++) {
     const whichWork = pickWork('learn');
     if (!whichWork) break;
-    const twin = knownLookalike(index, index.artist(whichWork.artistId), before, rng, { work: whichWork });
+    const twin = lookalike(index, index.artist(whichWork.artistId), before, rng, { work: whichWork });
     review.push({ work: whichWork, type: 'which', phase: 'practice', include: twin ? [twin] : [], includeWorks: i === 0 && reserve ? [reserve.id] : [] });
   }
   if (movementSlot) review.push(movementSlot);
@@ -322,7 +324,7 @@ function stageSlots(index, artist, learn, before, rng, reviewIds, selection, lev
   const learnedIds = before.map((a) => a.id);
   const lastWhich = level >= 2 || !ownLookalikeOn(index, artist, before) ? -1 : ownTypes.lastIndexOf('which');
   const own = ownWorks.map(({ w, phase }, i) => {
-    const twin = ownTypes[i] === 'which' && i > 0 && (level >= 2 || i === lastWhich) ? knownLookalike(index, artist, before, rng, { work: w }) : null;
+    const twin = ownTypes[i] === 'which' && i > 0 && (level >= 2 || i === lastWhich) ? lookalike(index, artist, before, rng, { work: w }) : null;
     if (twin) return { work: w, type: 'which', phase, include: [twin], exclude: learnedIds.filter((id) => id !== twin) };
     if (ownTypes[i] !== 'who') return { work: w, type: 'which', phase, include: [], exclude: learnedIds };
     // El ayudante, de la familia de la obra (si hay alguno): un aprendido de otra familia no puede salir.
@@ -531,6 +533,7 @@ export const SRS_MAX = 8;
 export { QUICK_REVIEW } from './srs.js';
 
 // opts.known: pintores que conoce el usuario (engine/chrono.js knownArtists); con ellos, a veces una «¿Quién fue antes?».
+// opts.hard === false: sin el conocido parecido entre las falsas (como en planStage).
 export function planSrsReview(index, dueKeys, seed, max = SRS_MAX, opts = {}) {
   const rng = createRng(`srs:${seed}`);
   const works = [];
@@ -554,7 +557,7 @@ export function planSrsReview(index, dueKeys, seed, max = SRS_MAX, opts = {}) {
   // Entre las falsas, un pintor que ya conoce y que se parece al bueno (engine/lookalike.js), si lo hay.
   const known = opts.known || [];
   const questions = rng.shuffle(works).map((w, i) => {
-    const twin = knownLookalike(index, index.artist(w.artistId), known, rng, { work: w });
+    const twin = opts.hard === false ? null : knownLookalike(index, index.artist(w.artistId), known, rng, { work: w });
     const q = makeQuestion(onlyWhich || i % 4 === 3 ? 'which' : 'who', index, w, 0.6, rng, { avoid: [...avoid], include: twin ? [twin] : [] });
     if (q && q.type === 'which') q.options.forEach((o) => avoid.add(o.artworkId));
     return tag(q, 'srs');

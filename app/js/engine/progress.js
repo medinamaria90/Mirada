@@ -45,6 +45,8 @@ export const GOAL_OPTIONS = [50, 100, 200];
 export const DEFAULT_GOAL = GOAL_OPTIONS[0];
 export const REVIEW_MIN_ARTISTS = 3;
 
+// progress.lastAccuracy sin ninguna ronda terminada.
+export const NO_ROUND_YET = -1;
 export const XP = { correct: 10, newBonus: 5, comboStep: 2, comboCap: 10, complete: 20, perfect: 15 };
 export const MASTERY = 0.75;
 // Etapa de pintor (oleada 9): 70 % de aciertos a la primera (en rondas de 7, 5 aciertos) y, además,
@@ -145,6 +147,9 @@ export function emptyProgress() {
     recall: { last: '', date: '' },
     // Claves de las últimas rondas jugadas (engine/recall.js RECALL_WAIT_ROUNDS): lo recién visto no se propone repasar.
     recent: [],
+    // Aciertos a la primera (0..1) de la última ronda con preguntas; NO_ROUND_YET sin ninguna. Frena las falsas difíciles
+    // (engine/lookalike.js hardOptionsOn). Un estado anterior lo recibe sin rondas (state/schema.js mergeDefaults).
+    lastAccuracy: NO_ROUND_YET,
     // Guía de los niveles de un pintor (engine/levels-tour.js): cuántas veces se ha ofrecido y si ya se ha visto entera. Un
     // estado anterior la recibe sin ver (state/schema.js mergeDefaults).
     levelsTour: { offers: 0, done: false },

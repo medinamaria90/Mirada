@@ -15,6 +15,15 @@ export const LOOKALIKE_SAME_ERA = 2;
 export const LOOKALIKE_SAME_FAMILY = 1;
 // Pintores conocidos de la misma época a partir de los cuales una pregunta propia del nuevo lleva a un conocido parecido.
 export const KNOWN_PEERS_FOR_OWN = 3;
+// Freno (decisión de María, 29/11): si la última ronda terminada quedó por debajo de HARD_BRAKE_RATE de aciertos a la
+// primera, la siguiente va con falsas normales, sin el conocido parecido. Vuelve en cuanto una ronda llega a HARD_BRAKE_RATE.
+export const HARD_BRAKE_RATE = 0.6;
+
+// ¿Van las falsas difíciles en la próxima ronda? progress.lastAccuracy (engine/finish.js): negativo si aún no hay rondas.
+export function hardOptionsOn(progress) {
+  const rate = progress?.lastAccuracy;
+  return !(typeof rate === 'number' && rate >= 0 && rate < HARD_BRAKE_RATE);
+}
 
 // Parecido de `other` con `target` para hacer de falsa (0: no vale). work: la obra preguntada (da la familia y el año).
 export function lookalikeGrade(index, target, other, work = null) {

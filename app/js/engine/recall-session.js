@@ -8,7 +8,7 @@ import { recallStats, recallKey, ARTIST, MOVEMENT } from './recall.js';
 import { MAX_TEXT } from './stories.js';
 import { similar, traitTagsOf } from './feedback.js';
 import { lookAlikes } from './ficha.js';
-import { knownLookalike } from './lookalike.js';
+import { knownLookalike, hardOptionsOn } from './lookalike.js';
 import { metArtistIds } from './painters.js';
 
 export const RECALL_ROUND = 5;
@@ -159,7 +159,8 @@ export function planRecall(progress, index, parts, seed, { seen = [] } = {}) {
   const ownPicks = own.slice(0, RECALL_ROUND - rivalPicks.length);
   const works = [...ownPicks, ...rivalPicks];
   const avoid = new Set(works.map((w) => w.id));
-  const known = parts.type === ARTIST ? metArtistIds(progress, index) : [];
+  // Tras una ronda floja, sin el conocido parecido (engine/lookalike.js hardOptionsOn).
+  const known = parts.type === ARTIST && hardOptionsOn(progress) ? metArtistIds(progress, index) : [];
   const questions = [];
   works.forEach((w, i) => {
     const isRival = rivalPicks.includes(w);

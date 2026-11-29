@@ -61,6 +61,8 @@ export function finishRound(progress, index, result, today, opts = {}) {
   const total = result.firstTry.length;
   const score = result.firstTry.filter((v) => v === true).length;
   const accuracy = total ? score / total : 0;
+  // La siguiente ronda frena las falsas difíciles si esta quedó floja (engine/lookalike.js).
+  if (total) p.lastAccuracy = accuracy;
   let roundMastered = accuracy >= MASTERY;
   let ownShort = false;
   xp += XP.complete + (total && score === total ? XP.perfect : 0);

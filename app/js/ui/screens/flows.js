@@ -12,6 +12,7 @@ import { randomSeed } from '../../engine/rng.js';
 import { planStage, planMovementReview, planReviewSession, planSala, salaLearnWorks } from '../../engine/planner.js';
 import { knownArtists } from '../../engine/chrono.js';
 import { planFree, planWeekly, dailyGrid, shareText } from '../../engine/daily.js';
+import { hardOptionsOn } from '../../engine/lookalike.js';
 import { salaStatus, isReviewUnlocked, needsIntro, isPathMastered, isKnownArtist, nextStep, movementStatus } from '../../engine/progress.js';
 import { finishRound } from '../../engine/finish.js';
 import { knownWorks, deepStatus, approvedPending } from '../../engine/levels.js';
@@ -431,7 +432,7 @@ export function renderStage(ctx, el, artistId, branchId = '') {
     const seen = [...knownWorks(ctx.store.get().progress, artistId)];
     // Tras la historia no hay «Conoce a»: lo recién visto son solo los cuadros de la historia.
     const met = metArtistIds(ctx.store.get().progress, index);
-    const plan = planStage(index, artistId, randomSeed(), { review: review ? [review] : [], seen, shown, learnShown: !fromStory, branchId, met });
+    const plan = planStage(index, artistId, randomSeed(), { review: review ? [review] : [], seen, shown, learnShown: !fromStory, branchId, met, hard: hardOptionsOn(ctx.store.get().progress) });
     playEra(movement.era);
     const start = () => ctx.setCleanup(play(ctx, el, { plan, accent: movement.accent, title: artist.name, kind: 'stage', extra: branchId ? { artistId, branchId } : { artistId }, returnTo, contextArtist }));
     if (fromStory) return start();
@@ -468,7 +469,7 @@ export function renderDeep(ctx, el, artistId, level) {
     const progress = ctx.store.get().progress;
     const met = metArtistIds(progress, index);
     const pending = approvedPending(progress, index, artistId, level).map((w) => w.id);
-    const plan = planStage(index, artistId, randomSeed(), { level, seen: [...knownWorks(progress, artistId)], pending, shown, met });
+    const plan = planStage(index, artistId, randomSeed(), { level, seen: [...knownWorks(progress, artistId)], pending, shown, met, hard: hardOptionsOn(progress) });
     playEra(movement.era);
     ctx.setCleanup(play(ctx, el, { plan, accent: movement.accent, title: stageTitle(artist, stage), kind: 'stage', extra: { artistId, level }, returnTo, contextArtist }));
   }, { returnTo })); // sin la pista del nivel 1: cada «a fondo» trae su «Fíjate en…»
@@ -531,7 +532,7 @@ function reviewKnown(ctx) {
 
 export function renderReview(ctx, el) {
   const session = reviewSession(ctx.store.get().progress, ctx.index, ctx.today());
-  const plan = planReviewSession(ctx.index, session, randomSeed(), { known: reviewKnown(ctx) });
+  const plan = planReviewSession(ctx.index, session, randomSeed(), { known: reviewKnown(ctx), hard: hardOptionsOn(ctx.store.get().progress) });
   if (session.works.length < REVIEW_MIN || plan.questions.length < REVIEW_MIN) return leave(ctx, 'Aún no hay cuadros que repasar');
   playEra('menu');
   // Antes, en una frase, qué se va a repasar (screens/review-intro.js).
