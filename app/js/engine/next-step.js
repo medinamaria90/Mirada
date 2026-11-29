@@ -6,7 +6,7 @@
 //   1 bis. se entró a jugar desde una pantalla con un objetivo (el rango del Perfil, los logros) → «Volver al perfil»;
 // (El contexto de un pintor manda ANTES de jugar: la última tarjeta de su historia ofrece artistStep. Al TERMINAR su ronda la
 // intención está cumplida y vale la guía global; repetirlo va como secundario, «Repetir <pintor>», en result-actions.js.)
-//   2. la meta del día cumplida en esta sesión NO quita el siguiente paso: el resultado lo celebra («Por hoy, hecho») y el
+//   2. la meta del día cumplida en esta sesión NO quita el siguiente paso: el resultado lo celebra en su ficha (Meta · Cumplida) y el
 //      botón principal sigue siendo lo que toca; solo si no hay nada, «Volver al camino» (kind 'done'). Nunca arranca solo;
 //   2 bis. un pintor o una época que se le está olvidando (engine/recall.js: fallos recientes) → «Repasar a Vermeer» /
 //      «Repasar el Barroco» (nunca tras otra sesión así ni el mismo dos veces seguidas, ni lo jugado en las últimas
@@ -46,7 +46,6 @@ import { alternate } from './alternate.js';
 export const REVIEW_ROUTE = 'repaso';
 export const HOME_ROUTE = 'inicio';
 export const BACK_LABEL = 'Volver al camino';
-export const DONE_TITLE = 'Por hoy, hecho';
 // Umbrales de la regla 4.
 export const STARTED_FOR_REVIEW = 3;
 export const FALLADOS_FOR_REVIEW = 5;

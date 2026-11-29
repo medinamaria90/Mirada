@@ -9,7 +9,7 @@ import { icons } from '../icons.js';
 import { levelLabel, fichaLabel, fichaRoute } from '../../engine/result-labels.js';
 import { mediumSrc, tinySrc, coverOf } from '../art.js';
 import { MASTERY, UNLOCK_MIN, isStepUnlocked, gateSteps } from '../../engine/progress.js';
-import { nextStep, DONE_TITLE } from '../../engine/next-step.js';
+import { nextStep } from '../../engine/next-step.js';
 import { RANKS } from '../../engine/ranks.js';
 import { isoWeek } from '../../engine/dates.js';
 import { tierOf, isMasterTier, avatarCrop, avatarWork, seenOf } from '../../engine/painters.js';
@@ -160,12 +160,12 @@ export function renderResult(ctx, el, opts) {
   const gated = Boolean(blocked && nextOf && !isStepUnlocked(p, index, nextOf));
   const toPath = next.kind === 'path' || next.kind === 'done';
 
-  // Secundarias: volver (si el principal no vuelve ya), una para practicar (nunca la misma que el principal; ninguna al
-  // cerrar el día) y compartir.
+  // Secundarias: volver (si el principal no vuelve ya), una para practicar (nunca la misma que el principal) y compartir.
+  // Cumplir la meta del día no cierra nada: el titular y las acciones son los de cualquier ronda; la meta va en su ficha.
   // Ronda elegida desde un pintor: repetirla queda como secundario discreto, «Repetir <pintor>».
   const replay = opts.contextArtist && plan.kind === 'stage' && plan.artistId === opts.contextArtist && index.artist(plan.artistId)
     ? { to: isDeep ? deepRoute(plan.artistId, plan.level) : stageRoute(plan.artistId, inBranch?.branch.id), name: index.artist(plan.artistId).short || index.artist(plan.artistId).name } : null;
-  const practice = blocked ? null : practiceAction(ctx, plan, { retry, closing: goalJustMet, prevKind: opts.prevKind, main: next.to, mainLabel: next.label, weak: outcome.accuracy < MASTERY, replay });
+  const practice = blocked ? null : practiceAction(ctx, plan, { retry, prevKind: opts.prevKind, main: next.to, mainLabel: next.label, weak: outcome.accuracy < MASTERY, replay });
   // La guía propone el Cuadro del día una sola vez al día.
   if (practice?.to === CUADRO_ROUTE) ctx.store.update((s) => ({ ...s, progress: markNudged(s.progress, ctx.dailyDay()) }));
   const backLabel = opts.branchId && plan.kind === 'stage' && !isDeep ? 'Volver a la rama' : 'Volver al camino';
@@ -199,7 +199,7 @@ export function renderResult(ctx, el, opts) {
       <div class="res-head">
         ${fichaButton(ficha, medalHtml(ctx, heroMedal, deepDone, work), 'res-ficha-medal')}
         <p class="res-kicker">${ficha ? `<button type="button" class="res-ficha" data-action="ficha" aria-label="${esc(fichaLabel(ficha))}"><span>${esc(kicker)}</span><span class="res-ficha-go" aria-hidden="true">›</span></button>` : esc(kicker)}</p>
-        <h1 class="res-title">${goalJustMet && next.kind !== 'retry' ? DONE_TITLE : headline(outcome.accuracy)}</h1>
+        <h1 class="res-title">${headline(outcome.accuracy)}</h1>
         ${lineHtml(ctx, { plan, outcome, low, gated, isDaily, firstTry: opts.firstTry, rankUp: events.find((e) => e.type === 'rank') })}
       </div>
       <dl class="res-tally">
