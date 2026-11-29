@@ -226,9 +226,10 @@ def main():
         for x in b["artists"]:
             check(b["id"] in by_id[x]["branches"], f"{x}: no lista la rama {b['id']}")
     off_path = {a["id"] for a in cat["artists"] if not a["onPath"]}
-    in_discover = {x for b in cat["branches"] if b["kind"] == "epoca" for x in b["artists"]}
+    # Los de la América virreinal tienen su propia rama de escuela en vez de «Más del Barroco».
+    in_discover = {x for b in cat["branches"] if b["kind"] == "epoca" or b["id"] == "virreinatos" for x in b["artists"]}
     check(in_discover <= off_path and {x for x in off_path if by_id[x]["category"] == "invitado"} <= in_discover,
-          "los invitados fuera del camino van, todos y solo ellos, en las ramas «Descubre…»")
+          "los invitados fuera del camino van, todos y solo ellos, en las ramas «Descubre…» (o en la de los virreinatos)")
 
     # --- Obras ---
     wids = [w["id"] for w in cat["artworks"]]

@@ -213,8 +213,7 @@
   "Q18684187": "La Anunciación (MUNAL): rama de los virreinatos",
   "Q28801658": "Los desposorios de la Virgen (MUNAL)",
   "Q17995375": "La Dolorosa (Museo Soumaya)",
-  "Q34701845": "Adán y Eva en el Paraíso (catedral de Puebla)",
-  "Q34261771": "Moisés y la serpiente de bronce (catedral de Puebla), de reserva"
+  "Q34261771": "Moisés y la serpiente de bronce (catedral de Puebla); Adán y Eva (Q34701845) no tiene imagen apta"
  },
  "perez-holguin": {
   "Q79136024": "La Virgen del Rosario (Dallas), con brocado de oro",
@@ -226,7 +225,6 @@
   "Q137668886": "Retrato de sor Juana Inés de la Cruz (Chapultepec)",
   "Q18688203": "La Virgen del Apocalipsis (MUNAL)",
   "Q28796927": "Doña María de la Luz Padilla (Brooklyn)",
-  "Q110055515": "De español y mestiza, castiza (Museo de América)",
-  "Q18688201": "La Divina Pastora (MUNAL), de reserva"
+  "Q18688201": "La Divina Pastora (MUNAL); la castiza del Museo de América (Q110055515) no tiene imagen apta"
  }
 }

@@ -627,3 +627,14 @@ general en `tests/itinerario.test.js`.
   guardada en el navegador (`mirada.su.clave`, se borra al abrir Ajustes), `/api/clave`, la comprobación de huella en
   `/api/stats` y la tabla `config` de D1. Los datos son agregados sin nada personal; CORS sigue solo para
   sfumato.dibulios.com.
+
+## 29/11 — Rama «Pintura de los virreinatos»
+
+- **Aprobada por María (29/11).** Rama de escuela (`virreinatos`, como Maestros españoles) que se abre con el Barroco:
+  Cristóbal de Villalpando (México), Melchor Pérez de Holguín (Potosí, Alto Perú) y Miguel Cabrera (México), invitados
+  del Barroco con 4 obras cada uno (proceso: `extra.json`, RUN del 29/11). Los de país México, Perú o Bolivia van a esta
+  rama y no a «Más del Barroco» (`VIRREINATOS` en `tools/catalog_from_pipeline.py`).
+- Fuera por falta de imágenes en Wikidata: Diego Quispe Tito (2 obras, sin imagen propia) y una «Escuela cuzqueña»
+  anónima; se nombran en el cartel de la rama. Sin imagen apta: Adán y Eva de Villalpando y la castiza de Cabrera.
+- Historias de nivel 1, pistas, rasgos, cartel, frase de cierre, paisaje del mapa (el de los Maestros españoles, con su
+  tinte) y focos. Música: aún sin pieza propia; suena la folía de los Maestros españoles y el tema del Barroco.

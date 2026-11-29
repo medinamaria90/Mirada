@@ -26,13 +26,13 @@ const catalog = json('data/catalog.json');
 const TODAY = '2026-11-24';
 const askable = (w) => !w.spoiler && !w.attributed;
 
-test('cifras: 1.468 obras, 174 pintores (los Lorenzetti, una sola parada), 11 movimientos (9 del camino y 2 ramas), 14 ramas', () => {
-  assert.equal(real.artworks.length, 1468);
-  assert.equal(real.artists.length, 174);
+test('cifras: 1.480 obras, 177 pintores (los Lorenzetti, una sola parada), 11 movimientos (9 del camino y 2 ramas), 15 ramas', () => {
+  assert.equal(real.artworks.length, 1480);
+  assert.equal(real.artists.length, 177);
   assert.equal(real.movements.length, 11);
   assert.deepEqual(real.movements.filter((m) => m.branch).map((m) => [m.id, m.opensAt]), [['gotico', 'renacimiento'], ['ukiyo-e', 'impresionismo']]);
   assert.equal(real.visibleMovements.length, 9);
-  assert.equal(real.branches.length, 14);
+  assert.equal(real.branches.length, 15);
   assert.equal(real.hasLevels, true);
 });
 
@@ -97,8 +97,12 @@ test('ramas: cronológicas por dentro, con su tramo de apertura, y los «Descubr
   assert.equal(byId['ukiyo-e'].opensAt, 'impresionismo');
   assert.equal(byId['maestros-espanoles'].artists.length, 40);
   assert.equal(byId['escuela-rusa'].artists.length, 25);
+  assert.deepEqual(byId.virreinatos.artists, ['villalpando', 'perez-holguin', 'cabrera'], 'virreinatos: por nacimiento');
+  assert.equal(byId.virreinatos.opensAt, 'barroco');
+  assert.ok(!byId['descubre-barroco'].artists.includes('cabrera'), 'los virreinatos no se repiten en «Más del Barroco»');
   assert.ok(byId['pintura-britanica'].artists.includes('millais') && byId['pintura-britanica'].artists.includes('turner'));
-  const discover = real.branches.filter((b) => b.kind === 'epoca').flatMap((b) => b.artists);
+  // Los de la América virreinal tienen su propia rama de escuela en vez de «Más del Barroco».
+  const discover = real.branches.filter((b) => b.kind === 'epoca' || b.id === 'virreinatos').flatMap((b) => b.artists);
   const offPath = real.artists.filter((a) => a.category === 'invitado' && !a.onPath).map((a) => a.id);
   assert.deepEqual(discover.slice().sort(), offPath.slice().sort());
 });
@@ -358,7 +362,7 @@ test('ficha de museo: se pide aparte y se une a las obras', async () => {
   const { mergeCatalogFicha } = await import('../app/js/engine/catalog.js');
   const idx = buildIndex(catalog);
   const n = mergeCatalogFicha(idx, json('data/catalog-ficha.json'));
-  assert.equal(n, 1468);
+  assert.equal(n, 1480);
   const g = idx.artwork(W('a154'));
   assert.ok(g.museum && g.city, 'La Gioconda lleva museo y ciudad');
   assert.ok(g.source.wikidata.startsWith('Q'));
