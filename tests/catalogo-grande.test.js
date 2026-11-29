@@ -259,26 +259,28 @@ test('pintores de rama: se juegan con la misma ronda y su estado entra en el ran
 
 test('rangos: XP + niveles «a fondo»; sin uno de los dos no se sube y nunca se baja', () => {
   assert.equal(RANKS.length, 8);
-  assert.deepEqual(RANKS.map((r) => r.xp), [0, 300, 1200, 3000, 6000, 10000, 16000, 25000]);
+  assert.deepEqual(RANKS.map((r) => r.xp), [0, 300, 4000, 9000, 20000, 35000, 55000, 80000]);
   const p = emptyProgress();
   assert.equal(rankFor(p, real).name, 'Curioso');
   p.xp = 400;
   assert.equal(rankFor(p, real).name, 'Aficionado');
-  p.xp = 2000;
+  p.xp = 5000;
   const r = rankFor(p, real);
-  assert.equal(r.name, 'Aficionado', 'con XP de Copista pero sin ningún «a fondo» no sube');
-  assert.deepEqual(r.missing, [{ key: 'deep', have: 0, need: 1 }]);
+  assert.equal(r.name, 'Aficionado', 'con XP de Copista pero sin «a fondo» en dos épocas no sube');
+  assert.deepEqual(r.missing, [{ key: 'eras', have: 0, need: 2 }]);
   p.artists.velazquez = { plays: 1, best: 1, mastered: true, last: TODAY };
   p.deep['velazquez:2'] = { plays: 1, best: 1, mastered: true, last: TODAY };
+  assert.equal(rankFor(p, real).name, 'Aficionado', 'una época no basta');
+  p.deep['rafael:2'] = { plays: 1, best: 1, mastered: true, last: TODAY };
   assert.equal(rankFor(p, real).name, 'Copista');
   p.xp = 0;
   p.rank = 2;
   assert.equal(rankFor(p, real).name, 'Copista', 'nunca se baja de rango');
-  // Oficial de taller: 4 «a fondo» y un gran maestro hasta su nivel 2.
+  // Oficial de taller: 6 «a fondo» en 3 épocas y un gran maestro hasta su nivel 2.
   const q = emptyProgress();
-  q.xp = 3500;
+  q.xp = 9500;
   q.artists.velazquez = { plays: 1, best: 1, mastered: true, last: TODAY };
-  for (const k of ['velazquez:2', 'goya:2', 'rafael:2', 'monet:2']) q.deep[k] = { plays: 1, best: 1, mastered: true, last: TODAY };
+  for (const k of ['velazquez:2', 'velazquez:3', 'goya:2', 'rafael:2', 'rafael:3', 'monet:2']) q.deep[k] = { plays: 1, best: 1, mastered: true, last: TODAY };
   assert.equal(rankFor(q, real).name, 'Oficial de taller');
   q.deep['velazquez:2'].mastered = false;
   assert.equal(rankFor(q, real).name, 'Copista', 'el gran maestro necesita su nivel 2 dominado');

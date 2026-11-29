@@ -6,7 +6,7 @@
 import { isDayKey } from './dates.js';
 import { dayNumber, entryFor, slotFor, daysLeft, calendarAlarm, cropRect, tryLabel, CUADRO_ALARM_DAYS, CUADRO_ROUTE, DETAIL_ZOOM, WIDE_ZOOM, LOST_LABEL } from './cuadro-calendar.js';
 import { normalizeGoal, touchStreak, STREAK_MEDALS } from './progress.js';
-import { rankFor, RANKS } from './ranks.js';
+import { settleRank } from './ranks.js';
 
 // El calendario y el encuadre (ui/shell.js los usa en la cabecera sin cargar el resto).
 export { dayNumber, entryFor, slotFor, daysLeft, calendarAlarm, cropRect, tryLabel, CUADRO_ALARM_DAYS, CUADRO_ROUTE, DETAIL_ZOOM, LOST_LABEL };
@@ -84,8 +84,8 @@ export function finishCuadro(progress, index, { date, n, game }, today, opts = {
   if (touch.increased) events.push({ type: 'streak', value: p.streak.current, grace: touch.graceUsed });
   for (const k of STREAK_MEDALS) if (p.streak.current >= k) award(`streak-${k}`);
   if (index) {
-    const rank = rankFor(p, index);
-    if (rank.index > (Number(p.rank) || 0)) { p.rank = rank.index; events.push({ type: 'rank', index: rank.index, name: RANKS[rank.index].name }); }
+    const rankUp = settleRank(progress, p, index);
+    if (rankUp) events.push(rankUp);
   }
   return { progress: p, events, xp, applied: true, record };
 }

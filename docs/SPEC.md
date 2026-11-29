@@ -336,7 +336,7 @@ con los textos curados de `tools/catalog_data.py` cruzados por `tools/ids_antigu
   visto todas las obras de nivel 1** (`engine/levels.js`; `progress.artists[id].works`) **y ≥ 75 %** en la ronda (más la regla de
   preguntas propias). Niveles «a fondo»: `planStage(index, id, seed, { level })`, una ronda por etapa que se desbloquea al
   dominar el básico y el nivel anterior; su estado en `progress.deep['pintor:nivel']`; no tocan la parada del camino. Rangos:
-  `engine/ranks.js` (8 rangos, XP + «a fondo»; `progress.rank` guarda el más alto). Pintores de rama: la misma ronda (`before` =
+  `engine/ranks.js` (8 rangos, XP + «a fondo»; `progress.rank` guarda el más alto; escala recalibrada el 29/11, `progress.rankScale` y `state/rank-scale.js`). Pintores de rama: la misma ronda (`before` =
   los anteriores de su rama). Anti-trampa intacto (bots ≤ 5 %, descarte ≤ 25 %); la prueba de «dificultad justa» pasa a 60–80 %.
 - **Estado v7** (`state/schema.js`): obras `a<N>` → `w<QID>` (`state/legacy-ids.js`, generado), lo sin equivalente se pierde;
   `deep: {}` y `rank: 0` nuevos; se descarta la ronda en curso.
