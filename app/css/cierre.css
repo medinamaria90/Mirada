@@ -31,7 +31,7 @@
 .ce-medal .medal-lg { box-shadow: 0 0 0 4px var(--bg), var(--shadow-frame); animation: ce-stamp .7s var(--ease) .25s both; }
 @keyframes ce-stamp { 0% { transform: scale(2) rotate(-12deg); opacity: 0; } 60% { transform: scale(.92) rotate(3deg); opacity: 1; } 100% { transform: none; } }
 
-.ce-kicker { margin: 0; color: var(--ink-2); font: 600 .74rem/1.3 var(--font); letter-spacing: .1em; text-transform: uppercase; }
+.ce-kicker { margin: 0; color: var(--ink-2); font: 600 var(--fs-min)/1.3 var(--font); letter-spacing: .1em; text-transform: uppercase; }
 .ce-title { max-width: 22rem; margin: .3rem 0 0; font: 600 min(2rem, 10vw)/1.08 var(--font); letter-spacing: -.03em; text-wrap: balance; overflow-wrap: break-word; animation: rise .5s var(--ease) both; }
 
 /* Mosaico de retratos: cada uno lleva a la ficha del pintor. */
@@ -45,7 +45,7 @@
   color: var(--ink-2); font: inherit; cursor: pointer; animation: rise .45s var(--ease) both; animation-delay: calc(.3s + var(--n, 0) * 40ms);
 }
 .ce-face .av { width: var(--ce-face); height: var(--ce-face); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px color-mix(in srgb, var(--gold) 70%, transparent), var(--shadow-card); }
-.ce-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 .7rem/1.2 var(--font); }
+.ce-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--fs-micro)/1.2 var(--font); }
 .ce-face:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 3px; border-radius: var(--radius-sm); }
 .is-many .ce-faces { --ce-item: calc(var(--ce-face-many) + .3rem); --ce-face-gap: .4rem; }
 .is-many .ce-face { gap: 0; }
@@ -58,7 +58,7 @@
 }
 .ce-tally > div { display: flex; flex-direction: column-reverse; gap: 2px; min-width: 0; padding: 0 .3rem; }
 .ce-tally > div + div { box-shadow: -1px 0 0 var(--line); }
-.ce-tally dt { color: var(--ink-2); font: 400 .78rem/1.2 var(--font); }
+.ce-tally dt { color: var(--ink-2); font: 400 var(--fs-min)/1.2 var(--font); }
 .ce-tally dd { margin: 0; font: 600 1.45rem/1.1 var(--font); letter-spacing: -.02em; font-variant-numeric: lining-nums tabular-nums; }
 
 /* La frase puente: lo que da ganas de cruzar la puerta. */

@@ -58,7 +58,7 @@
 }
 @keyframes res-stamp { 0% { transform: scale(2.2) rotate(-14deg); opacity: 0; } 55% { transform: scale(.9) rotate(3deg); opacity: 1; } 100% { transform: none; } }
 
-.res-kicker { margin: 0; color: var(--ink-2); font: 600 .74rem/1.3 var(--font); letter-spacing: .1em; text-transform: uppercase; overflow-wrap: anywhere; }
+.res-kicker { margin: 0; color: var(--ink-2); font: 600 var(--fs-min)/1.3 var(--font); letter-spacing: .1em; text-transform: uppercase; overflow-wrap: anywhere; }
 .res-title { margin: .25rem 0 0; font: 600 min(2.15rem, 12vw)/1.05 var(--font); letter-spacing: -.03em; overflow-wrap: break-word; animation: rise .5s var(--ease) both; }
 .res-line { max-width: 22rem; margin: .5rem 0 0; color: var(--ink-2); font: 400 1.02rem/1.38 var(--font); text-wrap: pretty; overflow-wrap: anywhere; }
 .res-line strong { color: var(--ink); font-weight: 600; }
@@ -68,12 +68,12 @@
 
 /* Tres cifras en una tarjeta: el número arriba y su nombre debajo. */
 .res-tally {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr)); width: 100%; margin: 1.1rem 0 0; padding: .75rem 0;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(6rem / var(--text-scale))), 1fr)); width: 100%; margin: 1.1rem 0 0; /* tres en fila también con letra grande */ padding: .75rem 0;
   border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-card);
 }
 .res-tally > div { display: flex; flex-direction: column-reverse; gap: 2px; min-width: 0; padding: 0 .3rem; }
 .res-tally > div + div { box-shadow: -1px 0 0 var(--line); }
-.res-tally dt { color: var(--ink-2); font: 400 .78rem/1.2 var(--font); }
+.res-tally dt { color: var(--ink-2); font: 400 var(--fs-min)/1.2 var(--font); }
 .res-tally dd { margin: 0; font: 600 1.5rem/1.1 var(--font); letter-spacing: -.02em; font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; }
 
 /* Logros: una fila de alto fijo; si no caben, se desliza de lado (la pantalla no crece). */
@@ -97,7 +97,7 @@
 .res-chip-t { display: grid; min-width: 0; max-width: var(--res-chip-t); line-height: 1.15; }
 .res-chip strong, .res-chip small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .res-chip strong { font: 600 .92rem/1.15 var(--font); }
-.res-chip small { color: var(--ink-2); font: 400 .76rem/1.15 var(--font); }
+.res-chip small { color: var(--ink-2); font: 400 var(--fs-micro)/1.15 var(--font); }
 .res-chip-more { justify-content: center; min-width: var(--res-chip-h); padding: 0 .95rem; }
 
 /* Acciones, fijas abajo, en la zona del pulgar: «Seguir» y como mucho dos secundarias encima, a media anchura. */

@@ -317,6 +317,16 @@
   --google-yellow: #fbbc05;
   --google-red: #ea4335;
   --font: "Outfit", "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Tamaño de letra (Ajustes): escala de la raíz sobre el tamaño del móvil o del navegador (100 % = el suyo). */
+  --text-scale-normal: 1;
+  --text-scale-grande: 1.2;
+  --text-scale: var(--text-scale-normal);
+  /* Con la letra grande, los titulares (ya grandes) crecen algo menos y los cuadros de la ronda ceden sitio al texto. */
+  --display-damp: 1;
+  --art-damp: 1;
+  /* Letra mínima: textos secundarios, etiquetas y avisos (14 px con la letra normal); las insignias muy apretadas, 12 px. */
+  --fs-min: .875rem;
+  --fs-micro: .75rem;
   --track: -0.02em;
   --col: 560px;
   --topbar-h: 65px;
@@ -668,3 +678,5 @@
 
 :root.has-dj { --dj-bar-h: 44px; }
 :root.has-trial { --trial-h: 44px; }
+/* Letra grande (Ajustes → Tamaño de letra; data-text-size lo pone ui/text-size.js). */
+:root[data-text-size="grande"] { --text-scale: var(--text-scale-grande); --display-damp: .9; --art-damp: .7; }

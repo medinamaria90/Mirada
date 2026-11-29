@@ -81,12 +81,12 @@
 .pf-rank-row:first-child { border-top: 0; }
 .pf-rank-step {
   display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 999px;
-  box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--ink-2); font: 600 .85rem/1 var(--font);
+  box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--ink-2); font: 600 var(--fs-min)/1 var(--font);
 }
 .pf-rank-row.is-past .pf-rank-step, .pf-rank-row.is-current .pf-rank-step { background: var(--gold); color: var(--on-gold); box-shadow: none; }
 .pf-rank-row-text { display: grid; gap: .15rem; min-width: 0; }
 .pf-rank-row-name { font-weight: 600; }
-.pf-rank-you { margin-left: .3rem; padding: .1rem .5rem; border-radius: 999px; background: var(--brand-soft); color: var(--brand-text); font-size: .78rem; }
+.pf-rank-you { margin-left: .3rem; padding: .1rem .5rem; border-radius: 999px; background: var(--brand-soft); color: var(--brand-text); font-size: var(--fs-min); }
 .pf-rank-row-needs { font-size: .88rem; color: var(--ink-2); overflow-wrap: break-word; }
 
 /* Hoja de elegir pintor. */
@@ -97,7 +97,7 @@
 }
 .pf-choice:hover { background: var(--surface-2); }
 .pf-choice-name { flex: 1; min-width: 0; }
-.pf-choice-sub { display: block; margin-top: .1rem; font: 400 .85rem/1.2 var(--font); color: var(--ink-2); }
+.pf-choice-sub { display: block; margin-top: .1rem; font: 400 var(--fs-min)/1.2 var(--font); color: var(--ink-2); }
 
 /* ---------- Cifras ---------- */
 .pf-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
@@ -120,7 +120,7 @@
 .pf-stat-text { display: grid; gap: .1rem; min-width: 0; }
 .pf-stat-num { font: 500 1.6rem/1 var(--font); font-variant-numeric: lining-nums tabular-nums; }
 .pf-stat-total { font-size: 1rem; color: var(--ink-2); }
-.pf-stat-label { font-size: .85rem; line-height: 1.2; color: var(--ink-2); overflow-wrap: break-word; }
+.pf-stat-label { font-size: var(--fs-min); line-height: 1.2; color: var(--ink-2); overflow-wrap: break-word; }
 /* Época a medias: barra fina bajo «Épocas» (el número solo cuenta las terminadas). */
 .pf-stat-text:has(.pf-stat-bar) { flex: 1; }
 .pf-stat-bar { display: block; height: var(--pf-stat-bar-h); margin-top: .3rem; border-radius: var(--radius-pill); background: var(--surface-2); overflow: hidden; }
@@ -137,7 +137,7 @@
 .pf-medal:hover { background: var(--surface-2); }
 /* Nombre de dos líneas como mucho: los nombres cortos de los pintores caben en una. */
 .pf-medal-name {
-  max-width: 100%; font-size: .8rem; line-height: 1.2; color: var(--ink); overflow-wrap: break-word; hyphens: auto;
+  max-width: 100%; font-size: var(--fs-min); line-height: 1.2; color: var(--ink); overflow-wrap: break-word; hyphens: auto;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
 }
 .pf-medal.is-missing .pf-medal-name { color: var(--ink-2); }
@@ -189,7 +189,7 @@
 }
 .pf-near-card[hidden] { display: none; }
 .pf-near-text { display: grid; gap: .3rem; flex: 1; min-width: 0; }
-.pf-near-kicker { font: 600 .78rem/1 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--brand-text); }
+.pf-near-kicker { font: 600 var(--fs-min)/1 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--brand-text); }
 .pf-near-name { font: 500 1.15rem/1.2 var(--font); overflow-wrap: break-word; }
 .pf-near-bar { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
 .pf-near-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--brand); }

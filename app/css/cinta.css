@@ -20,7 +20,7 @@
   display: block; width: var(--cinta-dot); height: var(--cinta-dot); border-radius: 999px;
   box-shadow: 0 0 0 var(--cinta-ring) var(--cinta-gap), 0 0 0 calc(var(--cinta-ring) * 1.75) color-mix(in srgb, var(--cinta-ink) 55%, transparent);
 }
-.cinta-name { font: 500 .8rem/1.15 var(--font); color: var(--cinta-ink-2); text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+.cinta-name { font: 500 var(--fs-min)/1.15 var(--font); color: var(--cinta-ink-2); text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
 .cinta-p.is-current { top: 0; animation: cinta-in var(--dur-pop) var(--ease) both; }
 .cinta-p.is-current .cinta-dot { width: var(--cinta-dot-now); height: var(--cinta-dot-now); box-shadow: 0 0 0 var(--cinta-ring) var(--cinta-gap), 0 0 0 calc(var(--cinta-ring) * 2.25) var(--brand); }
 .cinta-p.is-current .cinta-name { color: var(--cinta-ink); font-weight: 600; }

@@ -14,7 +14,7 @@
 .ep-id { position: relative; margin-top: calc(-1 * var(--ep-overlap)); padding: 0 var(--ap-pad); }
 .ep-kicker {
   display: inline-flex; align-items: center; min-height: 26px; margin: 0 0 .45rem; padding: 0 .7rem; border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 22%, var(--surface)); color: var(--ink); font: 600 .78rem/1.2 var(--font); letter-spacing: .08em; text-transform: uppercase;
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface)); color: var(--ink); font: 600 var(--fs-min)/1.2 var(--font); letter-spacing: .08em; text-transform: uppercase;
 }
 .ep-meta { display: grid; gap: .15rem; }
 .ep-row .hl-t { max-width: var(--ep-hl-label); }
@@ -39,7 +39,7 @@
 .ep-face { position: relative; display: block; width: var(--ep-face); height: var(--ep-face); transition: transform var(--dur-pop) var(--ease); }
 .ep-painter:active .ep-face { transform: scale(.94); }
 .ep-painter:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 3px; border-radius: var(--radius-sm); }
-.ep-pname { display: -webkit-box; max-width: 100%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .85rem; line-height: 1.15; text-align: center; }
+.ep-pname { display: -webkit-box; max-width: 100%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: var(--fs-min); line-height: 1.15; text-align: center; }
 .ep-painter.is-locked .ep-av { filter: grayscale(1); opacity: .55; }
 .ep-painter.is-locked .ep-pname { color: var(--ink-2); }
 .ep-lock {

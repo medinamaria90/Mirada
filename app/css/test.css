@@ -31,11 +31,11 @@
 .result-score strong { font-weight: 600; }
 .result-pct { text-align: center; font: 400 1.1rem/1.4 var(--font); color: var(--ink); max-width: 30ch; margin-inline: auto; }
 .result-big { display: block; font: 500 3.4rem/1 var(--font); letter-spacing: var(--track); color: var(--brand-text); margin-bottom: .25rem; }
-.result-src { text-align: center; font-size: .8rem; line-height: 1.35; color: var(--ink-2); max-width: 34ch; margin: -.4rem auto 0; }
+.result-src { text-align: center; font-size: var(--fs-min); line-height: 1.35; color: var(--ink-2); max-width: 34ch; margin: -.4rem auto 0; }
 /* Desglose por tramo: una columna por tramo jugado (hasta 5 en 390 px), en una sola fila. */
 .test-result .tally { grid-auto-flow: row; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); }
 .test-result .tally > div { padding-inline: .1rem; }
-.test-result .tally dt { font-size: .66rem; letter-spacing: .04em; overflow-wrap: anywhere; }
+.test-result .tally dt { font-size: var(--fs-micro); letter-spacing: .04em; overflow-wrap: anywhere; }
 .tally dd { font-size: 1.45rem; }
 .tally-of { font-size: .95rem; color: var(--ink-2); }
 .test-result .result-actions .btn-ghost { justify-self: center; min-height: 48px; }

@@ -52,7 +52,7 @@ button.ap-avatar:active .ap-ring { transform: scale(.96); }
 .ap-name { font: 600 1.72rem/1.05 var(--font); letter-spacing: -.03em; overflow-wrap: break-word; hyphens: manual; }
 .ap-meta { margin-top: .25rem; color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 .ap-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .9rem var(--ap-pad) 0; }
-.ap-era { display: inline-flex; align-items: center; min-height: 30px; padding: 0 .8rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 22%, var(--surface)); font: 600 .82rem/1.2 var(--font); }
+.ap-era { display: inline-flex; align-items: center; min-height: 30px; padding: 0 .8rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 22%, var(--surface)); font: 600 var(--fs-min)/1.2 var(--font); }
 /* «Por qué importa»: lo primero que se lee; debajo, la fila de sus niveles. */
 .ap-why { margin: .9rem var(--ap-pad) 0; font: 400 1.06rem/1.42 var(--font); text-wrap: pretty; }
 .ap-hero .hl-row { --hl-ring: var(--bg); gap: 12px; margin-top: 1rem; padding: 0 var(--ap-pad); }
@@ -88,7 +88,7 @@ li.ap-trait { padding-left: .9rem; }
 
 /* «Su tiempo»: barras de vida alineadas (sin años) y una frase. */
 .st-card { display: grid; gap: .6rem; padding: 1rem 1rem 1.1rem; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-card); }
-.st-h { margin: 0; color: var(--ink-2); font: 600 .78rem/1.2 var(--font); letter-spacing: .1em; text-transform: uppercase; }
+.st-h { margin: 0; color: var(--ink-2); font: 600 var(--fs-min)/1.2 var(--font); letter-spacing: .1em; text-transform: uppercase; }
 .st-rows { display: grid; gap: var(--st-gap); margin: .2rem 0 0; padding: 0; list-style: none; }
 .st-row { position: relative; height: var(--st-bar-h); container-type: inline-size; }
 .st-bar {
@@ -105,7 +105,7 @@ button.st-hit:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 2
 @media (hover: hover) and (pointer: fine) { button.st-hit:hover .st-bar:not(.is-current) { background: var(--bg); } }
 /* Barra apretada: un poco menos de letra y de huecos antes de sacar el nombre fuera. */
 .st-bar.is-tight { gap: .25rem; padding-right: .4rem; }
-.st-bar.is-tight .st-name { font-size: .85rem; }
+.st-bar.is-tight .st-name { font-size: var(--fs-min); }
 /* Nombre fuera de la barra: a su derecha o a su izquierda, con el sitio que quede (si hace falta, en dos líneas). */
 .st-bar.is-name-right, .st-bar.is-name-left { overflow: visible; }
 .st-bar.is-name-right .st-name::before, .st-bar.is-name-left .st-name::before { content: ''; position: absolute; top: .55em; width: .5rem; height: 2px; border-radius: 1px; background: var(--ink-2); }
@@ -114,7 +114,7 @@ button.st-hit:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 2
 .st-bar.is-name-right .st-name { position: absolute; left: calc(100% + .5rem); width: max-content; max-width: calc(var(--room) * 1cqw); overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: break-word; }
 .st-bar.is-name-left .st-name { position: absolute; right: calc(100% + .5rem); width: max-content; max-width: calc(var(--room) * 1cqw); overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: break-word; text-align: right; }
 .st-axis { position: relative; height: 1.6rem; border-top: 1px solid var(--line); }
-.st-tick { position: absolute; top: 0; left: var(--at); padding: .3rem 0 0 .5rem; border-left: 1px solid var(--line); color: var(--ink-2); font: 500 .85rem/1 var(--font); white-space: nowrap; }
+.st-tick { position: absolute; top: 0; left: var(--at); padding: .3rem 0 0 .5rem; border-left: 1px solid var(--line); color: var(--ink-2); font: 500 var(--fs-min)/1 var(--font); white-space: nowrap; }
 .st-tick.is-edge { border-left: 0; padding-left: 0; }
 .st-tick.is-end { padding: .3rem .5rem 0 0; border-left: 0; border-right: 1px solid var(--line); transform: translateX(-100%); }
 .st-phrase { margin: .2rem 0 0; font: 400 1.02rem/1.4 var(--font); text-wrap: pretty; }
@@ -181,5 +181,5 @@ html.reduce-motion .artist-sheet[open] { animation: none; }
 .aw .ap-grid { margin-inline: .8rem; width: auto; }
 .ap-missing-link { margin-left: -.4rem; }
 .aw-more { margin: 1rem .8rem 0; color: var(--ink-2); font: 500 1rem/1.4 var(--font); }
-.aw-who { display: block; margin-top: 2px; color: var(--ink-2); font: 500 .74rem/1.15 var(--font); overflow-wrap: break-word; }
+.aw-who { display: block; margin-top: 2px; color: var(--ink-2); font: 500 var(--fs-micro)/1.15 var(--font); overflow-wrap: break-word; }
 .aw-empty { margin: 2rem 1.2rem; display: grid; gap: 1rem; justify-items: center; text-align: center; color: var(--ink-2); }

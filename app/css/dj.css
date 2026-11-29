@@ -10,15 +10,15 @@
 .has-dj .topbar, .has-trial .topbar { top: var(--dj-h); }
 .dj-now {
   flex: 1 1 0; min-width: 0; display: grid; justify-items: start; gap: 0; height: 100%; padding: 0 6px;
-  border: 0; background: none; color: var(--ink); font: 500 .8rem/1.2 var(--font); text-align: left; cursor: pointer;
+  border: 0; background: none; color: var(--ink); font: 500 var(--fs-min)/1.2 var(--font); text-align: left; cursor: pointer;
 }
 .dj-now:focus-visible, .dj-btn:focus-visible { outline: 2.5px solid var(--ink); outline-offset: -2px; }
 .dj-bar.is-silent .dj-title { color: var(--ink-2); }
 .dj-title, .dj-key { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dj-key { font-size: .68rem; color: var(--ink-2); }
+.dj-key { font-size: var(--fs-micro); color: var(--ink-2); }
 .dj-btn {
   flex: none; min-width: 44px; height: 44px; padding: 0 8px; border: 0; border-radius: 999px; cursor: pointer;
-  background: none; color: var(--brand-text); font: 600 .85rem/1 var(--font); letter-spacing: -.1em;
+  background: none; color: var(--brand-text); font: 600 var(--fs-min)/1 var(--font); letter-spacing: -.1em;
 }
 .dj-btn:hover { background: var(--brand-soft); }
 .dj-sheet .dj-code { display: grid; gap: .7rem; padding-top: .4rem; }
@@ -38,11 +38,11 @@
   --trial-z: 8; /* sobre la barra de música (7) */
   position: sticky; top: 0; z-index: var(--trial-z); box-sizing: border-box; height: var(--trial-h);
   display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: 0 .75rem;
-  background: var(--brand-soft); color: var(--ink); border-bottom: 1px solid var(--line); font: 500 .8rem/1.2 var(--font);
+  background: var(--brand-soft); color: var(--ink); border-bottom: 1px solid var(--line); font: 500 var(--fs-min)/1.2 var(--font);
 }
 .trial-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .trial-back {
   flex: none; height: 100%; margin-right: -8px; padding: 0 .6rem; border: 0; background: none; cursor: pointer;
-  color: var(--brand-text); font: 600 .8rem/1 var(--font);
+  color: var(--brand-text); font: 600 var(--fs-min)/1 var(--font);
 }
 .trial-back:focus-visible { outline: 2.5px solid var(--ink); outline-offset: -2px; }

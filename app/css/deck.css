@@ -13,7 +13,7 @@
 /* Con letra grande, la etiqueta baja a su propia fila bajo los botones (wrap-reverse) en vez de partirse letra a letra. */
 .deck-top { display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; align-items: center; gap: .2rem; min-height: var(--deck-icon); padding-top: .45rem; }
 .deck-top > :first-child { flex: 1 1 10rem; min-width: 0; }
-.deck-label { margin: 0; color: var(--deck-ink-2); font: 600 .78rem/1.2 var(--font); letter-spacing: .08em; text-transform: uppercase; }
+.deck-label { margin: 0; color: var(--deck-ink-2); font: 600 var(--fs-min)/1.2 var(--font); letter-spacing: .08em; text-transform: uppercase; }
 .deck-icon { flex: none; display: grid; place-items: center; width: var(--deck-icon); height: var(--deck-icon); border: 0; border-radius: var(--radius-pill); background: none; color: var(--deck-ink); cursor: pointer; }
 .deck-icon:hover { background: color-mix(in srgb, var(--deck-ink) 12%, transparent); }
 .deck-icon:focus-visible { outline: 2.5px solid var(--deck-ink); outline-offset: 0; }
