@@ -1,4 +1,4 @@
-// Ajustes del perfil, en una hoja aparte (botón ⚙ de la cabecera): meta del día, tema, música,
+// Ajustes del perfil, en una hoja aparte (botón ⚙ de la cabecera): meta del día, tema, tamaño de letra, música,
 // sonidos, volumen, reducir animaciones, la sección «Superusuario» y
 // «Tu cuenta» (ui/account-section.js) y, al final, «Cómo se juega», los enlaces a «Acerca de Sfumato» y «Fuentes y créditos»
 // y «Borrar progreso» (ui/wipe-section.js).
@@ -9,6 +9,7 @@ import { goalRing, headerStreakChip } from '../shell.js';
 import { todayXp, normalizeGoal, GOAL_OPTIONS } from '../../engine/progress.js';
 import { applyAudioSettings, playEra } from '../audio-bridge.js';
 import { themePicker, chooseTheme, markThemePicker } from '../theme.js';
+import { textSizePicker, chooseTextSize, markTextSizePicker } from '../text-size.js';
 import { bindSheet } from './profile-sheet.js';
 import { bindDjTaps } from '../dj-sheet.js';
 import { superHtml, wireSuper } from '../su-section.js';
@@ -35,6 +36,7 @@ export function settingsHtml(ctx) {
       <div class="setting setting-goal"><span id="goal-h">Meta del día <span class="goal-aside">${Math.min(done, goal)}/${goal} puntos</span></span>
         <div class="goal-row">${goalRing(done, goal, RING)}<div class="segs" role="group" aria-labelledby="goal-h">${goalButtons}</div></div></div>
       ${themePicker(s.theme)}
+      ${textSizePicker(s.textSize)}
       ${toggle('music', 'Música', s.music)}
       ${toggle('sfx', 'Sonidos', s.sfx)}
       <label class="setting setting-range"><span>Volumen</span>
@@ -98,6 +100,10 @@ export function wireSettings(ctx, el) {
     theme: (b) => {
       ctx.audio.sfx('tap');
       markThemePicker(dialog, chooseTheme(ctx.store, b.dataset.value));
+    },
+    'text-size': (b) => {
+      ctx.audio.sfx('tap');
+      markTextSizePicker(dialog, chooseTextSize(ctx.store, b.dataset.value));
     },
     // «Cómo se juega» (antes, en la caseta de la salida del mapa): su hoja, sobre el perfil.
     how: () => {

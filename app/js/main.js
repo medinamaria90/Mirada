@@ -14,6 +14,7 @@ import { esc, onAction, focusHeading, clearAnnounce } from './ui/dom.js';
 import { toast, replayToast, routeChanged } from './ui/toast.js';
 import { readSession } from './state/session.js';
 import { applyTheme } from './ui/theme.js';
+import { applyTextSize } from './ui/text-size.js';
 import { shouldAutoReload } from './ui/load-recovery.js';
 import { ensureBootCss } from './ui/lazy-css.js';
 
@@ -190,6 +191,7 @@ async function boot() {
   const store = createStore({ storage });
   document.documentElement.classList.toggle('reduce-motion', Boolean(store.get().settings.reducedMotion));
   applyTheme(store.get().settings.theme);
+  applyTextSize(store.get().settings.textSize);
   // La primera pantalla se pide ya, a la vez que el catálogo.
   const atHome = /^#?(inicio)?$/.test(location.hash || '');
   if (!store.get().onboarded) loadWelcome().catch(() => {});
@@ -420,6 +422,7 @@ async function boot() {
     startCloudWhenReady(store, storage, () => {
       // Progreso de otro dispositivo: se aplica su tema y se repinta (salvo en mitad de una ronda).
       applyTheme(store.get().settings.theme);
+      applyTextSize(store.get().settings.textSize);
       document.documentElement.classList.toggle('reduce-motion', Boolean(store.get().settings.reducedMotion));
       if (!FLOW_ROUTES.has(parseRoute(location.hash).name)) render();
       toast(MOVE_TOAST);
