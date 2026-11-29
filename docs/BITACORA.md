@@ -571,6 +571,23 @@ general en `tests/itinerario.test.js`.
 - Producción pasa a GitHub Pages (`github-pages.yml`); CNAME `sfumato` → `medinamaria90.github.io`. Cloudflare Pages se
   queda sin construcciones automáticas, reservado para la API de estadísticas.
 
+## Estadísticas en el panel de Superusuario (28/11)
+
+- **Aprobado por María (28/11):** Cloudflare Web Analytics (sin cookies) como panel de referencia en su cuenta, y
+  estadísticas en su panel de Superusuario: visitas por día, pantallas, países y, siempre, cuántos hay en línea ahora.
+- Web Analytics no da tiempo real y su API pediría un token que tendría que crear María: el panel de la app usa un
+  **contador propio** en un Worker de Cloudflare + D1 (gratis; la app ya está en GitHub Pages, así que no puede ser una
+  Pages Function): `worker/index.js` en `https://sfumato-api.dibulios.com`, base `sfumato-stats` (binding `STATS`),
+  CORS solo para sfumato.dibulios.com. Contadores agregados por día con upsert (no una fila por evento) y sesiones de pestaña con id al
+  azar para «en línea ahora» (últimos 2 min). Sin cookies, sin IP ni agente de usuario; nada en local, en pruebas
+  automáticas ni con «no rastrear». Llamadas simples (sin comprobación previa), cortadas a los 6 s y lanzadas 3 s
+  después del arranque: si el fútbol bloquea Cloudflare, la app ni se entera. Detalle en SPEC §6 bis.
+- Web Analytics: sitio creado por API (sin inyección automática en GitHub Pages); el guion oficial, diferido, lo añade
+  `stats.js` con las mismas condiciones que el contador.
+- Clave del panel por confianza en el primer uso: la primera vez María la elige y se guarda solo su huella (PBKDF2).
+- Fuera GoatCounter (`stats-config.js`, la fila antigua y sus eventos): nunca se llegó a configurar.
+- Privacidad: apartado «Visitas» en lenguaje llano.
+
 ## 29/11 · Rangos más lentos y atados al contenido
 
 - **Fallo que vio María:** con una hora de juego y el Renacimiento casi acabado ya era «Oficial de taller» (rango 4 de 8).

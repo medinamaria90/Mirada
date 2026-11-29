@@ -1,188 +1,130 @@
-// Contador de visitas sin cookies (GoatCounter) y eventos de retorno. Se importa en diferido, ya en
-// reposo tras pintar (como el audio), así que no cuenta en el arranque. Con GOATCOUNTER_CODE vacío
-// (stats-config.js) no carga nada ni pide nada. No se envía ningún dato personal: ni ids, ni
-// cuadros, ni respuestas; solo nombres de evento fijos (vuelve/dia-3, ronda/termina, racha/2-3…).
-// Lo único que se guarda en el navegador es `mirada.stats` (días de visita y último envío de cada
-// evento diario).
+// Contador de visitas propio (Worker de Cloudflare + D1, worker/index.js). Sin cookies ni datos personales:
+// un id de sesión al azar que vive solo en esta pestaña (sessionStorage), el tipo de pantalla (sin ids) y, en el
+// servidor, el país. Un latido cada minuto mientras la pestaña se ve alimenta «en línea ahora». Todo es «dispara y
+// olvida»: nunca espera, nunca lanza y sin red no pasa nada. En local, en pruebas automáticas o con «no rastrear» no
+// envía nada. Se importa en diferido, ya en reposo tras pintar, así que no cuenta en el arranque.
 
-import { GOATCOUNTER_CODE } from './stats-config.js';
+import { parseRoute } from './ui/router.js';
+import { apiUrl, timeoutSignal } from './api-base.js';
 
-export const STATS_KEY = 'mirada.stats';
-export const SCRIPT_URL = 'https://gc.zgo.at/count.js';
-const KEEP_DAYS = 14;
-const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+export const PING_PATH = '/api/ping';
+// Cloudflare Web Analytics (sin cookies; panel de referencia en la cuenta de María). GitHub Pages no lo inyecta solo:
+// se añade el guion oficial, diferido, con las mismas condiciones que el contador. El token es público (va en la página).
+export const BEACON_URL = 'https://static.cloudflareinsights.com/beacon.min.js';
+export const WEB_ANALYTICS_TOKEN = '46a7fcf44c5f4a5781468bd2fa10ed2a';
+export const SESSION_KEY = 'mirada.sesion';
+export const BEAT_MS = 60 * 1000;
+const SESSION_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789';
+const SESSION_LENGTH = 20;
+const LOCAL_HOST = /^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|::1|0\.0\.0\.0|.*\.local)$/i;
 
-const isDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
-
-// ¿Se puede contar en este entorno? Código válido, sin «no rastrear» ni control global de
-// privacidad, y fuera de localhost.
-export function canCount({ code, doNotTrack, globalPrivacyControl, hostname } = {}) {
-  if (!/^[a-z0-9][a-z0-9-]*$/i.test(String(code || ''))) return false;
-  if (doNotTrack === '1' || doNotTrack === 'yes' || globalPrivacyControl === true) return false;
-  return !LOCAL_HOSTS.has(String(hostname || '').toLowerCase());
+/** ¿Se cuenta en este entorno? Fuera de localhost, sin navegador automatizado y sin «no rastrear» ni GPC. */
+export function canCount({ hostname, webdriver, doNotTrack, globalPrivacyControl } = {}) {
+  if (!hostname || LOCAL_HOST.test(String(hostname))) return false;
+  if (webdriver) return false;
+  return !(doNotTrack === '1' || doNotTrack === 'yes' || globalPrivacyControl === true);
 }
 
-// Días distintos con actividad hasta hoy: los de visita guardados + los de racha y de XP del estado
-// de juego (lectura defensiva) + hoy.
-export function activityDays(state, stats, today) {
-  const days = new Set([today]);
-  for (const d of Array.isArray(stats?.days) ? stats.days : []) if (isDay(d) && d <= today) days.add(d);
-  const progress = state?.progress || {};
-  for (const d of Array.isArray(progress.streak?.days) ? progress.streak.days : []) if (isDay(d) && d <= today) days.add(d);
-  for (const [d, xp] of Object.entries(progress.xpByDay || {})) if (isDay(d) && d <= today && Number(xp) > 0) days.add(d);
-  return [...days].sort();
+/** Pantalla de un hash: el tipo de ruta sin ids (#etapa-velazquez → stage); las no válidas no se cuentan. */
+export function screenOf(hash) {
+  const { name } = parseRoute(String(hash || '').replace(/^#/, ''));
+  return name === 'invalid' ? '' : name;
 }
 
-export function returnEvent(daysCount) {
-  if (daysCount <= 1) return 'vuelve/dia-1';
-  if (daysCount === 2) return 'vuelve/dia-2';
-  if (daysCount === 3) return 'vuelve/dia-3';
-  if (daysCount < 7) return 'vuelve/dia-4-a-6';
-  return 'vuelve/dia-7-o-mas';
+function newSessionId(random) {
+  let id = '';
+  for (let i = 0; i < SESSION_LENGTH; i++) id += SESSION_CHARS[random(SESSION_CHARS.length)];
+  return id;
 }
 
-export function streakBucket(n) {
-  const v = Math.floor(Number(n) || 0);
-  if (v <= 1) return '1';
-  if (v <= 3) return '2-3';
-  if (v <= 7) return '4-7';
-  return '8+';
-}
+const cryptoRandom = (n) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 
-function readStats(storage) {
+/** El id de sesión de la pestaña (se crea la primera vez). Sin sessionStorage, dura lo que la página. */
+export function sessionId(storage, random = cryptoRandom) {
   try {
-    const v = JSON.parse(storage?.getItem(STATS_KEY));
-    if (v && typeof v === 'object' && !Array.isArray(v)) {
-      return { days: Array.isArray(v.days) ? v.days.filter(isDay) : [], sent: v.sent && typeof v.sent === 'object' ? v.sent : {} };
+    const v = storage?.getItem(SESSION_KEY);
+    if (v && /^[a-z0-9]{12,32}$/.test(v)) return v;
+  } catch { /* almacenamiento bloqueado: id solo en memoria */ }
+  const id = newSessionId(random);
+  try { storage?.setItem(SESSION_KEY, id); } catch { /* sin almacenamiento: id solo en memoria */ }
+  return id;
+}
+
+/** Envío que nunca lanza ni espera: fetch con keepalive, corte a los pocos segundos y el error tragado. text/plain y
+ *  sin credenciales: petición simple, sin comprobación previa de CORS aunque la API viva en otro origen. */
+export function makeSend(fetchFn, base) {
+  const url = apiUrl(PING_PATH, base);
+  return (body) => {
+    try {
+      const p = fetchFn?.(url, {
+        method: 'POST', body: JSON.stringify(body), keepalive: true, credentials: 'omit', mode: 'cors',
+        headers: { 'Content-Type': 'text/plain' }, signal: timeoutSignal(),
+      });
+      p?.catch?.(() => {});
+      return Boolean(p);
+    } catch {
+      return false; // sin fetch: el aviso se pierde y la app sigue
     }
-  } catch { /* sin datos o corrupto */ }
-  return { days: [], sent: {} };
+  };
 }
 
-function writeStats(storage, stats) {
-  try { storage?.setItem(STATS_KEY, JSON.stringify(stats)); } catch { /* sin almacenamiento */ }
+/** Contador con todo inyectado (para probarlo sin navegador). */
+export function createPinger({ enabled, session, send, doc, setTimer = setInterval }) {
+  let last = '';
+  const visible = () => !doc || doc.visibilityState !== 'hidden';
+  const screen = (name) => {
+    if (!enabled || !name || name === last) return false;
+    last = name;
+    send({ s: session, t: 'v', p: name });
+    return true;
+  };
+  const beat = () => {
+    if (!enabled || !visible()) return false;
+    send({ s: session, t: 'b' });
+    return true;
+  };
+  const start = () => {
+    if (!enabled) return;
+    setTimer(beat, BEAT_MS);
+    doc?.addEventListener?.('visibilitychange', () => { if (visible()) beat(); });
+  };
+  return { enabled, screen, beat, start };
 }
 
-// Contador con todo inyectado (para probarlo sin navegador). `win` aporta navigator, location,
-// document y goatcounter; `today` es una función que da el día local 'AAAA-MM-DD'.
-export function createStats({ code, win, storage, today }) {
-  const nav = win?.navigator || {};
+/** Añade el guion de Web Analytics (diferido, nunca bloquea; si no carga, no pasa nada). Idempotente. */
+export function loadBeacon(doc, token = WEB_ANALYTICS_TOKEN) {
+  if (!doc?.createElement || !token || doc.querySelector?.(`script[src="${BEACON_URL}"]`)) return false;
+  const s = doc.createElement('script');
+  s.defer = true;
+  s.src = BEACON_URL;
+  s.setAttribute('data-cf-beacon', JSON.stringify({ token }));
+  doc.head.appendChild(s);
+  return true;
+}
+
+let shared = null;
+
+/** Arranca en la página: cuenta la pantalla actual, cada cambio de ruta y el latido. `fixedScreen` para páginas sin
+ *  rutas (el test de cultura). Idempotente. */
+export function startStats({ fixedScreen = '' } = {}) {
+  if (shared || typeof window === 'undefined') return shared;
+  const nav = window.navigator || {};
   const enabled = canCount({
-    code,
+    hostname: window.location.hostname,
+    webdriver: nav.webdriver,
     doNotTrack: nav.doNotTrack,
     globalPrivacyControl: nav.globalPrivacyControl,
-    hostname: win?.location?.hostname,
   });
-  const queue = [];
-  let loaded = false;
-  let started = false;
-
-  function flush() {
-    const gc = win.goatcounter;
-    if (!gc || typeof gc.count !== 'function') return;
-    loaded = true;
-    while (queue.length) gc.count({ path: queue.shift(), event: true });
-  }
-
-  // Carga el script oficial (async, sin cookies). Idempotente.
-  function load() {
-    if (!enabled || started) return;
-    started = true;
-    const s = win.document.createElement('script');
-    s.async = true;
-    s.src = SCRIPT_URL;
-    s.setAttribute('data-goatcounter', `https://${code}.goatcounter.com/count`);
-    s.addEventListener('load', flush);
-    win.document.head.appendChild(s);
-  }
-
-  // Un evento: se envía ya si el script está cargado y, si no, se encola.
-  function countEvent(path) {
-    if (!enabled || typeof path !== 'string' || !path) return false;
-    queue.push(path);
-    if (loaded || win.goatcounter?.count) flush();
-    return true;
-  }
-
-  // Como mucho una vez al día por clave.
-  function countDaily(key, path) {
-    if (!enabled) return false;
-    const day = today();
-    const stats = readStats(storage);
-    if (stats.sent[key] === day) return false;
-    stats.sent[key] = day;
-    writeStats(storage, stats);
-    return countEvent(path);
-  }
-
-  // Al abrir la app: registra el día y envía vuelve/dia-n (n = días distintos con actividad).
-  function countReturn(state) {
-    if (!enabled) return false;
-    const day = today();
-    const stats = readStats(storage);
-    const days = activityDays(state, stats, day);
-    stats.days = days.slice(-KEEP_DAYS);
-    writeStats(storage, stats);
-    return countDaily('vuelve', returnEvent(days.length));
-  }
-
-  // Escucha el estado de juego: al terminar una ronda (contador de rondas) envía ronda/termina y,
-  // si hoy cuenta para la racha, racha/<tramo> (una vez al día). Al acabar el Cuadro del día, cuadro/termina (sin saber cuál
-  // ni si acertó).
-  function watchStore(store) {
-    if (!enabled || !store?.subscribe) return () => {};
-    const rounds = (s) => Number(s?.progress?.stats?.rounds) || 0;
-    const cuadros = (s) => Object.keys(s?.progress?.cuadros || {}).length;
-    let before = rounds(store.get());
-    let cuadrosBefore = cuadros(store.get());
-    return store.subscribe((s) => {
-      const played = cuadros(s);
-      if (played > cuadrosBefore) countEvent('cuadro/termina');
-      cuadrosBefore = played;
-      const now = rounds(s);
-      if (now <= before) { before = now; return; }
-      before = now;
-      countEvent('ronda/termina');
-      const streak = s.progress?.streak;
-      if (streak?.last === today()) countDaily('racha', `racha/${streakBucket(streak.current)}`);
-    });
-  }
-
-  return { enabled, load, countEvent, countDaily, countReturn, watchStore };
-}
-
-// Instancia de la página: solo existe si el navegador la ofrece (no en las pruebas sin navegador).
-let shared = null;
-function instance() {
-  if (!shared && typeof window !== 'undefined') {
-    let storage = null;
-    try { storage = window.localStorage; } catch { /* bloqueado */ }
-    shared = createStats({
-      code: GOATCOUNTER_CODE,
-      win: window,
-      storage,
-      today: () => {
-        const d = new Date();
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      },
-    });
+  let storage = null;
+  try { storage = window.sessionStorage; } catch { /* bloqueado */ }
+  shared = createPinger({ enabled, session: enabled ? sessionId(storage) : '', send: makeSend(window.fetch?.bind(window)), doc: document });
+  if (!enabled) return shared;
+  loadBeacon(document);
+  shared.start();
+  if (fixedScreen) shared.screen(fixedScreen);
+  else {
+    shared.screen(screenOf(location.hash));
+    window.addEventListener('hashchange', () => shared.screen(screenOf(location.hash)));
   }
   return shared;
-}
-
-export function startStats({ store } = {}) {
-  const s = instance();
-  if (!s || !s.enabled) return;
-  s.load();
-  if (store) {
-    s.countReturn(store.get());
-    s.watchStore(store);
-  }
-}
-
-export function countEvent(path) {
-  const s = instance();
-  if (!s || !s.enabled) return;
-  s.load();
-  s.countEvent(path);
 }

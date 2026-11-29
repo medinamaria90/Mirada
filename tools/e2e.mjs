@@ -44,7 +44,7 @@ async function shot(page, name, full = false) {
 }
 
 // Peticiones al contador permitido (GoatCounter); con el código vacío (por defecto) no debe haber ninguna.
-const externalCounter = [];
+const statsPings = []; // avisos al contador propio: en local y con navegador automatizado no debe haber ninguno
 
 function watch(page, label) {
   page.on('console', (m) => {
@@ -58,12 +58,8 @@ function watch(page, label) {
     problems.push(`[${label}] requestfailed: ${r.url()} (${r.failure()?.errorText || ''})`);
   });
   page.on('request', (r) => {
-    if (!r.url().startsWith(new URL(base).origin) && !r.url().startsWith('data:')) {
-      // Único servicio externo permitido: el contador GoatCounter (solo si se configura su código).
-      const host = (() => { try { return new URL(r.url()).hostname; } catch { return ''; } })();
-      if (host === 'gc.zgo.at' || host.endsWith('.goatcounter.com')) externalCounter.push(r.url());
-      else problems.push(`[${label}] recurso remoto: ${r.url()}`);
-    }
+    if (r.url().includes('/api/ping')) statsPings.push(r.url());
+    if (!r.url().startsWith(new URL(base).origin) && !r.url().startsWith('data:')) problems.push(`[${label}] recurso remoto: ${r.url()}`);
   });
 }
 
@@ -3178,13 +3174,8 @@ for (const scheme of ['light', 'dark']) {
 }
 } // fin de lo que no entra en el modo humo
 
-// Contador de visitas: con el código vacío (por defecto) no se pide nada fuera del origen.
-{
-  const cfg = await (await fetch(`${base}js/stats-config.js`)).text();
-  const code = (cfg.match(/GOATCOUNTER_CODE\s*=\s*'([^']*)'/) || [])[1];
-  if (code === '') check(externalCounter.length === 0, `contador: con el código vacío se han pedido ${externalCounter.join(', ')}`);
-  else notes.push(`contador: código configurado (${externalCounter.length} peticiones a GoatCounter)`);
-}
+// Contador de visitas propio (js/stats.js): en local y con navegador automatizado no envía nada.
+check(statsPings.length === 0, `contador: se han enviado avisos en pruebas (${statsPings.slice(0, 3).join(', ')})`);
 
 await browser.close();
 console.log(JSON.stringify({ shots: shots.length, boot, budget: BOOT_BUDGET, audits: { contrastScreens: audits.contrast, targetScreens: audits.targets }, problems, notes, dailyText }, null, 2));

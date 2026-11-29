@@ -29,10 +29,10 @@
 .su-section[hidden] { display: none; }
 .su-title { font: 600 .95rem/1.2 var(--font); color: var(--ink); margin: 0; }
 .su-options { display: grid; }
-.su-stats { color: var(--ink); text-decoration: none; }
+.su-stats { width: 100%; padding: 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-weight: 600; text-align: left; }
 .su-stats:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 2px; }
-.su-stats-n { font-weight: 500; font-size: .9rem; color: var(--ink-2); text-align: right; }
-.su-stats-n[hidden] { display: none; }
+.su-stats-chev { font-size: 1.4rem; line-height: 1; color: var(--ink-2); transition: transform var(--dur-pop) var(--ease); }
+.su-stats[aria-expanded="true"] .su-stats-chev { transform: rotate(90deg); }
 /* Modo prueba: franja discreta sobre todo, con la salida a la partida real. */
 .trial-bar {
   --trial-z: 8; /* sobre la barra de música (7) */

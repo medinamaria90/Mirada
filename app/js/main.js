@@ -428,8 +428,8 @@ async function boot() {
   loadAudioWhenIdle();
   bindBackgroundPause();
   registerServiceWorker();
-  // Contador de visitas sin cookies (vacío por defecto: no pide nada). En reposo, como el audio.
-  setTimeout(() => import('./stats.js').then((m) => m.startStats({ store })).catch(() => {}), 3000);
+  // Contador de visitas propio, sin cookies ni datos personales (stats.js). En reposo, como el audio.
+  setTimeout(() => import('./stats.js').then((m) => m.startStats()).catch(() => {}), 3000);
 }
 
 // Cuenta y progreso en la nube (cloud/): solo si hay proyecto configurado; sin sesión no pide nada.

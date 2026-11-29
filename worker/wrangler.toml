@@ -1,0 +1,13 @@
+# Worker de la API de estadísticas (worker/index.js). Se sube con el conector de Cloudflare (API de Workers) o, con un
+# token, `npx wrangler deploy` desde esta carpeta.
+name = "sfumato-stats"
+main = "index.js"
+compatibility_date = "2026-11-10"
+workers_dev = false
+
+routes = [{ pattern = "sfumato-api.dibulios.com", custom_domain = true }]
+
+[[d1_databases]]
+binding = "STATS"
+database_name = "sfumato-stats"
+database_id = "799b2a31-0f94-443b-9eb4-c8658af26881"
