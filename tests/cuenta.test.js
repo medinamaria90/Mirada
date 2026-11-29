@@ -204,13 +204,23 @@ test('sincronización: cada cambio se sube con espera; si la nube tenía más, s
   assert.equal(store.get().progress.xp, 500);
 });
 
-test('sincronización: «Borrar progreso» (el XP baja) se sube forzado', async () => {
+test('sincronización: «Borrar progreso» (pushNow) se sube forzado', async () => {
   const { store, sync, cloud } = setup(state(400), pack(state(400)));
   await sync.start();
   store.reset();
-  await sync.save();
+  await sync.save({ force: true });
   assert.equal(cloud.saves.at(-1).opts.force, true);
   assert.equal(cloud.row.s.progress.xp, 0);
+});
+
+test('sincronización: un XP que baja sin «Borrar progreso» no pisa la nube; se trae lo de la nube', async () => {
+  const { store, sync, cloud } = setup(state(400), pack(state(400)));
+  await sync.start();
+  store.reset(); // p. ej. un fallo al leer lo guardado
+  await sync.save();
+  assert.equal(cloud.saves.at(-1).opts.force, false);
+  assert.equal(cloud.row.s.progress.xp, 400);
+  assert.equal(store.get().progress.xp, 400);
 });
 
 test('sincronización: en el modo prueba ni se sube ni se trae', async () => {

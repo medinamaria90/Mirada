@@ -27,6 +27,8 @@ const MOVE_TOAST = 'Tu progreso ya está aquí';
 // Vuelta del acceso con Google (cloud/cloud.js): Supabase añade «?code=…» o, si no se completa, «?error=…».
 const SIGN_IN_RETURN = /[?&](code|error)=/;
 const SIGN_IN_FAILED = 'No se ha podido entrar';
+// Sin almacenamiento (navegación privada antigua) o sin espacio: el progreso solo dura hasta cerrar la página.
+const NO_SAVE_TOAST = 'Este navegador no está guardando tu progreso';
 // Módulos del inicio fuera de la cadena estática: al abrir en el inicio se precargan a la vez (sin cascada de
 // importaciones). La lista la da tools/home-graph.mjs y tests/arranque-mapa.test.js comprueba que coincide.
 const HOME_MODULES = [
@@ -188,7 +190,7 @@ async function boot() {
     signedIn = await import('./cloud/cloud.js').then((m) => m.finishSignIn(storage, STORAGE_KEY)).catch(() => 'error');
     if (signedIn) history.replaceState(null, '', `${location.pathname}#perfil`);
   }
-  const store = createStore({ storage });
+  const store = createStore({ storage, onSaveError: () => toast(NO_SAVE_TOAST) });
   document.documentElement.classList.toggle('reduce-motion', Boolean(store.get().settings.reducedMotion));
   applyTheme(store.get().settings.theme);
   applyTextSize(store.get().settings.textSize);
@@ -409,6 +411,7 @@ async function boot() {
   replayToast();
   if (moved === 'traido' || signedIn === 'traido') toast(MOVE_TOAST, { carry: true });
   else if (signedIn === 'error') toast(SIGN_IN_FAILED, { carry: true });
+  else if (!storage) toast(NO_SAVE_TOAST);
   render();
   // Después de pintar: textos del catálogo, audio y las pantallas que vendrán.
   whenIdle(() => {
@@ -416,6 +419,11 @@ async function boot() {
     // Cierres de época: quien ya traía épocas cerradas no los ve de golpe (engine/era-end.js; fuera del arranque).
     import('./engine/era-end.js').then((m) => store.update((s) => { const progress = m.seedClosures(s.progress, index); return progress === s.progress ? s : { ...s, progress }; })).catch((err) => console.error(err));
     loadFlows().catch(() => {});
+    // Que el navegador no vacíe el progreso y que otra pestaña no lo pise (ui/keep-storage.js).
+    if (storage) {
+      import('./ui/keep-storage.js').then((m) => { m.askPersistentStorage(store); m.followOtherTabs(store, STORAGE_KEY); })
+        .catch((err) => console.info('Sin protección del almacenamiento:', err.message));
+    }
     loadCuadroChip(); // el detalle de hoy en la cabecera (hasta entonces, el icono)
     import('./ui/dj-mode.js').then((m) => m.startDjIfOn()).catch(() => {}); // modo secreto «afinar música»
     import('./ui/warm-up.js').then((m) => m.warmUp()).catch((err) => console.info('Sin precarga:', err.message)); // lo que se toca después, sin esperar a la red

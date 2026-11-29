@@ -7,6 +7,7 @@
 // Puro salvo `storage` inyectado.
 
 import { migrate } from './schema.js';
+import { hasProgress, isAhead } from './progress-check.js';
 
 export const OLD_HOST = 'sfumato-arte.onrender.com';
 export const NEW_HOST = 'sfumato.dibulios.com';
@@ -43,23 +44,8 @@ export function isMovableKey(key) {
 
 const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
-// ¿Hay algo que llevarse? XP o algún pintor empezado.
-export function hasProgress(state) {
-  const p = state?.progress;
-  return (Number(p?.xp) || 0) > 0 || (isPlain(p?.artists) && Object.keys(p.artists).length > 0);
-}
-
-// Cuánto ha avanzado: XP y, a igualdad, pintores empezados.
-function advance(state) {
-  const p = state?.progress || {};
-  return [Number(p.xp) || 0, isPlain(p.artists) ? Object.keys(p.artists).length : 0];
-}
-
-export function isAhead(a, b) {
-  const [xa, na] = advance(a);
-  const [xb, nb] = advance(b);
-  return xa > xb || (xa === xb && na > nb);
-}
+// ¿Hay algo que llevarse? y ¿cuál va más avanzado? (state/progress-check.js; se reexportan para la nube).
+export { hasProgress, isAhead };
 
 // ---------- Lo que se lleva ----------
 

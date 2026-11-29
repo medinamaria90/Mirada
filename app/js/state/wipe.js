@@ -3,15 +3,16 @@
 // el reloj del mapa y la sesión de la cuenta). Puro salvo el `storage` que se le da.
 
 import { defaultState } from './schema.js';
-import { STORAGE_KEY } from './store.js';
+import { STORAGE_KEY, BACKUP_KEY, RESCUE_KEY } from './store.js';
 
 // Ajustes que se conservan; la meta del día, el nombre y el avatar se van con el progreso.
 export const KEEP_SETTINGS = ['theme', 'music', 'sfx', 'volume', 'reducedMotion'];
 const PROGRESS_PREFIX = 'sfumato.';
 // Claves sfumato.* que no son progreso: modo superusuario, barra de música, reloj del mapa y recarga de la sesión.
 const KEEP_KEYS = new Set(['sfumato.su', 'sfumato.dj', 'sfumato.clock', 'sfumato.recarga']);
-// Progreso con otro prefijo: test de cultura y partida a medias del Cuadro del día.
-const EXTRA_PROGRESS_KEYS = ['mirada.test.last', 'mirada.test.recent', 'mirada.cuadro'];
+// Progreso con otro prefijo: test de cultura, partida a medias del Cuadro del día y la copia de seguridad del estado
+// (y lo ilegible apartado): si se quedaran, el arranque siguiente devolvería el progreso borrado.
+const EXTRA_PROGRESS_KEYS = ['mirada.test.last', 'mirada.test.recent', 'mirada.cuadro', BACKUP_KEY, RESCUE_KEY];
 
 export const isProgressKey = (key) => EXTRA_PROGRESS_KEYS.includes(key)
   || (typeof key === 'string' && key.startsWith(PROGRESS_PREFIX) && !KEEP_KEYS.has(key));

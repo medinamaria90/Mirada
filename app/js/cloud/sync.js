@@ -2,8 +2,8 @@
 // el mismo (estado + claves sfumato.*) y, al juntar dos, gana el más avanzado.
 // - pull: trae lo de la nube; si va por delante, sustituye lo de aquí (conserva la ronda en curso) y avisa.
 // - Cada cambio del almacén se sube con espera (SAVE_DELAY_MS) y, al ocultar la página, al momento.
-// - La base solo guarda si no tiene algo más avanzado; si lo tiene, se trae. «Borrar progreso» (el XP baja)
-//   se sube forzado. En el modo prueba no se sube ni se trae nada.
+// - La base solo guarda si no tiene algo más avanzado; si lo tiene, se trae. Solo «Borrar progreso» (pushNow) se sube
+//   forzado: un XP que baja por cualquier otra cosa (un fallo al leer lo guardado) no pisa la nube, sino que la trae. En el modo prueba no se sube ni se trae nada.
 
 import { collectPayload, validatePayload, applyMove, hasProgress, isAhead } from '../state/mudanza.js';
 
@@ -12,11 +12,8 @@ export const SAVE_DELAY_MS = 4000;
 export const PULL_EVERY_MS = 30 * 1000;
 export const STATUS = { OFF: 'off', SAVING: 'saving', OK: 'ok', OFFLINE: 'offline' };
 
-const xpOf = (state) => Number(state?.progress?.xp) || 0;
-
 export function createSync({ store, storage, stateKey, auth, remote, onRemote = () => {}, delayMs = SAVE_DELAY_MS, timers = globalThis, now = Date.now }) {
   let status = STATUS.OFF;
-  let syncedXp = null;
   let timer = null;
   let applying = false;
   let lastPull = -Infinity;
@@ -63,11 +60,9 @@ export function createSync({ store, storage, stateKey, auth, remote, onRemote = 
     if (store.inTrial()) return;
     await withSession(async (s) => {
       const payload = collectPayload(storage, stateKey);
-      const xp = xpOf(payload.s);
       setStatus(STATUS.SAVING);
-      const saved = await remote.save(s, payload, { force: force || (syncedXp !== null && xp < syncedXp), keepalive });
-      if (saved) syncedXp = xp;
-      else await pullWith(s);
+      const saved = await remote.save(s, payload, { force, keepalive });
+      if (!saved) await pullWith(s);
       setStatus(STATUS.OK);
     });
   }
@@ -77,7 +72,6 @@ export function createSync({ store, storage, stateKey, auth, remote, onRemote = 
     const data = await remote.load(s);
     const incoming = data ? validatePayload(data) : null;
     const took = take(incoming);
-    syncedXp = incoming ? xpOf(incoming.state) : null;
     const local = store.get();
     // Lo de aquí va por delante (o la nube está vacía): hay que subirlo.
     const behind = !took && hasProgress(local) && (!incoming || !hasProgress(incoming.state) || isAhead(local, incoming.state));
@@ -114,7 +108,6 @@ export function createSync({ store, storage, stateKey, auth, remote, onRemote = 
       unsubscribe = null;
       timers.clearTimeout(timer);
       timer = null;
-      syncedXp = null;
       setStatus(STATUS.OFF);
     },
     // Al ocultar la página: lo pendiente, ya. Al volver: mirar la nube (con calma).

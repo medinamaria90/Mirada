@@ -665,3 +665,17 @@ general en `tests/itinerario.test.js`.
   sin migración, vía `mergeDefaults`). Simulador, preguntas de repaso con conocido parecido: al 95 %, 94 → 94 %; al 80 %,
   95 → 93 % (5 % de rondas frenadas); al 60 %, 95 → 70 % (49 % frenadas; sin el parecido forzado sale por azar ~40-50 %).
   Prueba: `tests/freno-parecidos.test.js`.
+
+### 29/11 · Salvaguardas del progreso (pérdida real de una usuaria)
+
+- Causa: si lo guardado no se podía leer (JSON cortado, o un estado de versión más nueva leído por una app vieja en
+  caché del service worker), `store.load` empezaba de cero y el arranque (`reconcileRoster`) lo escribía encima en el
+  acto. Reproducido con Playwright (xp 1234 → 0). Y sin espacio o sin almacenamiento, se guardaba en silencio solo en
+  memoria: al recargar, todo fuera.
+- Ahora (`state/store.js`): copia de seguridad `mirada.state.copia` de lo leído antes de migrar; lo ilegible se aparta
+  en `mirada.state.rescate` y se juega con la copia; un estado «del futuro» no se toca (la sesión va en memoria); nunca
+  se escribe un estado sin progreso encima de uno con progreso (salvo «Borrar progreso», que se lleva también la copia);
+  sin espacio se libera la copia y se reintenta, y si no, aviso «Este navegador no está guardando tu progreso».
+- `ui/keep-storage.js`: `navigator.storage.persist()` en cuanto hay progreso y, entre pestañas, la más avanzada manda
+  (evento `storage`). La nube ya no sube forzado un XP que baja salvo «Borrar progreso».
+- Pruebas: `tests/store-salvaguardas.test.js`, `tests/cuenta.test.js`.
