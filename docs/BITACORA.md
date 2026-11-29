@@ -585,5 +585,14 @@ general en `tests/itinerario.test.js`.
 - Web Analytics: sitio creado por API (sin inyección automática en GitHub Pages); el guion oficial, diferido, lo añade
   `stats.js` con las mismas condiciones que el contador.
 - Clave del panel por confianza en el primer uso: la primera vez María la elige y se guarda solo su huella (PBKDF2).
+  **Quitada el 29/11** (ver abajo).
 - Fuera GoatCounter (`stats-config.js`, la fila antigua y sus eventos): nunca se llegó a configurar.
 - Privacidad: apartado «Visitas» en lenguaje llano.
+
+## 29/11 — Estadísticas sin clave
+
+- **Decisión de María (29/11):** «Estadísticas» solo dentro del menú oculto de Superusuario (5 toques en el título de
+  Ajustes y código 1612; ya era así) y sin clave. Fuera la pantalla de elegir/escribir clave, «Cambiar la clave», la clave
+  guardada en el navegador (`mirada.su.clave`, se borra al abrir Ajustes), `/api/clave`, la comprobación de huella en
+  `/api/stats` y la tabla `config` de D1. Los datos son agregados sin nada personal; CORS sigue solo para
+  sfumato.dibulios.com.
