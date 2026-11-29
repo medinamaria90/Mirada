@@ -46473,5 +46473,272 @@
   "movement": null,
   "source": "wikidata",
   "fetched": "2026-11-28"
+ },
+ "Q17995375": {
+  "museum": "Museo Soumaya",
+  "museumQid": "Q2097646",
+  "city": "Ciudad de México",
+  "country": "México",
+  "inSpain": false,
+  "technique": "Óleo sobre lienzo",
+  "materials": [
+   "lienzo",
+   "óleo"
+  ],
+  "dimensions": "147 × 208,5 cm",
+  "heightCm": 147.0,
+  "widthCm": 208.5,
+  "inception": "",
+  "depicts": [
+   "Virgen María",
+   "ángel"
+  ],
+  "genre": "arte religioso",
+  "movement": null,
+  "source": "wikidata",
+  "fetched": "2026-11-29"
+ },
+ "Q28801658": {
+  "museum": "Museo Nacional de Arte",
+  "museumQid": "Q1138147",
+  "city": "Ciudad de México",
+  "country": "México",
+  "inSpain": false,
+  "technique": "Óleo sobre lienzo",
+  "materials": [
+   "lienzo",
+   "óleo"
+  ],
+  "dimensions": "232 × 142 cm",
+  "heightCm": 232.0,
+  "widthCm": 142.0,
+  "inception": "1705",
+  "depicts": [
+   "Espíritu Santo",
+   "José de Nazaret",
+   "Signature",
+   "Virgen María"
+  ],
+  "genre": "arte religioso",
+  "movement": null,
+  "source": "wikidata",
+  "fetched": "2026-11-29"
+ },
+ "Q34261771": {
+  "museum": "Catedral de Puebla",
+  "museumQid": "Q1994735",
+  "city": "Heroica Puebla de Zaragoza",
+  "country": "México",
+  "inSpain": false,
+  "technique": "Óleo sobre lienzo",
+  "materials": [
+   "lienzo",
+   "óleo"
+  ],
+  "dimensions": "865 × 550,1 cm",
+  "heightCm": 865.0,
+  "widthCm": 550.1,
+  "inception": "1683",
+  "depicts": [],
+  "genre": "arte religioso",
+  "movement": null,
+  "source": "wikidata",
+  "fetched": "2026-11-29"
+ },
+ "Q18684187": {
+  "museum": "Museo Nacional de Arte",
+  "museumQid": "Q1138147",
+  "city": "Ciudad de México",
+  "country": "México",
+  "inSpain": false,
+  "technique": "Óleo sobre lienzo",
+  "materials": [
+   "lienzo",
+   "óleo"
+  ],
+  "dimensions": "231 × 142 cm",
+  "heightCm": 231.0,
+  "widthCm": 142.0,
+  "inception": "",
+  "depicts": [
+   "Anunciación",
+   "Virgen María",
+   "ángel"
+  ],
+  "genre": "arte religioso",
+  "movement": null,
+  "source": "wikidata",
+  "fetched": "2026-11-29"
+ },
+ "Q76754240": {
+  "museum": "Museo de América",
+  "museumQid": "Q2568412",
+  "city": "Madrid",
+  "country": "España",
+  "inSpain": true,
+  "technique": "Óleo sobre lienzo",
+  "materials": [
+   "lienzo",
+   "óleo"
+  ],
+  "dimensions": "240 × 570 cm",
+  "heightCm": 240.0,
+  "widthCm": 570.0,
+  "inception": "1716",
+  "depicts": [
+   "Diego Morcillo Rubio de Auñón"
+  ],
+  "genre": null,
+  "movement": null,
+  "source": "wikidata",
+  "fetched": "2026-11-29"
+ },
+ "Q105611650": {
+  "museum": "Sociedad Hispánica de América",
+  "museumQid": "Q2420849",
+  "city": "Nueva York",
+  "country": "Estados Unidos",
+  "inSpain": false,
+  "technique": "Óleo sobre lienzo",
+  "materials": [
+   "lienzo",
+   "óleo"
+  ],
+  "dimensions": "83 × 62 cm",
+  "heightCm": 83.0,
+  "widthCm": 62.0,
+  "inception": "1724",
+  "depicts": [],
+  "genre": "arte religioso",
+  "movement": "Escuela potosina",
+  "source": "wikidata",
+  "fetched": "2026-11-29"
+ },
+ "Q104413131": {
+  "museum": "Museo Metropolitano de Arte",
+  "museumQid": "Q160236",
+  "city": "Nueva York",
+  "country": "Estados Unidos",
+  "inSpain": false,
+  "technique": "Óleo sobre lienzo",
+  "materials": [
+   "lienzo",
+   "óleo"
+  ],
+  "dimensions": null,
+  "heightCm": null,
+  "widthCm": null,
+  "inception": "",
+  "depicts": [],
+  "genre": "arte religioso",
+  "movement": null,
+  "source": "wikidata",
+  "fetched": "2026-11-29"
+ },
+ "Q79136024": {
+  "museum": "Museo de Arte de Dallas",
+  "museumQid": "Q745866",
+  "city": "Dallas",
+  "country": "Estados Unidos",
+  "inSpain": false,
+  "technique": "",
+  "materials": [],
+  "dimensions": null,
+  "heightCm": null,
+  "widthCm": null,
+  "inception": "",
+  "depicts": [],
+  "genre": null,
+  "movement": null,
+  "source": "wikidata",
+  "fetched": "2026-11-29"
+ },
+ "Q18688203": {
+  "museum": "Museo Nacional de Arte",
+  "museumQid": "Q1138147",
+  "city": "Ciudad de México",
+  "country": "México",
+  "inSpain": false,
+  "technique": "Óleo sobre lienzo",
+  "materials": [
+   "lienzo",
+   "óleo"
+  ],
+  "dimensions": "340 × 352,7 cm",
+  "heightCm": 340.0,
+  "widthCm": 352.7,
+  "inception": "1760",
+  "depicts": [
+   "Jesús de Nazaret",
+   "Virgen María"
+  ],
+  "genre": "arte religioso",
+  "movement": null,
+  "source": "wikidata",
+  "fetched": "2026-11-29"
+ },
+ "Q28796927": {
+  "museum": "Museo Brooklyn",
+  "museumQid": "Q632682",
+  "city": "Nueva York",
+  "country": "Estados Unidos",
+  "inSpain": false,
+  "technique": "Óleo sobre lienzo",
+  "materials": [
+   "lienzo",
+   "óleo"
+  ],
+  "dimensions": "109,2 × 83,8 cm",
+  "heightCm": 109.2,
+  "widthCm": 83.8,
+  "inception": "1760",
+  "depicts": [],
+  "genre": "retrato",
+  "movement": null,
+  "source": "wikidata",
+  "fetched": "2026-11-29"
+ },
+ "Q137668886": {
+  "museum": "Q6940502",
+  "museumQid": "Q6940502",
+  "city": "Ciudad de México",
+  "country": "México",
+  "inSpain": false,
+  "technique": "Óleo",
+  "materials": [
+   "óleo"
+  ],
+  "dimensions": null,
+  "heightCm": null,
+  "widthCm": null,
+  "inception": "1750",
+  "depicts": [
+   "Juana Inés de la Cruz"
+  ],
+  "genre": "retrato",
+  "movement": null,
+  "source": "wikidata",
+  "fetched": "2026-11-29"
+ },
+ "Q18688201": {
+  "museum": "Museo Nacional de Arte",
+  "museumQid": "Q1138147",
+  "city": "Ciudad de México",
+  "country": "México",
+  "inSpain": false,
+  "technique": "Óleo sobre lienzo",
+  "materials": [
+   "lienzo",
+   "óleo"
+  ],
+  "dimensions": "44,5 × 37 cm",
+  "heightCm": 44.5,
+  "widthCm": 37.0,
+  "inception": "",
+  "depicts": [],
+  "genre": "arte religioso",
+  "movement": null,
+  "source": "wikidata",
+  "fetched": "2026-11-29"
  }
 }

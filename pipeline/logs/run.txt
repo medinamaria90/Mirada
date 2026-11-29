@@ -20,3 +20,9 @@ por país: México 8, Bolivia 4
 títulos por fuente: {'wikidata-es': 1108, 'manual': 35, 'traducido': 201, 'revisar-idioma': 1, 'traducir': 135}
 104M	.git
 3.7M	catalogo
+== fichas  09:36:03
+selección 1480, con ficha 1468, este lote 12
+ok lote 1: 12 fichas (1822 en total)
+fin: 1822 fichas; con museo 1764, con ciudad 1749, con técnica 1728, con medidas 1721, en España 372
+104M	.git
+3.7M	catalogo

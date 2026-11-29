@@ -6321,5 +6321,69 @@
   "up": "Q36",
   "country": "Polonia",
   "isCity": false
+ },
+ "Q16557": {
+  "label": "Dallas",
+  "types": [
+   "Q1093829",
+   "Q1549591"
+  ],
+  "up": "Q111168",
+  "country": "Estados Unidos",
+  "isCity": true
+ },
+ "Q125293": {
+  "label": "Heroica Puebla de Zaragoza",
+  "types": [
+   "Q20202352"
+  ],
+  "up": "Q7258412",
+  "country": "México",
+  "isCity": false
+ },
+ "Q645293": {
+  "label": "Cuauhtémoc",
+  "types": [
+   "Q2734310"
+  ],
+  "up": "Q1489",
+  "country": "México",
+  "isCity": false
+ },
+ "Q1832732": {
+  "label": "Miguel Hidalgo",
+  "types": [
+   "Q2734310"
+  ],
+  "up": "Q1489",
+  "country": "México",
+  "isCity": false
+ },
+ "Q7258412": {
+  "label": "Municipio de Puebla",
+  "types": [
+   "Q1952852"
+  ],
+  "up": "Q79923",
+  "country": "México",
+  "isCity": false
+ },
+ "Q79923": {
+  "label": "Puebla",
+  "types": [
+   "Q15149663"
+  ],
+  "up": "Q96",
+  "country": "México",
+  "isCity": false
+ },
+ "Q111168": {
+  "label": "condado de Dallas",
+  "types": [
+   "Q11774097"
+  ],
+  "up": "Q1439",
+  "country": "Estados Unidos",
+  "isCity": false
  }
 }

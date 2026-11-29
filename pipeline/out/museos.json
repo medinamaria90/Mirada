@@ -9499,5 +9499,127 @@
   "parent": null,
   "country": "Polonia",
   "isMuseum": false
+ },
+ "Q745866": {
+  "name": "Museo de Arte de Dallas",
+  "types": [
+   "Q33506",
+   "Q163740",
+   "Q207694"
+  ],
+  "adm": "Q16557",
+  "loc": null,
+  "parent": null,
+  "country": "Estados Unidos",
+  "isMuseum": true
+ },
+ "Q901361": {
+  "name": "Instituto Nacional de Antropología e Historia",
+  "types": [
+   "Q327333"
+  ],
+  "adm": "Q1489",
+  "loc": null,
+  "parent": null,
+  "country": "México",
+  "isMuseum": false
+ },
+ "Q1072510": {
+  "name": "Castillo de Chapultepec",
+  "types": [
+   "Q16560"
+  ],
+  "adm": "Q96",
+  "loc": null,
+  "parent": "Q523194",
+  "country": "México",
+  "isMuseum": true
+ },
+ "Q1138147": {
+  "name": "Museo Nacional de Arte",
+  "types": [
+   "Q33506",
+   "Q207694",
+   "Q17431399"
+  ],
+  "adm": "Q645293",
+  "loc": "Q2146288",
+  "parent": "Q1665209",
+  "country": "México",
+  "isMuseum": true
+ },
+ "Q1994735": {
+  "name": "Catedral de Puebla",
+  "types": [
+   "Q2977"
+  ],
+  "adm": "Q125293",
+  "loc": null,
+  "parent": null,
+  "country": "México",
+  "isMuseum": true
+ },
+ "Q2420849": {
+  "name": "Sociedad Hispánica de América",
+  "types": [
+   "Q7075",
+   "Q163740",
+   "Q207694",
+   "Q955824"
+  ],
+  "adm": "Q11299",
+  "loc": "Q60",
+  "parent": null,
+  "country": "Estados Unidos",
+  "isMuseum": true
+ },
+ "Q2568412": {
+  "name": "Museo de América",
+  "types": [
+   "Q33506",
+   "Q207694",
+   "Q17431399"
+  ],
+  "adm": "Q2807",
+  "loc": null,
+  "parent": null,
+  "country": "España",
+  "isMuseum": true
+ },
+ "Q6940502": {
+  "name": "Q6940502",
+  "types": [
+   "Q33506",
+   "Q17431399"
+  ],
+  "adm": "Q1489",
+  "loc": "Q1072510",
+  "parent": "Q901361",
+  "country": "México",
+  "isMuseum": true
+ },
+ "Q523194": {
+  "name": "Q523194",
+  "types": [
+   "Q4421",
+   "Q22746",
+   "Q123705"
+  ],
+  "adm": "Q1832732",
+  "loc": null,
+  "parent": "Q1489",
+  "country": "México",
+  "isMuseum": true
+ },
+ "Q1665209": {
+  "name": "Instituto Nacional de Bellas Artes y Literatura",
+  "types": [
+   "Q2385804"
+  ],
+  "adm": "Q1489",
+  "loc": null,
+  "parent": null,
+  "country": "México",
+  "isMuseum": false
  }
 }
