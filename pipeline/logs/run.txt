@@ -108,3 +108,10 @@ aviso w126956583 (sanchez-cotan): ficha sin museum
 aviso w2338417 (caravaggio): ficha sin dimensions
 105M	.git
 3.7M	catalogo
+== pack 1200 09:36:40
+pack: 12 originales que bajar
+pack 1200px: 1480 imágenes, 338.2 MB de JPEG (media 223 KB), zip 338.3 MB, sha256 9c0246e9145b215c…
+obras del catálogo 1480; reutilizadas del paquete anterior 1468; sin imagen 0; con fallo 0
+paquete app-img-1200 subido a catalogo-img (323M)
+105M	.git
+3.7M	catalogo
