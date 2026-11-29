@@ -64,7 +64,6 @@ export function statsHtml(data) {
   const today = days.at(-1)?.n || 0;
   const label = `Visitas por día en las dos últimas semanas: ${num(total)} en total, ${num(today)} hoy.`;
   return `<div class="su-stats-panel">
-    ${data?.created ? '<p class="su-stats-note">Clave guardada. Este móvil la recordará.</p>' : ''}
     <div class="su-online"><span class="su-online-dot" aria-hidden="true"></span><span class="su-online-n">${num(data?.online)}</span>
       <span class="su-online-label">en línea ahora</span></div>
     <figure class="su-days" role="img" aria-label="${label}">
@@ -73,26 +72,7 @@ export function statsHtml(data) {
     </figure>
     ${listHtml('Pantallas', data?.screens || [], screenName)}
     ${listHtml('Países', data?.countries || [], countryName)}
-    <button type="button" class="btn btn-quiet btn-wide" data-su-change>Cambiar la clave</button>
   </div>`;
 }
-
-export function formHtml({ setup, wrong }) {
-  const title = setup ? 'Elige una clave para ver tus estadísticas' : 'Escribe tu clave';
-  const note = setup ? 'Al menos 10 caracteres. Solo tú la sabrás.' : wrong ? 'Esa clave no es.' : '';
-  return `<form class="su-stats-form" data-form="login" data-setup="${setup ? 1 : 0}">
-    <label for="su-pass">${title}</label>
-    <input id="su-pass" type="password" autocomplete="${setup ? 'new-password' : 'current-password'}" required maxlength="200">
-    <p class="su-stats-note">${note}</p>
-    <button type="submit" class="btn btn-primary btn-wide">${setup ? 'Guardar y ver' : 'Ver'}</button>
-  </form>`;
-}
-
-export const changeHtml = () => `<form class="su-stats-form" data-form="change">
-    <label for="su-new-pass">Nueva clave</label>
-    <input id="su-new-pass" type="password" autocomplete="new-password" required maxlength="200">
-    <p class="su-stats-note">Al menos 10 caracteres.</p>
-    <button type="submit" class="btn btn-primary btn-wide">Cambiar</button>
-  </form>`;
 
 export const messageHtml = (text) => `<p class="su-stats-msg">${esc(text)}</p>`;

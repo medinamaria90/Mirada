@@ -336,7 +336,7 @@ con los textos curados de `tools/catalog_data.py` cruzados por `tools/ids_antigu
   visto todas las obras de nivel 1** (`engine/levels.js`; `progress.artists[id].works`) **y ≥ 75 %** en la ronda (más la regla de
   preguntas propias). Niveles «a fondo»: `planStage(index, id, seed, { level })`, una ronda por etapa que se desbloquea al
   dominar el básico y el nivel anterior; su estado en `progress.deep['pintor:nivel']`; no tocan la parada del camino. Rangos:
-  `engine/ranks.js` (8 rangos, XP + «a fondo»; `progress.rank` guarda el más alto). Pintores de rama: la misma ronda (`before` =
+  `engine/ranks.js` (8 rangos, XP + «a fondo»; `progress.rank` guarda el más alto; escala recalibrada el 29/11, `progress.rankScale` y `state/rank-scale.js`). Pintores de rama: la misma ronda (`before` =
   los anteriores de su rama). Anti-trampa intacto (bots ≤ 5 %, descarte ≤ 25 %); la prueba de «dificultad justa» pasa a 60–80 %.
 - **Estado v7** (`state/schema.js`): obras `a<N>` → `w<QID>` (`state/legacy-ids.js`, generado), lo sin equivalente se pierde;
   `deep: {}` y `rank: 0` nuevos; se descarta la ronda en curso.
@@ -502,11 +502,9 @@ configurarse):
     upsert (tabla `counts`), no una fila por evento; `sessions(id, seen)` para «en línea» (vistas en los últimos
     2 min). Limpieza en 1 de cada 50 avisos: sesiones de más de 6 h y contadores de más de 400 días. CORS solo para
     `https://sfumato.dibulios.com` (`worker/lib/cors.js`).
-  - `POST /api/stats { clave }` → visitas por día (14 días, hora de España), pantallas y países de ese tramo, en línea
-    ahora. Clave por confianza en el primer uso: si no hay huella, la primera válida (≥ 10 caracteres) se guarda
-    (PBKDF2-SHA-256, sal aleatoria, 20.000 iteraciones, en `config`); después se exige. 8 fallos en una hora frenan con
-    429. `POST /api/clave { actual, nueva }` la cambia. La app la recuerda en `localStorage` (`mirada.su.clave`).
-  - Esquema en `worker/lib/schema.js`. Si María olvida la clave: borrar la fila `config.k = 'clave'` con el conector.
+  - `POST /api/stats` → visitas por día (14 días, hora de España), pantallas y países de ese tramo, en línea ahora. Sin
+    clave (decisión de María, 29/11): son agregados sin nada personal; el panel solo se ve en el modo superusuario.
+  - Esquema en `worker/lib/schema.js` (tablas `counts` y `sessions`).
   - **Desplegar el Worker** (no se publica con el push): empaquetar `worker/index.js` en un solo módulo (esbuild, o
     `npx wrangler deploy --dry-run --outdir <carpeta>` desde `worker/`) y subirlo con el conector de Cloudflare
     (`PUT /accounts/{id}/workers/scripts/sfumato-stats`, binding D1 `STATS`); con un token, `npx wrangler deploy` desde

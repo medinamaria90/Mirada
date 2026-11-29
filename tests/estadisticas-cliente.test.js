@@ -10,8 +10,8 @@ import { corsHeaders } from '../worker/lib/cors.js';
 import { handle } from '../worker/index.js';
 import { SCHEMA_SQL } from '../worker/lib/schema.js';
 import { fakeD1 } from './lib/d1-sqlite.js';
-import { fetchStats, changePass } from '../app/js/ui/su-stats.js';
-import { statsHtml, chartSvg, countryName, formHtml } from '../app/js/ui/su-stats-panel.js';
+import { fetchStats, STATS_PATH } from '../app/js/ui/su-stats.js';
+import { statsHtml, chartSvg, countryName } from '../app/js/ui/su-stats-panel.js';
 
 test('solo cuenta en el sitio publicado, con navegador de persona y sin «no rastrear»', () => {
   assert.equal(canCount({ hostname: 'sfumato.dibulios.com' }), true);
@@ -76,12 +76,13 @@ test('Worker: CORS solo para la app, comprobación previa, rutas y avisos de pun
   const ping = await handle(req('POST', '/api/ping', { body: '{"s":"abcdefghij0123456789","t":"v","p":"home"}' }), env);
   assert.equal(ping.status, 204);
   assert.equal(ping.headers.get('Access-Control-Allow-Origin'), APP);
-  const first = await handle(req('POST', '/api/stats', { body: '{"clave":"la clave de prueba"}' }), env);
+  const first = await handle(req('POST', '/api/stats', { body: '{}' }), env);
   const data = await first.json();
-  assert.equal(first.status, 200);
+  assert.equal(first.status, 200, 'sin clave');
+  assert.equal(first.headers.get('Access-Control-Allow-Origin'), APP);
   assert.equal(data.online, 1);
-  assert.equal(data.created, true);
-  assert.equal((await handle(req('POST', '/api/stats', { body: '{"clave":"otra distinta mala"}' }), env)).status, 401);
+  assert.deepEqual(Object.keys(data).sort(), ['countries', 'days', 'online', 'screens'], 'solo agregados');
+  assert.equal((await handle(req('POST', '/api/clave', { body: '{}' }), env)).status, 404, 'ya no hay cambio de clave');
   const foreign = await handle(req('POST', '/api/ping', { origin: 'https://malo.example', body: '{}' }), env);
   assert.equal(foreign.headers.get('Access-Control-Allow-Origin'), null);
   assert.equal((await handle(req('GET', '/api/stats'), env)).status, 405);
@@ -110,15 +111,15 @@ test('el service worker no toca la API (otro origen y POST): ni la guarda ni la 
   }
 });
 
-test('panel: lee las cifras y distingue primera vez, clave mala, freno y sin red', async () => {
-  const reply = (status, body) => async () => ({ status, json: async () => body });
-  assert.deepEqual(await fetchStats('x', reply(200, { online: 1 })), { kind: 'ok', data: { online: 1 } });
-  assert.equal((await fetchStats('', reply(401, { setup: true }))).kind, 'setup');
-  assert.equal((await fetchStats('x', reply(401, { setup: false }))).kind, 'wrong');
-  assert.equal((await fetchStats('x', reply(429, {}))).kind, 'wait');
-  assert.equal((await fetchStats('x', async () => { throw new TypeError('offline'); })).kind, 'offline');
-  assert.equal(await changePass('a', 'b', reply(200, { ok: true })), 'ok');
-  assert.equal(await changePass('a', 'b', async () => { throw new TypeError('offline'); }), 'error');
+test('panel: lee las cifras sin pedir nada; error o sin red → aviso', async () => {
+  const calls = [];
+  const reply = (status, body) => async (url, init) => { calls.push([url, init]); return { status, json: async () => body }; };
+  assert.deepEqual(await fetchStats(reply(200, { online: 1 })), { kind: 'ok', data: { online: 1 } });
+  assert.equal(calls[0][0], apiUrl(STATS_PATH));
+  assert.equal(calls[0][1].body, '{}', 'sin clave');
+  assert.equal(calls[0][1].credentials, 'omit');
+  assert.equal((await fetchStats(reply(500, {}))).kind, 'offline');
+  assert.equal((await fetchStats(async () => { throw new TypeError('offline'); })).kind, 'offline');
 });
 
 test('panel: en línea ahora, 14 barras, pantallas y países en español', () => {
@@ -130,8 +131,7 @@ test('panel: en línea ahora, 14 barras, pantallas y países en español', () =>
   assert.match(html, /España/);
   assert.match(html, /Desconocido/);
   assert.equal(countryName('FR'), 'Francia');
-  assert.match(formHtml({ setup: true }), /Elige una clave/);
-  assert.match(formHtml({ setup: false, wrong: true }), /Esa clave no es/);
+  assert.doesNotMatch(html, /clave/i);
 });
 
 test('Web Analytics: guion oficial diferido, con su token, una sola vez', () => {

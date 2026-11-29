@@ -528,8 +528,8 @@ Sitio del botón «Repasar»: lo decidió el evaluador independiente comparando 
 
 - **Estadísticas en Superusuario** (`app/js/ui/su-stats.js`): contador propio en el Worker `sfumato-stats` + D1
   (`https://sfumato-api.dibulios.com`, SPEC §6 bis; el Worker se sube con el conector, no con el push).
-  La primera vez que María abre «Estadísticas» elige su clave; si la olvida, borrar la fila `clave` de la tabla
-  `config` de la base D1 `sfumato-stats` con el conector y vuelve a elegir. Web Analytics de Cloudflare queda como
+  Solo se ve en el modo superusuario (5 toques en el título de Ajustes y código 1612) y abre sin clave (decisión de
+  María, 29/11: son agregados sin nada personal). Web Analytics de Cloudflare queda como
   panel de referencia en su cuenta. GoatCounter quitado (nunca se configuró).
 
 - La **música** la han validado pruebas automáticas (no satura, armonía correcta) pero nadie la ha

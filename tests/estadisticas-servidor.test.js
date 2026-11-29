@@ -1,14 +1,11 @@
-// Contador propio (worker/): validación de avisos, agregados en D1 (sobre SQLite), «en línea ahora», limpieza y la
-// clave del panel (huella PBKDF2, confianza en el primer uso, freno de intentos).
+// Contador propio (worker/): validación de avisos, agregados en D1 (sobre SQLite), «en línea ahora» y limpieza.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   parsePing, cleanCountry, dayKey, lastDays, fillDays, topList, ONLINE_WINDOW_MS, SESSION_KEEP_MS, CHART_DAYS,
 } from '../worker/lib/stats-core.js';
-import { recordPing, readStats, getPassHash, MAX_FAILS } from '../worker/lib/stats-db.js';
-import { hashPass, verifyPass, validPass } from '../worker/lib/pass.js';
-import { checkPass } from '../worker/lib/auth.js';
+import { recordPing, readStats } from '../worker/lib/stats-db.js';
 import { SCHEMA_SQL } from '../worker/lib/schema.js';
 import { SCREEN_LABELS } from '../app/js/stats-screens.js';
 import { fakeD1 } from './lib/d1-sqlite.js';
@@ -78,29 +75,4 @@ test('D1: «en línea ahora» olvida a quien lleva más de 2 minutos sin latido;
   assert.equal((await readStats(db, NOON + ONLINE_WINDOW_MS + 1000)).online, 1);
   await recordPing(db, { session: S2, beat: true, screen: '' }, 'ES', NOON + SESSION_KEEP_MS + 10, always);
   assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM sessions').get().n, 1);
-});
-
-test('clave: huella PBKDF2 con sal; casa la buena, no la mala ni una huella rota', async () => {
-  const h = await hashPass('una clave larga', { iterations: 1000 });
-  assert.match(h, /^pbkdf2-sha256\$1000\$[A-Za-z0-9+/=]+\$[A-Za-z0-9+/=]+$/);
-  assert.ok(!h.includes('una clave larga'));
-  assert.notEqual(h, await hashPass('una clave larga', { iterations: 1000 }), 'sal distinta cada vez');
-  assert.equal(await verifyPass('una clave larga', h), true);
-  assert.equal(await verifyPass('otra clave larga', h), false);
-  for (const bad of ['', 'x$y', 'pbkdf2-sha256$0$aa$bb', 'pbkdf2-sha256$10$%%$bb']) assert.equal(await verifyPass('una clave larga', bad), false);
-  assert.equal(validPass('corta'), false);
-  assert.equal(validPass('suficientemente'), true);
-});
-
-test('clave: la primera válida se queda; después se exige; muchos fallos frenan', async () => {
-  const db = fakeD1(SCHEMA_SQL);
-  assert.deepEqual(await checkPass(db, '', NOON), { ok: false, status: 401, body: { setup: true } });
-  assert.equal((await checkPass(db, 'corta', NOON)).body.setup, true);
-  assert.deepEqual(await checkPass(db, 'la clave de maría', NOON), { ok: true, created: true });
-  assert.match(await getPassHash(db), /^pbkdf2-sha256\$/);
-  assert.deepEqual(await checkPass(db, 'la clave de maría', NOON), { ok: true, created: false });
-  assert.deepEqual(await checkPass(db, '', NOON), { ok: false, status: 401, body: { setup: false } });
-  for (let i = 0; i < MAX_FAILS; i++) assert.equal((await checkPass(db, `intruso número ${i}`, NOON)).status, 401);
-  assert.equal((await checkPass(db, 'la clave de maría', NOON)).status, 429, 'frenado aunque acierte');
-  assert.equal((await checkPass(db, 'la clave de maría', NOON + 61 * 60 * 1000)).ok, true, 'pasada la hora, vuelve');
 });

@@ -7,6 +7,8 @@ import { emptyRoster } from '../engine/roster.js';
 import { migrateLevelOrder, LEVEL_ORDER } from './level-order.js';
 import { migrateMovedWorks } from './moved-works.js';
 import { migratePassRule, PASS_RULE } from './pass-rule.js';
+import { migrateRankScale } from './rank-scale.js';
+import { RANK_SCALE } from '../engine/ranks.js';
 
 export const SCHEMA_VERSION = 11;
 
@@ -52,8 +54,8 @@ export function defaultState() {
     onboarded: false,
     // roster: pintores conocidos del camino y ramas (engine/roster.js); en una partida nueva, todos.
     // levelOrder: niveles «a fondo» ya numerados por importancia (state/level-order.js). passRule: aprobar abre el siguiente
-    // nivel (state/pass-rule.js).
-    progress: { ...emptyProgress(), roster: emptyRoster('new'), levelOrder: LEVEL_ORDER, passRule: PASS_RULE },
+    // nivel (state/pass-rule.js). rankScale: escala de los rangos con la que se guardó el rango (state/rank-scale.js).
+    progress: { ...emptyProgress(), roster: emptyRoster('new'), levelOrder: LEVEL_ORDER, passRule: PASS_RULE, rankScale: RANK_SCALE },
     settings: { music: true, sfx: true, volume: 0.6, reducedMotion: false, dailyGoal: DEFAULT_GOAL, theme: DEFAULT_THEME, name: '', avatar: '' },
     // Ronda en curso para retomarla al volver ({} = ninguna). Ver state/session.js.
     session: {},
@@ -214,7 +216,8 @@ export function migrate(raw, migrations = MIGRATIONS, target = SCHEMA_VERSION, d
   // Sin versión nueva, por lo mismo que la portada de abajo.
   // Aprobar abre el siguiente nivel (28/11): lo aprobado con cuadros sin ver pasa a superado. Igual, sin versión nueva.
   // Y las obras que cambian de id (state/moved-works.js).
-  const out = mergeDefaults(defaults, migrateMovedWorks(migratePassRule(migrateLevelOrder(data))));
+  // Rangos recalibrados (29/11): el rango guardado se recalcula con la escala nueva (state/rank-scale.js).
+  const out = mergeDefaults(defaults, migrateRankScale(migrateMovedWorks(migratePassRule(migrateLevelOrder(data)))));
   // Lo que llegue sin pasar por la interfaz (estado importado o editado a mano) también se limpia.
   if (isPlain(out.settings)) {
     out.settings.name = normalizeName(out.settings.name);

@@ -1,8 +1,8 @@
-// Datos del perfil que no necesitan DOM: avance al siguiente rango, cuadro de la tarjeta y avatar, metal
+// Datos del perfil que no necesitan DOM: avance al siguiente rango, época a medias, cuadro de la tarjeta y avatar, metal
 // de los logros, inicial del avatar y último resultado del test. Puro.
 
 import { artKey } from './srs.js';
-import { STREAK_MEDALS } from './progress.js';
+import { STREAK_MEDALS, gateSteps, stepStatus } from './progress.js';
 import { testLevelName } from '../test/resultado.js';
 import { rankConditions, fmtXp } from './rank-goals.js';
 
@@ -135,4 +135,17 @@ export function parseLastTest(raw) {
   const date = typeof v.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.date) ? v.date : '';
   const grid = typeof v.grid === 'string' && /^[🟩🟨⬜]{1,8}$/u.test(v.grid) ? v.grid : '';
   return { correct: v.correct, asked: v.asked, level: testLevelName(v.level), percentile: pct, date, grid };
+}
+
+// Época a medias del camino: la primera sin terminar (sin su medalla) con alguna parada ya superada, con cuántas lleva de
+// cuántas: { id, name, done, total }, o null si no hay ninguna empezada. Para que «Épocas 0/9» no parezca que no se ha
+// hecho nada con el Renacimiento casi acabado.
+export function eraInProgress(progress, index) {
+  for (const m of index.visibleMovements) {
+    if (progress.medals?.[`movement-${m.id}`]) continue;
+    const steps = gateSteps(progress, index.stepsOf(m.id));
+    const done = steps.filter((s) => stepStatus(progress, index, s) === 'mastered').length;
+    if (done && done < steps.length) return { id: m.id, name: m.name, done, total: steps.length };
+  }
+  return null;
 }

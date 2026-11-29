@@ -170,8 +170,8 @@ test('rango: una sola acción recomendada, el nivel que cuenta para más condici
   p.xp = 2325;
   const conds = rankConditions(oficial, { xp: 2325, deep: 1, eras: 1, grand: [1], complete: 0 });
   const focus = rankFocus(p, real, oficial, conds);
-  assert.equal(real.artist(focus.choice.artistId).category, 'gran-maestro', 'el nivel 2 de un gran maestro suma a dos condiciones');
-  assert.deepEqual(focus.keys.sort(), ['deep', 'grand']);
+  assert.equal(real.artist(focus.choice.artistId).category, 'gran-maestro', 'el nivel 2 de un gran maestro suma a más condiciones');
+  assert.deepEqual(focus.keys.sort(), ['deep', 'eras', 'grand'], 'y, sin ninguna época «a fondo», también a la de épocas');
   // Con solo XP pendiente, «Jugar».
   const onlyXp = rankFocus(p, real, oficial, rankConditions(oficial, { xp: 100, deep: 9, eras: 9, grand: [9], complete: 9 }));
   assert.deepEqual([onlyXp.key, onlyXp.choice], ['xp', null]);
