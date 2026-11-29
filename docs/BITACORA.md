@@ -570,3 +570,34 @@ general en `tests/itinerario.test.js`.
   momento durante 30 s (con la red colgada la app instalada arranca en ~3 s; antes, nunca).
 - Producción pasa a GitHub Pages (`github-pages.yml`); CNAME `sfumato` → `medinamaria90.github.io`. Cloudflare Pages se
   queda sin construcciones automáticas, reservado para la API de estadísticas.
+
+## 29/11 · Rangos más lentos y atados al contenido
+
+- **Fallo que vio María:** con una hora de juego y el Renacimiento casi acabado ya era «Oficial de taller» (rango 4 de 8).
+- **Ritmo de referencia** (motor real, `xpForAnswer`): una ronda de 10 preguntas con el 80 % de aciertos da ~150 puntos (90 %:
+  ~180). Jugador típico de 10 minutos al día ≈ 3-4 rondas ≈ **500 puntos al día** (`XP_PER_DAY`). El Renacimiento solo
+  (9 paradas y sus niveles) lleva unos 10 días a ese ritmo. Todo el camino (64 paradas y ~120 niveles «a fondo»), 5-6 meses.
+- **Escala nueva** (`engine/ranks.js`; «a fondo en N épocas» = épocas con algún nivel «a fondo» superado):
+
+  | Rango | Pide | Tiempo estimado |
+  |---|---|---|
+  | 1 Curioso | — | al empezar |
+  | 2 Aficionado | 300 puntos | la primera sesión |
+  | 3 Copista | 4.000 puntos · «a fondo» en 2 épocas | ~10 días (acabado el Renacimiento) |
+  | 4 Oficial de taller | 9.000 · 6 niveles «a fondo» · 3 épocas · nivel 2 de un gran maestro | ~3 semanas |
+  | 5 Conocedor | 20.000 · 15 niveles · 5 épocas · nivel 3 de 3 grandes maestros | ~1 mes y medio |
+  | 6 Conservador | 35.000 · 35 niveles · 7 épocas · 2 grandes maestros completos | ~2 meses y medio |
+  | 7 Comisario | 55.000 · 60 niveles · las 9 épocas · 5 grandes maestros completos | ~4 meses |
+  | 8 Gran maestro | 80.000 · 90 niveles · las 9 épocas · 10 grandes maestros completos | ~6 meses |
+
+- Con solo el Renacimiento (aunque sea todo «a fondo») se queda en Aficionado. María (4.327 puntos, el Renacimiento «a fondo»,
+  10 pintores) pasa de Oficial de taller a **Aficionado**; le falta «a fondo» en una segunda época para Copista.
+- La guía pedía «rango 4 en una semana», pero con el motor real una semana de 10 minutos no acaba ni el Renacimiento; se
+  ha preferido que el Renacimiento solo deje en el rango 2, que es lo que María echó de menos.
+- **Recalcular:** `progress.rank` guardaba el más alto alcanzado y nunca bajaba. `state/rank-scale.js` (al cargar, sin versión
+  nueva, con la marca `progress.rankScale`) lo pone a 0 y el rango vuelve a salir del progreso real, aunque baje (aún no hay
+  usuarios). Para que eso no dispare un «¡Ya eres Aficionado!» falso en la ronda siguiente, `settleRank` (finish y Cuadro del
+  día) solo celebra si el rango supera el que ya daba el progreso de antes de la ronda.
+- **Perfil, «Épocas 0/9»:** si hay una época a medias, una barra fina bajo «Épocas» con lo que lleva (y en voz: «Renacimiento:
+  8 de 9 paradas»). El número sigue contando solo las terminadas.
+- Pruebas en `tests/rangos.test.js`.
