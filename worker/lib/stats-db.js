@@ -1,17 +1,12 @@
 // Acceso a la base D1 del contador (binding STATS). Tablas (creadas una vez, ver docs/SPEC.md §Estadísticas):
 //   counts(day, kind, key, n)  contadores agregados por día: visitas, pantallas y países (nada por persona)
 //   sessions(id, seen)         sesiones de pestaña (id al azar, sin datos personales) para «en línea ahora»
-//   config(k, v)               huella de la clave del panel y freno de intentos fallidos
 
 import {
   KIND_VISIT, KIND_SCREEN, KIND_COUNTRY, ONLINE_WINDOW_MS, SESSION_KEEP_MS, KEEP_DAYS, CHART_DAYS, CLEANUP_ONE_IN,
   dayKey, lastDays, fillDays, topList,
 } from './stats-core.js';
 
-const PASS_KEY = 'clave';
-const FAILS_KEY = 'fallos';
-export const MAX_FAILS = 8; // intentos fallidos de clave por ventana
-export const FAILS_WINDOW_MS = 60 * 60 * 1000;
 const DAY_MS = 86400000;
 
 const bump = (db, day, kind, key) => db.prepare(
@@ -51,32 +46,4 @@ export async function readStats(db, now = Date.now()) {
     screens: topList(screens.results),
     countries: topList(countries.results),
   };
-}
-
-export async function getPassHash(db) {
-  return (await db.prepare('SELECT v FROM config WHERE k = ?1').bind(PASS_KEY).first('v')) || '';
-}
-
-/** Guarda la huella. Con `onlyIfMissing`, solo si aún no hay ninguna (la primera vez gana quien llega antes). */
-export async function setPassHash(db, hash, { onlyIfMissing = false } = {}) {
-  const sql = onlyIfMissing
-    ? 'INSERT OR IGNORE INTO config (k, v) VALUES (?1, ?2)'
-    : 'INSERT INTO config (k, v) VALUES (?1, ?2) ON CONFLICT (k) DO UPDATE SET v = excluded.v';
-  const r = await db.prepare(sql).bind(PASS_KEY, hash).run();
-  return Boolean(r.meta?.changes);
-}
-
-/** Freno: ¿quedan intentos en esta ventana? Valor «<fallos>|<inicio de la ventana en ms>». */
-export async function tooManyFails(db, now = Date.now()) {
-  const v = (await db.prepare('SELECT v FROM config WHERE k = ?1').bind(FAILS_KEY).first('v')) || '';
-  const [count, start] = v.split('|').map(Number);
-  return now - (start || 0) < FAILS_WINDOW_MS && (count || 0) >= MAX_FAILS;
-}
-
-export async function noteFail(db, now = Date.now()) {
-  const v = (await db.prepare('SELECT v FROM config WHERE k = ?1').bind(FAILS_KEY).first('v')) || '';
-  const [count, start] = v.split('|').map(Number);
-  const fresh = !start || now - start >= FAILS_WINDOW_MS;
-  const next = fresh ? `1|${now}` : `${(count || 0) + 1}|${start}`;
-  await db.prepare('INSERT INTO config (k, v) VALUES (?1, ?2) ON CONFLICT (k) DO UPDATE SET v = excluded.v').bind(FAILS_KEY, next).run();
 }

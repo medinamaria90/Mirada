@@ -12,9 +12,8 @@
   display: grid; gap: var(--su-gap); padding: var(--su-pad);
 }
 .su-stats-box[hidden] { display: none; }
-.su-stats-panel, .su-stats-form { display: grid; gap: var(--su-gap); }
+.su-stats-panel { display: grid; gap: var(--su-gap); }
 .su-stats-msg, .su-empty { margin: 0; color: var(--ink-2); font-size: .95rem; }
-.su-stats-note { margin: 0; min-height: 1em; color: var(--ink-2); font-size: .9rem; }
 
 .su-online { display: flex; align-items: baseline; gap: .55rem; }
 .su-online-dot { align-self: center; width: var(--su-dot); height: var(--su-dot); border-radius: var(--radius-pill); background: var(--ok); box-shadow: 0 0 0 4px var(--ok-soft); }
@@ -39,6 +38,3 @@
 .su-list-bar { grid-column: 1 / -1; height: var(--su-list-bar-h); border-radius: var(--radius-pill); background: var(--brand-soft);
   background-image: linear-gradient(var(--su-bar-fill), var(--su-bar-fill)); background-repeat: no-repeat; background-size: calc(var(--su-share) * 100%) 100%; }
 
-.su-stats-form label { font-weight: 600; color: var(--ink); }
-.su-stats-form input { min-height: var(--hit, 48px); padding: 0 .9rem; border-radius: var(--radius-sm); border: 1.5px solid var(--line-2); background: var(--surface); color: var(--ink); font: 500 1rem var(--font); }
-.su-stats-form input:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 2px; }
