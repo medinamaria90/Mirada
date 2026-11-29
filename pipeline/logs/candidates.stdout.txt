@@ -1,6 +1,4 @@
-ya     duccio             62 candidatas
-ya     giotto             57 candidatas
-repito simone-martini     faltan datos de forzadas: Q3119488 Q3276413
-ok     simone-martini     Q221043      43 candidatas; de las 80 primeras, 37 con imagen >=1200px
-ya     fra-angelico       194 candidatas
-fin 2026-11-27 01:22:28
+ok     villalpando        Q674866      23 candidatas; de las 80 primeras, 17 con imagen >=1200px
+ok     perez-holguin      Q9031305      5 candidatas; de las 80 primeras, 4 con imagen >=1200px
+ok     cabrera            Q527206      31 candidatas; de las 80 primeras, 21 con imagen >=1200px
+fin 2026-11-29 09:35:58

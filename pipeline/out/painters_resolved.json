@@ -241,7 +241,13 @@
  },
  {
   "id": "grunewald",
-  "qid": null
+  "qid": "Q154338",
+  "es": "Matthias Grünewald",
+  "en": "Matthias Grünewald",
+  "nacimiento": 1480,
+  "muerte": 1528,
+  "sitelinks": 52,
+  "ok": false
  },
  {
   "id": "miguel-angel",
@@ -360,7 +366,7 @@
   "en": "Jacopo Tintoretto",
   "nacimiento": 1519,
   "muerte": 1594,
-  "sitelinks": 85,
+  "sitelinks": 86,
   "ok": true
  },
  {
@@ -650,7 +656,7 @@
   "en": "Johannes Vermeer",
   "nacimiento": 1632,
   "muerte": 1675,
-  "sitelinks": 116,
+  "sitelinks": 117,
   "ok": true
  },
  {
@@ -661,6 +667,36 @@
   "nacimiento": 1642,
   "muerte": 1693,
   "sitelinks": 20,
+  "ok": true
+ },
+ {
+  "id": "villalpando",
+  "qid": "Q674866",
+  "es": "Cristóbal de Villalpando",
+  "en": "Cristóbal de Villalpando",
+  "nacimiento": 1669,
+  "muerte": 1714,
+  "sitelinks": 6,
+  "ok": false
+ },
+ {
+  "id": "perez-holguin",
+  "qid": "Q9031305",
+  "es": "Melchor Pérez de Holguín",
+  "en": "Melchor Pérez de Holguín",
+  "nacimiento": 1660,
+  "muerte": 1732,
+  "sitelinks": 4,
+  "ok": true
+ },
+ {
+  "id": "cabrera",
+  "qid": "Q527206",
+  "es": "Miguel Cabrera",
+  "en": "Miguel Cabrera",
+  "nacimiento": 1695,
+  "muerte": 1768,
+  "sitelinks": 12,
   "ok": true
  },
  {
@@ -911,7 +947,7 @@
   "nacimiento": 1780,
   "muerte": 1857,
   "sitelinks": 31,
-  "ok": true
+  "ok": false
  },
  {
   "id": "ingres",

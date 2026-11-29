@@ -1,4 +1,14 @@
-selección 1468, ya bajadas 1466, pendientes 2; este lote 2
-ok   w18572287   arcimboldo       1306x1600 533KB  Otoño
-ok   w23009844   sofonisba        1377x1600 309KB  Autorretrato con caballete
-lote: 2/2 bien; quedan 0
+selección 1480, ya bajadas 1468, pendientes 12; este lote 12
+ok   w17995375   villalpando      1122x1600 344KB  La Dolorosa
+ok   w28801658   villalpando      1000x1600 339KB  Los desposorios de la Virgen y san José
+ok   w34261771   villalpando      1002x1600 332KB  Moisés y la serpiente de bronce
+ok   w18684187   villalpando      972x1600 244KB  La Anunciación
+ok   w76754240   perez-holguin    1600x669 265KB  Entrada del arzobispo virrey Morcillo en Potosí
+ok   w105611650  perez-holguin    708x1000 83KB  San Pedro de Alcántara y santa Teresa
+ok   w104413131  perez-holguin    980x1600 331KB  San Cristóbal
+ok   w79136024   perez-holguin    1297x1600 428KB  La Virgen del Rosario
+ok   w18688203   cabrera          1600x1535 434KB  La Virgen del Apocalipsis
+ok   w28796927   cabrera          1229x1600 507KB  Doña María de la Luz Padilla y Cervantes
+ok   w137668886  cabrera          890x1235 277KB  Retrato de sor Juana Inés de la Cruz
+ok   w18688201   cabrera          1059x1447 203KB  La Divina Pastora
+lote: 12/12 bien; quedan 0

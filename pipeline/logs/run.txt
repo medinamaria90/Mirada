@@ -1,37 +1,51 @@
-inicio Sat Nov 28 18:45:47 UTC 2026
-== seleccionar sofonisba arcimboldo 18:45:47
-sofonisba          invit    43    28    3/3   n1=3   | sin imagen apta:11, sin título:2, duplicado/versión:2, excluida:1, varios autores:1
-TOTAL 11 obras de 175 pintores
-por país: Italia 11
-títulos por fuente: {'traducido': 198, 'wikidata-es': 1103, 'revisar-idioma': 1, 'manual': 31, 'traducir': 135}
-102M	.git
+inicio Sun Nov 29 09:33:50 UTC 2026
+== resolve  09:33:50
+ok    malevich           Q130777    Kazimir Malévich / Kazimir Malevich (1879-1935) sl=85
+ok    modigliani         Q120993    Amedeo Modigliani / Amedeo Modigliani (1884-1920) sl=88
+ok    juan-gris          Q151152    Juan Gris / Juan Gris (1887-1927) sl=63
+ok    schiele            Q44032     Egon Schiele / Egon Schiele (1890-1918) sl=74
+total 179 resueltos 179
+104M	.git
 3.7M	catalogo
-== fichas  18:45:49
-selección 1468, con ficha 1466, este lote 2
-ok lote 1: 2 fichas (1810 en total)
-fin: 1810 fichas; con museo 1752, con ciudad 1737, con técnica 1717, con medidas 1712, en España 371
-102M	.git
+== candidates villalpando perez-holguin cabrera 09:35:48
+ok     perez-holguin      Q9031305      5 candidatas; de las 80 primeras, 4 con imagen >=1200px
+ok     cabrera            Q527206      31 candidatas; de las 80 primeras, 21 con imagen >=1200px
+fin 2026-11-29 09:35:58
+104M	.git
 3.7M	catalogo
-== reconciliar  18:45:54
-reconciliar: 1808 imágenes en releases, 1808 en img_meta, quitadas 0 que no estaban subidas
-103M	.git
+== seleccionar villalpando perez-holguin cabrera 09:36:02
+cabrera            invit    31    19    4/3   n1=4   | sin imagen apta:10, proporción ≠ medidas:1, fecha fuera de vida:1, duplicado/versión:1
+TOTAL 12 obras de 178 pintores
+por país: México 8, Bolivia 4
+títulos por fuente: {'wikidata-es': 1108, 'manual': 35, 'traducido': 201, 'revisar-idioma': 1, 'traducir': 135}
+104M	.git
 3.7M	catalogo
-== download 1 150 18:46:01
-selección 1468, ya bajadas 1466, pendientes 2; este lote 2
-ok   w18572287   arcimboldo       1306x1600 533KB  Otoño
-ok   w23009844   sofonisba        1377x1600 309KB  Autorretrato con caballete
-lote: 2/2 bien; quedan 0
-subidas 2 imágenes a la release catalogo-img-2
-build: 1468 obras (1468 con imagen, 1468 con ficha), 175 pintores, 40 españoles; por movimiento: renacimiento 20, manierismo-y-norte 16, barroco 24, rococo-neoclasicismo 18, romanticismo 14, realismo 26, impresionismo 19, postimpresionismo 8, simbolismo-modernismo 19, gotico 6, ukiyo-e 5
+== fichas  09:36:03
+selección 1480, con ficha 1468, este lote 12
+ok lote 1: 12 fichas (1822 en total)
+fin: 1822 fichas; con museo 1764, con ciudad 1749, con técnica 1728, con medidas 1721, en España 372
+104M	.git
+3.7M	catalogo
+== reconciliar  09:36:09
+reconciliar: 1810 imágenes en releases, 1810 en img_meta, quitadas 0 que no estaban subidas
+104M	.git
+3.7M	catalogo
+== download 1 150 09:36:14
+ok   w28796927   cabrera          1229x1600 507KB  Doña María de la Luz Padilla y Cervantes
+ok   w137668886  cabrera          890x1235 277KB  Retrato de sor Juana Inés de la Cruz
+ok   w18688201   cabrera          1059x1447 203KB  La Divina Pastora
+lote: 12/12 bien; quedan 0
+subidas 12 imágenes a la release catalogo-img-2
+build: 1480 obras (1480 con imagen, 1480 con ficha), 178 pintores, 40 españoles; por movimiento: renacimiento 20, manierismo-y-norte 16, barroco 27, rococo-neoclasicismo 18, romanticismo 14, realismo 26, impresionismo 19, postimpresionismo 8, simbolismo-modernismo 19, gotico 6, ukiyo-e 5
 download rc=3
-103M	.git
+105M	.git
 3.7M	catalogo
-== build  18:46:10
-build: 1468 obras (1468 con imagen, 1468 con ficha), 175 pintores, 40 españoles; por movimiento: renacimiento 20, manierismo-y-norte 16, barroco 24, rococo-neoclasicismo 18, romanticismo 14, realismo 26, impresionismo 19, postimpresionismo 8, simbolismo-modernismo 19, gotico 6, ukiyo-e 5
-104M	.git
+== build  09:36:36
+build: 1480 obras (1480 con imagen, 1480 con ficha), 178 pintores, 40 españoles; por movimiento: renacimiento 20, manierismo-y-norte 16, barroco 27, rococo-neoclasicismo 18, romanticismo 14, realismo 26, impresionismo 19, postimpresionismo 8, simbolismo-modernismo 19, gotico 6, ukiyo-e 5
+105M	.git
 3.7M	catalogo
-== validate --parcial 18:46:12
-validate: 1468 obras (1468 con imagen), 175 pintores, imágenes 0.0 MB; 0 errores, 333 avisos
+== validate --parcial 09:36:38
+validate: 1480 obras (1480 con imagen), 178 pintores, imágenes 0.0 MB; 0 errores, 337 avisos
 aviso duccio: nivel 2 «Más obras» con 4 obras (< 5: faltan candidatas)
 aviso giotto: nivel 3 «Formación y Asís» con 3 obras (< 5: faltan candidatas)
 aviso giotto: nivel 4 «Florencia y el campanile» con 4 obras (< 5: faltan candidatas)
@@ -92,17 +106,17 @@ aviso w17994180 (sanchez-coello): ficha sin dimensions
 aviso w3078569 (el-greco): ficha sin technique
 aviso w126956583 (sanchez-cotan): ficha sin museum
 aviso w2338417 (caravaggio): ficha sin dimensions
-104M	.git
+105M	.git
 3.7M	catalogo
-== pack 1200 18:46:14
-pack: 2 originales que bajar
-pack 1200px: 1468 imágenes, 335.8 MB de JPEG (media 223 KB), zip 335.9 MB, sha256 d9687a13e1fedf3f…
-obras del catálogo 1468; reutilizadas del paquete anterior 1466; sin imagen 0; con fallo 0
-paquete app-img-1200 subido a catalogo-img (321M)
-104M	.git
+== pack 1200 09:36:40
+pack: 12 originales que bajar
+pack 1200px: 1480 imágenes, 338.2 MB de JPEG (media 223 KB), zip 338.3 MB, sha256 9c0246e9145b215c…
+obras del catálogo 1480; reutilizadas del paquete anterior 1468; sin imagen 0; con fallo 0
+paquete app-img-1200 subido a catalogo-img (323M)
+105M	.git
 3.7M	catalogo
-== validate  18:46:39
-validate: 1468 obras (1468 con imagen), 175 pintores, imágenes 0.0 MB; 0 errores, 333 avisos
+== validate  09:37:22
+validate: 1480 obras (1480 con imagen), 178 pintores, imágenes 0.0 MB; 0 errores, 337 avisos
 aviso duccio: nivel 2 «Más obras» con 4 obras (< 5: faltan candidatas)
 aviso giotto: nivel 3 «Formación y Asís» con 3 obras (< 5: faltan candidatas)
 aviso giotto: nivel 4 «Florencia y el campanile» con 4 obras (< 5: faltan candidatas)
@@ -163,7 +177,7 @@ aviso w17994180 (sanchez-coello): ficha sin dimensions
 aviso w3078569 (el-greco): ficha sin technique
 aviso w126956583 (sanchez-cotan): ficha sin museum
 aviso w2338417 (caravaggio): ficha sin dimensions
-104M	.git
+105M	.git
 3.7M	catalogo
-fin Sat Nov 28 18:46:41 UTC 2026
-estado del job: success Sat Nov 28 18:46:42 UTC 2026
+fin Sun Nov 29 09:37:24 UTC 2026
+estado del job: success Sun Nov 29 09:37:26 UTC 2026

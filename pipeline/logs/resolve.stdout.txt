@@ -22,7 +22,7 @@ ok    bosco              Q130531    Jerónimo Bosch / Hieronymus Bosch (1450-151
 ok    leonardo           Q762       - / Leonardo da Vinci (1452-1519) sl=309
 ok    durero             Q5580      Alberto Durero / None (1471-1528) sl=189
 ok    cranach            Q191748    Lucas Cranach el Viejo / Lucas Cranach the Elder (1472-1553) sl=60
-FALLO grunewald          (Matthias Grünewald) candidatos=['Q154338', 'Q16932752', 'Q139509400', 'Q139247277', 'Q24052618']
+ok    grunewald          Q154338    Matthias Grünewald / Matthias Grünewald (1480-1528) sl=52  (QID dado; años no casan, revisar)
 ok    miguel-angel       Q5592      Miguel Ángel / Michelangelo (1475-1564) sl=260
 ok    giorgione          Q8459      Giorgione / Giorgione (1478-1510) sl=67
 ok    rafael             Q5597      Rafael Sanzio / Raphael (1483-1520) sl=197
@@ -34,7 +34,7 @@ ok    parmigianino       Q9348      Parmigianino / Parmigianino (1503-1540) sl=4
 ok    bronzino           Q7803      Bronzino / Bronzino (1503-1572) sl=64
 ok    juan-de-juanes     Q11287651  Juan de Juanes / Juan de Juanes (1505-1579) sl=17
 ok    morales            Q703250    Luis de Morales / Luis de Morales (1509-1586) sl=22
-ok    tintoretto         Q9319      Tintoretto / Jacopo Tintoretto (1519-1594) sl=85
+ok    tintoretto         Q9319      Tintoretto / Jacopo Tintoretto (1519-1594) sl=86
 ok    bruegel            Q43270     Pieter Brueghel el Viejo / Pieter Bruegel the Elder (1525-1569) sl=92
 ok    arcimboldo         Q7751      Giuseppe Arcimboldo / Giuseppe Arcimboldo (1527-1593) sl=66
 ok    veronese           Q9440      Paolo Veronese / Paolo Veronese (1528-1588) sl=80
@@ -63,8 +63,11 @@ ok    carreno            Q833224    Juan Carreño de Miranda / Juan Carreño de 
 ok    murillo            Q192062    Bartolomé Esteban Murillo / Bartolomé Esteban Murillo (1617-1682) sl=81
 ok    valdes-leal        Q518898    Juan de Valdés Leal / Juan de Valdés Leal (1622-1690) sl=21
 ok    steen              Q205863    Jan Havicksz Steen / Jan Steen (1626-1679) sl=54
-ok    vermeer            Q41264     Johannes Vermeer / Johannes Vermeer (1632-1675) sl=116
+ok    vermeer            Q41264     Johannes Vermeer / Johannes Vermeer (1632-1675) sl=117
 ok    claudio-coello     Q332466    Claudio Coello / Claudio Coello (1642-1693) sl=20
+ok    villalpando        Q674866    Cristóbal de Villalpando / Cristóbal de Villalpando (1669-1714) sl=6  (QID dado; años no casan, revisar)
+ok    perez-holguin      Q9031305   Melchor Pérez de Holguín / Melchor Pérez de Holguín (1660-1732) sl=4
+ok    cabrera            Q527206    Miguel Cabrera / Miguel Cabrera (1695-1768) sl=12
 ok    watteau            Q183221    Antoine Watteau / Jean-Antoine Watteau (1684-1721) sl=70
 ok    tiepolo            Q186202    Giovanni Battista Tiepolo / Giovanni Battista Tiepolo (1696-1770) sl=67
 ok    canaletto          Q182664    Canaletto / Giovanni Antonio Canal (1697-1768) sl=72
@@ -89,7 +92,7 @@ ok    vicente-lopez      Q117543    Vicente López Portaña / Vicente López Por
 ok    friedrich          Q104884    Caspar David Friedrich / Caspar David Friedrich (1774-1840) sl=92
 ok    turner             Q159758    Joseph Mallord William Turner / J. M. W. Turner (1775-1851) sl=87
 ok    constable          Q159297    John Constable / John Constable (1776-1837) sl=72
-FALLO tropinin           (Vasily Tropinin) candidatos=['Q434561']
+ok    tropinin           Q434561    Vasili Tropinin / Vasily Andreevich Tropinin (1780-1857) sl=31  (QID dado; años no casan, revisar)
 ok    ingres             Q23380     Jean Auguste Dominique Ingres / Jean-Auguste-Dominique Ingres (1780-1867) sl=133
 ok    venetsianov        Q515879    Alekséi Venetsiánov / Alexey Venetsianov (1780-1847) sl=28
 ok    gericault          Q184212    Théodore Géricault / Théodore Géricault (1791-1824) sl=71
@@ -174,4 +177,4 @@ ok    malevich           Q130777    Kazimir Malévich / Kazimir Malevich (1879-1
 ok    modigliani         Q120993    Amedeo Modigliani / Amedeo Modigliani (1884-1920) sl=88
 ok    juan-gris          Q151152    Juan Gris / Juan Gris (1887-1927) sl=63
 ok    schiele            Q44032     Egon Schiele / Egon Schiele (1890-1918) sl=74
-total 176 resueltos 174
+total 179 resueltos 179
