@@ -67,7 +67,8 @@ test('reintento al final de la ronda: el mismo cuadro con otra mecánica', () =>
 });
 
 test('pregunta extra de un fallado: al final, como reintento (no cuenta para aciertos ni dominio)', () => {
-  const plan = planStage(big, 'p13', 5);
+  // Semilla con una ronda que no enseña ya los dos fallados (con los conocidos parecidos de relleno, engine/lookalike.js).
+  const plan = planStage(big, 'p13', 2);
   const old = workOf('p11', 4);
   const p = { ...emptyProgress(), fallados: [{ id: workOf('p12', 4).id, date: '2026-11-19', times: 1, hits: 0 }, { id: old.id, date: '2026-11-10', times: 2, hits: 1 }] };
   const extra = falladoQuestion(p, big, plan.questions, 5, () => true);
@@ -93,7 +94,7 @@ test('pregunta extra de un fallado: al final, como reintento (no cuenta para aci
   assert.equal(out.progress.fallados.find((f) => f.id === old.id).times, 2, 'fallar el extra no suma otro fallo');
   assert.equal(out.progress.seen.p13, '2026-11-20');
   // La ronda guardada con el extra se puede retomar.
-  const session = makeSession({ route: 'etapa-p13', title: 'P13', kind: 'stage', plan: { kind: 'stage', seed: 5, artistId: 'p13' } },
+  const session = makeSession({ route: 'etapa-p13', title: 'P13', kind: 'stage', plan: { kind: 'stage', seed: 2, artistId: 'p13' } },
     { round: { ...createRound(plan.questions, [extra]), pos: plan.questions.length }, answers: [], xpLive: 0 }, 1000);
   const back = readSession({ session }, big, 2000);
   assert.ok(back && back.round.queue.at(-1).retry, 'la ronda con extra no se retoma');

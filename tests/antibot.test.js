@@ -18,6 +18,7 @@ import { hasMovementReview, MASTERY, stageRule, emptyProgress } from '../app/js/
 import { worksBySrs } from '../app/js/engine/review.js';
 import { BOTS, eliminator, student, attentive, roundContext, masteryProbability, probAtLeast } from './lib/antibot.js';
 import { salaCatalog } from './helpers.js';
+import { ownLookalikeOn, lookalikeGrade } from '../app/js/engine/lookalike.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const real = buildIndex(JSON.parse(readFileSync(join(here, '..', 'app', 'data', 'catalog.json'), 'utf8')));
@@ -125,9 +126,10 @@ test('«¿De qué movimiento es?» no tiene siempre la misma respuesta (ni la an
   }
 });
 
-test('preguntas del pintor de la etapa con pintores aún no aprendidos de distractor (catálogo real)', () => {
+test('preguntas del pintor de la etapa con pintores aún no aprendidos de distractor, salvo un conocido parecido (catálogo real)', () => {
   for (const step of real.steps.filter((s) => s.type === 'artist' && real.pathIndex(s.id) > 0)) {
     const learned = new Set(real.path.slice(0, real.pathIndex(step.id)).map((a) => a.id));
+    let twins = 0;
     for (let s = 1; s <= 20; s++) {
       for (const q of planStage(real, step.id, s).questions.filter((x) => x.artistId === step.id)) {
         if (q.type === 'who') {
@@ -138,9 +140,17 @@ test('preguntas del pintor de la etapa con pintores aún no aprendidos de distra
         }
         if (q.type === 'which') {
           const others = q.options.filter((o) => o.id !== q.answerId).map((o) => real.artwork(o.artworkId).artistId);
-          assert.ok(others.every((id) => !learned.has(id)), `${step.id}/${s}: «¿Cuál?» con relleno ya aprendido`);
+          const known = others.filter((id) => learned.has(id));
+          // Salvo una (engine/lookalike.js): con varios conocidos de su época, un conocido parecido en una sola «¿Cuál?».
+          if (known.length) {
+            twins += 1;
+            assert.ok(known.length === 1 && ownLookalikeOn(real, real.artist(step.id), [...learned]), `${step.id}/${s}: «¿Cuál?» con relleno ya aprendido`);
+            assert.ok(lookalikeGrade(real, real.artist(step.id), real.artist(known[0]), real.artwork(q.targetArtworkId)) > 0, `${step.id}/${s}: conocido que no se parece`);
+          }
         }
       }
+      assert.ok(twins <= 1, `${step.id}/${s}: más de una «¿Cuál?» con un conocido`);
+      twins = 0;
     }
   }
 });
