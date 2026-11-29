@@ -179,3 +179,4 @@ aviso w126956583 (sanchez-cotan): ficha sin museum
 aviso w2338417 (caravaggio): ficha sin dimensions
 105M	.git
 3.7M	catalogo
+fin Sun Nov 29 09:37:24 UTC 2026
