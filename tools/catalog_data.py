@@ -458,8 +458,8 @@ artist("perez-holguin", "Melchor Pérez de Holguín", "Pérez de Holguín", "bar
        ["santos delgados de rostro alargado", "ojos grandes y almendrados", "tonos terrosos y apagados"],
        ["zurbaran", "villalpando"])
 artist("cabrera", "Miguel Cabrera", "Cabrera", "barroco", 1695, 1768, "México", 26,
-       "Fíjate en la elegancia dulce: caras sonrosadas y telas bordadas con flores y encajes.",
-       ["caras dulces y sonrosadas", "bordados y encajes minuciosos", "colores claros y luminosos"],
+       "Fíjate en la elegancia serena: caras redondas y rosadas, y telas bordadas con flores y encajes.",
+       ["caras redondas y rosadas", "bordados y encajes minuciosos", "colores claros y luminosos"],
        ["murillo", "villalpando"])
 artist("tiepolo", "Giambattista Tiepolo", "Tiepolo", "rococo-neoclasicismo", 1696, 1770, "Italia", 6,
        "Fíjate en los cielos claros y enormes llenos de figuras que vuelan entre nubes, vistas desde abajo.",
