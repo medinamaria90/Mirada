@@ -8,6 +8,7 @@
   --pf-step-h: 6px;
   --pf-stat-icon: 44px;
   --pf-stat-h: 72px;
+  --pf-stat-bar-h: 4px;
 }
 
 /* Tarjeta común: superficie con el relieve suave de la app. */
@@ -120,6 +121,10 @@
 .pf-stat-num { font: 500 1.6rem/1 var(--font); font-variant-numeric: lining-nums tabular-nums; }
 .pf-stat-total { font-size: 1rem; color: var(--ink-2); }
 .pf-stat-label { font-size: .85rem; line-height: 1.2; color: var(--ink-2); overflow-wrap: break-word; }
+/* Época a medias: barra fina bajo «Épocas» (el número solo cuenta las terminadas). */
+.pf-stat-text:has(.pf-stat-bar) { flex: 1; }
+.pf-stat-bar { display: block; height: var(--pf-stat-bar-h); margin-top: .3rem; border-radius: var(--radius-pill); background: var(--surface-2); overflow: hidden; }
+.pf-stat-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent-ui); }
 
 /* ---------- Logros: casillas ---------- */
 .pf-medals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem .2rem; }
