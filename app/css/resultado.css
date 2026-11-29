@@ -17,6 +17,8 @@
   --res-btn2-h: 48px;
   --res-max: 640px;
   --res-art-grow: 1.7;         /* cuánto puede crecer el cuadro si sobra alto */
+  --res-note-tap: 48px;        /* objetivo táctil de «Ver niveles» y ✕ en el aviso de niveles… */
+  --res-note-h: 32px;          /* … y lo que miden dibujados */
 }
 
 .res { position: relative; display: flex; flex-direction: column; height: var(--screen-h); overflow: hidden; background: var(--bg); color: var(--ink); }
@@ -131,3 +133,21 @@ html.reduce-motion .res-title, html.reduce-motion .res-chip, html.reduce-motion 
 .res-ficha-medal .res-medal { margin-bottom: 0; }
 .res-ficha { display: inline-flex; align-items: center; gap: .3rem; min-height: 48px; padding: 0 .5rem; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
 .res-ficha-go { color: var(--ink-2); font-size: 1.1em; }
+
+/* Aviso de los niveles de un pintor (screens/result-levels.js): tarjetita discreta bajo los logros, texto con ✕ y «Ver
+   niveles» como enlace. Con ella el cuadro de arriba cede su alto para que todo siga cabiendo sin desplazarse. */
+.res.has-note { --res-art-h: clamp(96px, calc(var(--screen-h) - 35rem), 380px); }
+.res-note {
+  flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: .25rem; width: 100%;
+  margin-top: .7rem; padding: .6rem .35rem .3rem .9rem; border-radius: var(--radius-sm); background: var(--surface-2); text-align: start;
+  animation: rise .4s var(--ease) .6s both;
+}
+.res-note-text { margin: .1rem 0 0; color: var(--ink); font: 400 .92rem/1.35 var(--font); text-wrap: pretty; }
+.res-note-go, .res-note-x { position: relative; border: 0; background: none; cursor: pointer; }
+/* Dibujo compacto; el toque llega a 48 px con un ::before (como las tablillas del mapa). */
+.res-note-go::before, .res-note-x::before { content: ''; position: absolute; inset: calc((var(--res-note-tap) - var(--res-note-h)) / -2); }
+.res-note-go { grid-column: 1; justify-self: start; min-height: var(--res-note-h); margin-left: -.5rem; padding: 0 .5rem; font-size: .92rem; color: var(--brand-text); }
+.res-note-x { grid-column: 2; grid-row: 1; display: grid; place-items: center; width: var(--res-note-h); height: var(--res-note-h); margin-top: -.3rem; padding: 0; border-radius: 999px; color: var(--ink-2); }
+.res-note-x:hover { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .res-note { animation: none; } }
+html.reduce-motion .res-note { animation: none; }

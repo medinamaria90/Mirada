@@ -16,7 +16,6 @@ import { weekOf, isoWeek } from '../../engine/dates.js';
 import { addLevelRings } from '../deep-badges.js';
 import { watchStoryPrefetch } from '../story-prefetch.js';
 import { coachSeen } from '../../state/store.js';
-import { takeLevelsTour } from '../levels-tour-queue.js';
 import { allMissingEssentials, essentialStepLabel, essentialOpen } from '../../engine/essentials.js';
 import { deepRoute, stageRoute } from '../router.js';
 
@@ -117,11 +116,8 @@ export function renderHome(ctx, el) {
   stops.push(() => { scrubLeft = true; scrubStop(); });
   tagNew();
   news?.then((m) => m.tellNewPainters(ctx, el)).catch((err) => console.error(err));
-  // Guía de los niveles de un pintor, pedida desde el resultado («Ver sus niveles»): ui/levels-tour.js.
-  const levelsTour = takeLevelsTour();
-  if (levelsTour) import('../levels-tour.js').then((m) => m.runLevelsTour(ctx, el, levelsTour)).catch((err) => console.error(err));
   // Primera vez: guía de tres pasos (se retira al salir de la pantalla).
-  if (!coachSeen() && !levelsTour) {
+  if (!coachSeen()) {
     let stop = () => {};
     let left = false;
     import('../coach.js').then((m) => { if (!left) stop = m.maybeStartCoach(el); }).catch((err) => console.error(err));

@@ -26,8 +26,8 @@ import { branchAfterRound } from '../../engine/branches.js';
 import { setMapFocus, setBranchFocus } from './path-map.js';
 import { lastStep, rememberStep } from '../last-step.js';
 import { noteOffer, skipOffer } from '../../engine/deepen.js';
-import { levelsTourDue, noteLevelsTourOffer, LEVELS_TOUR_BUTTON } from '../../engine/levels-tour.js';
-import { queueLevelsTour } from '../levels-tour-queue.js';
+import { levelsTourDue, markLevelsTourDone } from '../../engine/levels-tour.js';
+import { levelsNoteHtml, levelsNoteActions } from './result-levels.js';
 
 export { extraRounds } from './result-actions.js';
 
@@ -176,12 +176,10 @@ export function renderResult(ctx, el, opts) {
   ].filter(Boolean);
   // Con tres, compartir va solo con su icono.
   if (secondary.length === 3) secondary[2].iconOnly = true;
-  // Primera vez que se aprueba el nivel 1 de un pintor del camino con varios niveles: el principal enseña sus niveles en el
-  // mapa (ui/levels-tour.js) y su «Entendido» sigue con el mismo siguiente paso.
-  const levelsTour = !inBranch && !opts.branchId && !blocked && levelsTourDue(opts.before, p, index, plan);
-  if (levelsTour) ctx.store.update((s) => ({ ...s, progress: noteLevelsTourOffer(s.progress) }));
-  const mainButton = levelsTour ? `<button class="btn btn-primary btn-wide" data-action="levels" data-primary>${LEVELS_TOUR_BUTTON}</button>`
-    : mainButtonHtml(ctx, next, opts.primary);
+  // Primera vez que se aprueba el nivel 1 de un pintor del camino con varios niveles: un aviso discreto de que tiene más niveles
+  // (screens/result-levels.js). El principal sigue siendo el del camino. Sale una sola vez.
+  const levelsNote = !inBranch && !opts.branchId && !blocked && levelsTourDue(opts.before, p, index, plan) ? index.artist(plan.artistId) : null;
+  if (levelsNote) ctx.store.update((s) => ({ ...s, progress: markLevelsTourDone(s.progress) }));
 
   const master = heroMedal?.id.startsWith('artist-') ? index.artist(heroMedal.id.slice('artist-'.length)) : null;
   const deepStage = deepDone && index.deepLevels(deepDone.artistId).find((l) => l.id === deepDone.level);
@@ -195,7 +193,7 @@ export function renderResult(ctx, el, opts) {
   const art = work ? heroArt(work) : '';
   const reduce = prefersReducedMotion();
   const fresh = newWorksCount(opts.before, p);
-  el.innerHTML = `<div class="res${heroMedal || deepDone ? ' has-medal' : ''}${art ? '' : ' no-art'}" style="${accentStyle(opts.accent)}">
+  el.innerHTML = `<div class="res${heroMedal || deepDone ? ' has-medal' : ''}${art ? '' : ' no-art'}${levelsNote ? ' has-note' : ''}" style="${accentStyle(opts.accent)}">
     <main class="res-mid" id="main">
       <div class="res-art">${art}</div>
       <div class="res-head">
@@ -210,11 +208,12 @@ export function renderResult(ctx, el, opts) {
         <div><dt>Cuadros nuevos</dt><dd>${fresh}</dd></div>
       </dl>
       ${chipsHtml(chips)}
+      ${levelsNote ? levelsNoteHtml(index, levelsNote) : ''}
     </main>
     <footer class="res-foot">
       <p class="copy-status" role="status"></p>
       <textarea class="copy-fallback" readonly hidden aria-label="Texto para compartir" rows="3"></textarea>
-      ${mainButton}
+      ${mainButtonHtml(ctx, next, opts.primary)}
       ${secondary.length ? `<div class="res-row${secondary.length === 1 ? ' is-one' : secondary.length === 3 ? ' has-icon' : ''}">${secondary.map(secondaryBtn).join('')}</div>` : ''}
     </footer>
   </div>`;
@@ -231,15 +230,10 @@ export function renderResult(ctx, el, opts) {
   announce(`${headline(outcome.accuracy)}. ${outcome.score} de ${outcome.total}.${goal ? ' Meta del día cumplida.' : ''}${momentText}`);
 
   const actions = {
+    ...(levelsNote ? levelsNoteActions(ctx, el, levelsNote) : {}),
     ficha: () => {
       ctx.audio.sfx('tap');
       ctx.go(fichaRoute(ficha));
-    },
-    levels: () => {
-      ctx.audio.sfx('tap');
-      queueLevelsTour({ artistId: plan.artistId, to: toPath ? 'inicio' : next.to });
-      setMapFocus('', `artist:${plan.artistId}`, true);
-      ctx.go('inicio', { replace: true });
     },
     'not-now': () => {
       ctx.store.update((s) => ({ ...s, progress: skipOffer(s.progress, ctx.today()) }));

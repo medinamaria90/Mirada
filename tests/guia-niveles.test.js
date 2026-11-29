@@ -1,19 +1,22 @@
-// Guía de los niveles de un pintor (engine/levels-tour.js, ui/levels-tour.js): sale la primera vez que se aprueba el nivel 1 de
-// un pintor con varios niveles, una vez más como mucho si se deja a medias, y «Entendido» lleva al siguiente paso del itinerario.
+// Aviso de los niveles de un pintor (engine/levels-tour.js, ui/screens/result-levels.js): la primera vez que se aprueba el
+// nivel 1 de un pintor con varios niveles, el resultado enseña una tarjetita discreta; el principal sigue siendo el camino.
+// Sale una sola vez, se toque o no.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { realIndex } from './helpers-real.js';
 import { emptyProgress } from '../app/js/engine/progress.js';
 import { migrate, defaultState } from '../app/js/state/schema.js';
-import { levelsTourDue, noteLevelsTourOffer, markLevelsTourDone, levelsTourText, LEVELS_TOUR_MAX_OFFERS } from '../app/js/engine/levels-tour.js';
-import { queueLevelsTour, takeLevelsTour } from '../app/js/ui/levels-tour-queue.js';
+import { levelsTourDue, markLevelsTourDone, levelsNoteText } from '../app/js/engine/levels-tour.js';
+import { levelsNoteHtml, levelsNoteActions, levelsRoute } from '../app/js/ui/screens/result-levels.js';
+import { parseRoute } from '../app/js/ui/router.js';
 
 const index = realIndex();
 const MANY = 'botticelli';
 const ONE = index.steps.filter((s) => s.type === 'artist').map((s) => s.id).find((id) => !index.deepLevels(id).length);
 const stage = (artistId, level = 1) => ({ kind: 'stage', artistId, level });
 const passed = (p, id) => ({ ...p, artists: { ...p.artists, [id]: { plays: 1, best: 1, mastered: true } } });
+const src = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
 test('sale la primera vez que se aprueba el nivel 1 de un pintor con varios niveles', () => {
   assert.ok(index.deepLevels(MANY).length >= 1, 'Botticelli tiene más de un nivel');
@@ -32,18 +35,23 @@ test('no sale con un pintor de un solo nivel, sin aprobar, en otro nivel o en ot
   assert.equal(levelsTourDue(again, again, index, stage(MANY)), false, 'ya estaba aprobado: repetirlo no cuenta');
 });
 
-test('no se repite: vista, no vuelve; a medias, como mucho una vez más', () => {
+test('una sola vez: en cuanto sale cuenta como visto, se toque o no', () => {
   const before = emptyProgress();
-  const seen = markLevelsTourDone(noteLevelsTourOffer(passed(before, MANY)));
-  assert.equal(levelsTourDue(before, seen, index, stage(MANY)), false, 'vista entera');
-  const once = noteLevelsTourOffer(passed(before, MANY));
-  assert.equal(levelsTourDue(before, once, index, stage(MANY)), true, 'dejada a medias: otra vez');
-  let max = passed(before, MANY);
-  for (let i = 0; i < LEVELS_TOUR_MAX_OFFERS; i += 1) max = noteLevelsTourOffer(max);
-  assert.equal(levelsTourDue(before, max, index, stage(MANY)), false, 'ofrecida ya el máximo de veces');
+  const shown = markLevelsTourDone(passed(before, MANY));
+  assert.equal(levelsTourDue(before, shown, index, stage(MANY)), false);
+  const result = src('../app/js/ui/screens/result.js');
+  assert.match(result, /if \(levelsNote\) ctx\.store\.update\(\(s\) => \(\{ \.\.\.s, progress: markLevelsTourDone\(s\.progress\) \}\)\);/,
+    'el resultado lo marca al pintarlo, no al tocarlo');
 });
 
-test('el estado la guarda: una partida nueva y un estado anterior la reciben sin ver', () => {
+test('el principal sigue siendo el del camino: el aviso no lo sustituye', () => {
+  const result = src('../app/js/ui/screens/result.js');
+  assert.match(result, /\$\{mainButtonHtml\(ctx, next, opts\.primary\)\}/);
+  assert.doesNotMatch(result, /Ver sus niveles|queueLevelsTour/);
+  assert.equal(existsSync(new URL('../app/js/ui/levels-tour.js', import.meta.url)), false, 'sin guía sobre el mapa');
+});
+
+test('el estado lo guarda: una partida nueva y un estado anterior lo reciben sin ver', () => {
   assert.deepEqual(defaultState().progress.levelsTour, { offers: 0, done: false });
   const old = defaultState();
   delete old.progress.levelsTour;
@@ -53,30 +61,34 @@ test('el estado la guarda: una partida nueva y un estado anterior la reciben sin
   assert.deepEqual(migrate(kept).progress.levelsTour, { offers: 1, done: true });
 });
 
-test('el globo: corto, con el nombre y sin «ayer» ni «mañana»', () => {
-  const text = levelsTourText('Botticelli');
-  assert.match(text, /^Botticelli /);
-  assert.ok(text.length <= 120, text);
+test('el texto: corto, con el nombre, el número en letra y sin «ayer» ni «mañana»', () => {
+  assert.equal(levelsNoteText('Van Eyck', 2), 'Van Eyck tiene dos niveles más. Están en su ficha, para cuando quieras.');
+  assert.equal(levelsNoteText('Giotto', 1), 'Giotto tiene un nivel más. Está en su ficha, para cuando quieras.');
+  const text = levelsNoteText('Botticelli', index.deepLevels(MANY).length);
+  assert.ok(text.length <= 90, text);
   assert.doesNotMatch(text, /\b(ayer|mañana)\b/i);
 });
 
-test('«Ver sus niveles» deja en cola el siguiente paso del itinerario y la portada la recoge una sola vez', () => {
-  queueLevelsTour({ artistId: MANY, to: 'pintor-x' });
-  assert.deepEqual(takeLevelsTour(), { artistId: MANY, to: 'pintor-x' });
-  assert.equal(takeLevelsTour(), null);
-  const result = readFileSync(new URL('../app/js/ui/screens/result.js', import.meta.url), 'utf8');
-  assert.match(result, /queueLevelsTour\(\{ artistId: plan\.artistId, to: toPath \? 'inicio' : next\.to \}\)/, 'el destino es el de nextStep');
-});
-
-test('«Entendido» (y la salida sin parada en el mapa) lleva al paso de nextStep y la da por vista', async () => {
-  globalThis.CSS ??= { escape: (s) => s };
-  const { runLevelsTour } = await import('../app/js/ui/levels-tour.js');
-  let state = { progress: noteLevelsTourOffer(emptyProgress()) };
+test('la tarjeta: «Ver niveles» abre su ficha en los niveles (sin volver a la ronda con «Atrás») y ✕ la quita sin salir del resultado', () => {
+  const artist = index.artist(MANY);
+  const html = levelsNoteHtml(index, artist);
+  assert.match(html, /data-action="levels"[^>]*>Ver niveles</);
+  assert.match(html, /data-action="levels-x" aria-label="Cerrar aviso"/);
+  assert.deepEqual(parseRoute(levelsRoute(artist)), { name: 'artist', artistId: MANY, focus: 'stages' });
   const went = [];
-  const ctx = { index, store: { get: () => state, update: (fn) => { state = fn(state); } }, go: (to) => went.push(to), audio: { sfx() {} } };
-  await runLevelsTour(ctx, { querySelector: () => null }, { artistId: MANY, to: 'etapa-masaccio' });
-  assert.deepEqual(went, ['etapa-masaccio']);
-  assert.equal(state.progress.levelsTour.done, true);
-  const src = readFileSync(new URL('../app/js/ui/levels-tour.js', import.meta.url), 'utf8');
-  assert.match(src, /const ok = \(\) => \{.*finish\(\); \};/, '«Entendido» acaba en finish(), que va a tour.to');
+  let removed = 0;
+  const note = { remove: () => { removed += 1; } };
+  const el = { querySelector: (sel) => (sel === '.res-note' ? note : null) };
+  const actions = levelsNoteActions({ audio: { sfx() {} }, go: (to) => went.push(to) }, el, artist);
+  actions['levels-x']();
+  assert.equal(removed, 1);
+  assert.deepEqual(went, []);
+  const replaced = [];
+  globalThis.history = { state: null, replaceState: (st, t, url) => replaced.push(url) };
+  globalThis.location = { pathname: '/', search: '', hash: '#etapa-botticelli' };
+  actions.levels();
+  assert.deepEqual(went, [`pintor-${MANY}-etapas`]);
+  assert.deepEqual(replaced, ['/#inicio'], 'la ronda pasa a ser el mapa en el historial: «Atrás» no la repite');
+  delete globalThis.history;
+  delete globalThis.location;
 });
