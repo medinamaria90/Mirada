@@ -1,5 +1,5 @@
 // Lógica pura del contador propio (sin D1 ni red, para probarla con node --test): validar un aviso, el día en
-// hora de España, rellenar los 14 días del gráfico y ordenar listas. Las funciones de /api la usan con la base.
+// hora de España, rellenar los 14 días del gráfico y ordenar listas. El Worker (worker/index.js) la usa con la base.
 
 import { isScreen } from '../../app/js/stats-screens.js';
 

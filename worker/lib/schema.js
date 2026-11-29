@@ -1,4 +1,4 @@
-// Esquema de la base D1 «sfumato-stats» (binding STATS del proyecto de Pages). Se creó una vez con el conector de
+// Esquema de la base D1 «sfumato-stats» (binding STATS del Worker sfumato-stats). Se creó una vez con el conector de
 // Cloudflare; es idempotente, así que se puede volver a lanzar. Las pruebas lo usan sobre SQLite.
 
 export const SCHEMA_SQL = `

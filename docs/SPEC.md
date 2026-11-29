@@ -483,34 +483,40 @@ Nunca lanza excepciones hacia fuera: si no hay audio, las llamadas no hacen nada
 Dos piezas, sin cookies ni datos personales (aprobadas por María el 28/11; sustituyen a GoatCounter, que nunca llegó a
 configurarse):
 
-- **Cloudflare Web Analytics** en el proyecto de Pages: panel de referencia en Cloudflare (visitas, páginas, países,
-  rendimiento). No se ve desde la app.
-- **Contador propio** (Pages Functions + D1, gratis) para el panel de Superusuario, con «en línea ahora»:
-  - Navegador (`app/js/stats.js`, en reposo tras pintar): id de sesión al azar en `sessionStorage` (`mirada.sesion`,
+- **Cloudflare Web Analytics**: sitio `sfumato.dibulios.com` en la cuenta de María (panel de referencia: visitas,
+  páginas, países, rendimiento). GitHub Pages no lo inyecta: `app/js/stats.js` añade el guion oficial
+  (`static.cloudflareinsights.com/beacon.min.js`, diferido, token público en `WEB_ANALYTICS_TOKEN`) solo cuando también
+  cuenta el contador.
+- **Contador propio** para el panel de Superusuario, con «en línea ahora»: Worker de Cloudflare `sfumato-stats`
+  (`worker/index.js`) en `https://sfumato-api.dibulios.com` (dominio propio del Worker; workers.dev apagado) con la base
+  D1 `sfumato-stats` (binding `STATS`). Gratis.
+  - Navegador (`app/js/stats.js`, 3 s después del arranque): id de sesión al azar en `sessionStorage` (`mirada.sesion`,
     muere con la pestaña), aviso `POST /api/ping` con el tipo de pantalla de `parseRoute` sin ids (`stage`, no
     `etapa-velazquez`; lista cerrada en `app/js/stats-screens.js`) y un latido cada 60 s con la pestaña a la vista.
-    `sendBeacon` o `fetch` con `keepalive`, sin esperar ni lanzar. No envía nada en `localhost`/`*.local`, con navegador
-    automatizado (`navigator.webdriver`: e2e) ni con «no rastrear» o GPC. El service worker no toca `/api/`.
-  - Servidor (`functions/api/ping.js`): sesión nueva → +1 visita del día y +1 a su país (`request.cf.country`, nunca
-    la IP ni el agente); cada pantalla +1 a la suya; el latido solo renueva la sesión. Contadores agregados por
-    día/tipo/clave con upsert (tabla `counts`), no una fila por evento; `sessions(id, seen)` para «en línea» (vistas en
-    los últimos 2 min). Limpieza en 1 de cada 50 avisos: sesiones de más de 6 h y contadores de más de 400 días.
+    `fetch` con `keepalive`, `text/plain` y sin credenciales (petición simple, sin comprobación previa de CORS), cortado
+    a los 6 s y sin esperar ni lanzar: con Cloudflare bloqueado en el fútbol, la app no se entera. No envía nada en
+    `localhost`/`*.local`, con navegador automatizado (`navigator.webdriver`: e2e) ni con «no rastrear» o GPC. La API
+    vive en otro origen (`API_BASE`, `app/js/api-base.js`): el service worker no la toca.
+  - Worker: `/api/ping`: sesión nueva → +1 visita del día y +1 a su país (`request.cf.country`, nunca la IP ni el
+    agente); cada pantalla +1 a la suya; el latido solo renueva la sesión. Contadores agregados por día/tipo/clave con
+    upsert (tabla `counts`), no una fila por evento; `sessions(id, seen)` para «en línea» (vistas en los últimos
+    2 min). Limpieza en 1 de cada 50 avisos: sesiones de más de 6 h y contadores de más de 400 días. CORS solo para
+    `https://sfumato.dibulios.com` (`worker/lib/cors.js`).
   - `POST /api/stats { clave }` → visitas por día (14 días, hora de España), pantallas y países de ese tramo, en línea
     ahora. Clave por confianza en el primer uso: si no hay huella, la primera válida (≥ 10 caracteres) se guarda
     (PBKDF2-SHA-256, sal aleatoria, 20.000 iteraciones, en `config`); después se exige. 8 fallos en una hora frenan con
     429. `POST /api/clave { actual, nueva }` la cambia. La app la recuerda en `localStorage` (`mirada.su.clave`).
-  - Origen de la API: `API_BASE` en `app/js/api-base.js` (vacío = mismo origen). Si los estáticos salen de Cloudflare,
-    se pone ahí el origen de la API (p. ej. `https://sfumato.pages.dev`); `functions/api/_middleware.js` responde CORS
-    solo a los orígenes de `functions/_lib/cors.js`, sin credenciales. Las llamadas son peticiones simples (`text/plain`,
-    sin comprobación previa) y se cortan a los 6 s.
-  - Base D1 `sfumato-stats` (binding `STATS` en el proyecto `sfumato`, configurado por API, sin `wrangler.toml`).
-    Esquema en `functions/_lib/schema.js`. Para que María elija otra clave sin saber la actual: borrar la fila
-    `config.k = 'clave'` con el conector de Cloudflare.
+  - Esquema en `worker/lib/schema.js`. Si María olvida la clave: borrar la fila `config.k = 'clave'` con el conector.
+  - **Desplegar el Worker** (no se publica con el push): empaquetar `worker/index.js` en un solo módulo (esbuild, o
+    `npx wrangler deploy --dry-run --outdir <carpeta>` desde `worker/`) y subirlo con el conector de Cloudflare
+    (`PUT /accounts/{id}/workers/scripts/sfumato-stats`, binding D1 `STATS`); con un token, `npx wrangler deploy` desde
+    `worker/` usa `worker/wrangler.toml`.
   - Panel (Perfil → Ajustes → Superusuario → «Estadísticas»; `ui/su-stats.js`, `ui/su-stats-panel.js`,
     `css/su-stats.css`): en línea ahora en grande, barras SVG de 14 días, pantallas y países en español
     (`Intl.DisplayNames`); se refresca cada 30 s mientras se ve.
   - Pruebas: `tests/estadisticas-servidor.test.js` (SQL de verdad sobre `node:sqlite`) y
-    `tests/estadisticas-cliente.test.js`; el e2e comprueba que no sale ningún aviso.
+    `tests/estadisticas-cliente.test.js` (cliente, Worker con CORS, service worker, Web Analytics); el e2e comprueba que
+    no sale ningún aviso.
 
 ## 7. Calidad
 

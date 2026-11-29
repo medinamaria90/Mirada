@@ -1,15 +1,15 @@
-// Contador propio (functions/): validación de avisos, agregados en D1 (sobre SQLite), «en línea ahora», limpieza y la
+// Contador propio (worker/): validación de avisos, agregados en D1 (sobre SQLite), «en línea ahora», limpieza y la
 // clave del panel (huella PBKDF2, confianza en el primer uso, freno de intentos).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   parsePing, cleanCountry, dayKey, lastDays, fillDays, topList, ONLINE_WINDOW_MS, SESSION_KEEP_MS, CHART_DAYS,
-} from '../functions/_lib/stats-core.js';
-import { recordPing, readStats, getPassHash, MAX_FAILS } from '../functions/_lib/stats-db.js';
-import { hashPass, verifyPass, validPass } from '../functions/_lib/pass.js';
-import { checkPass } from '../functions/_lib/auth.js';
-import { SCHEMA_SQL } from '../functions/_lib/schema.js';
+} from '../worker/lib/stats-core.js';
+import { recordPing, readStats, getPassHash, MAX_FAILS } from '../worker/lib/stats-db.js';
+import { hashPass, verifyPass, validPass } from '../worker/lib/pass.js';
+import { checkPass } from '../worker/lib/auth.js';
+import { SCHEMA_SQL } from '../worker/lib/schema.js';
 import { SCREEN_LABELS } from '../app/js/stats-screens.js';
 import { fakeD1 } from './lib/d1-sqlite.js';
 

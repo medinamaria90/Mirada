@@ -1,4 +1,4 @@
-// Fila «Estadísticas» del Superusuario: abre, en el sitio, las cifras del contador propio (functions/api/stats.js).
+// Fila «Estadísticas» del Superusuario: abre, en el sitio, las cifras del contador propio (worker/index.js).
 // La primera vez María elige una clave (se guarda en el servidor solo su huella); después la app la recuerda en este
 // navegador. Se refresca cada 30 s mientras se ve. Sin red, un aviso corto y nada más.
 

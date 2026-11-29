@@ -1,7 +1,7 @@
-// Dónde vive la API del contador de visitas (functions/api/). Vacío = el mismo origen que la app (Cloudflare Pages).
-// Si la app se sirve desde otro sitio, aquí va el origen de la API, p. ej. 'https://sfumato.pages.dev' (sin barra
-// final); el servidor solo responde con CORS a los orígenes de su lista (functions/_lib/cors.js).
-export const API_BASE = '';
+// Dónde vive la API del contador de visitas: el Worker de Cloudflare «sfumato-stats» (worker/index.js), en otro origen
+// que la app (GitHub Pages). Solo acepta llamadas de la app (CORS, worker/lib/cors.js). Durante los bloqueos de IP de
+// Cloudflare en el fútbol puede no contestar: las llamadas se cortan solas y la app sigue sin enterarse.
+export const API_BASE = 'https://sfumato-api.dibulios.com';
 
 export const apiUrl = (path, base = API_BASE) => `${String(base || '').replace(/\/+$/, '')}${path}`;
 

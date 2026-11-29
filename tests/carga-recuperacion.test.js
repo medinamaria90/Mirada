@@ -52,7 +52,7 @@ async function swFetchInit(url) {
     clients: { claim: () => {} },
   };
   const ctx = {
-    self, URL,
+    self, URL, setTimeout, clearTimeout,
     fetch: (req, init) => { calls.push({ req, init }); return Promise.resolve({ ok: false }); },
     caches: { open: () => Promise.reject(new Error('sin caché')), match: () => Promise.resolve(null), keys: () => Promise.resolve([]) },
   };
@@ -70,4 +70,21 @@ test('service worker: código, estilos, datos y la página se revalidan; las im�
   for (const path of ['/img/w123.jpg', '/fonts/a.woff2']) {
     assert.equal(await swFetchInit(`https://sfumato.test${path}`), undefined, path);
   }
+});
+
+test('service worker: si la red se queda colgada, sirve la copia en caché (bloqueos de IP)', async () => {
+  const listeners = {};
+  const cached = { cached: true };
+  const ctx = {
+    self: { location: { origin: 'https://sfumato.test' }, addEventListener: (type, fn) => { listeners[type] = fn; }, skipWaiting: () => {}, clients: { claim: () => {} } },
+    URL,
+    setTimeout: (fn) => setTimeout(fn, 0), // el plazo vence al momento
+    clearTimeout,
+    fetch: () => new Promise(() => {}), // conexión que nunca contesta
+    caches: { open: () => Promise.reject(new Error('sin caché')), match: () => Promise.resolve(cached), keys: () => Promise.resolve([]) },
+  };
+  vm.runInNewContext(readFileSync(join(app, 'sw.js'), 'utf8'), ctx);
+  let responded;
+  listeners.fetch({ request: { method: 'GET', url: 'https://sfumato.test/js/main.js' }, respondWith: (p) => { responded = p; } });
+  assert.equal(await responded, cached);
 });

@@ -1,6 +1,6 @@
 // Tipos de pantalla que cuenta el contador propio (stats.js → /api/ping) y su nombre en el panel de estadísticas.
 // Son los nombres de ui/router.js (parseRoute), sin ids: «stage» y no «etapa-velazquez». El servidor solo acepta
-// estos (functions/_lib/stats-core.js), así que nadie puede llenar la base con nombres inventados.
+// estos (worker/lib/stats-core.js), así que nadie puede llenar la base con nombres inventados.
 
 export const SCREEN_LABELS = {
   home: 'Mapa (inicio)',

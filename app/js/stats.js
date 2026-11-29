@@ -1,4 +1,4 @@
-// Contador de visitas propio (Cloudflare Pages Functions + D1, functions/api/ping.js). Sin cookies ni datos personales:
+// Contador de visitas propio (Worker de Cloudflare + D1, worker/index.js). Sin cookies ni datos personales:
 // un id de sesión al azar que vive solo en esta pestaña (sessionStorage), el tipo de pantalla (sin ids) y, en el
 // servidor, el país. Un latido cada minuto mientras la pestaña se ve alimenta «en línea ahora». Todo es «dispara y
 // olvida»: nunca espera, nunca lanza y sin red no pasa nada. En local, en pruebas automáticas o con «no rastrear» no
@@ -8,6 +8,10 @@ import { parseRoute } from './ui/router.js';
 import { apiUrl, timeoutSignal } from './api-base.js';
 
 export const PING_PATH = '/api/ping';
+// Cloudflare Web Analytics (sin cookies; panel de referencia en la cuenta de María). GitHub Pages no lo inyecta solo:
+// se añade el guion oficial, diferido, con las mismas condiciones que el contador. El token es público (va en la página).
+export const BEACON_URL = 'https://static.cloudflareinsights.com/beacon.min.js';
+export const WEB_ANALYTICS_TOKEN = '46a7fcf44c5f4a5781468bd2fa10ed2a';
 export const SESSION_KEY = 'mirada.sesion';
 export const BEAT_MS = 60 * 1000;
 const SESSION_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789';
@@ -87,6 +91,17 @@ export function createPinger({ enabled, session, send, doc, setTimer = setInterv
   return { enabled, screen, beat, start };
 }
 
+/** Añade el guion de Web Analytics (diferido, nunca bloquea; si no carga, no pasa nada). Idempotente. */
+export function loadBeacon(doc, token = WEB_ANALYTICS_TOKEN) {
+  if (!doc?.createElement || !token || doc.querySelector?.(`script[src="${BEACON_URL}"]`)) return false;
+  const s = doc.createElement('script');
+  s.defer = true;
+  s.src = BEACON_URL;
+  s.setAttribute('data-cf-beacon', JSON.stringify({ token }));
+  doc.head.appendChild(s);
+  return true;
+}
+
 let shared = null;
 
 /** Arranca en la página: cuenta la pantalla actual, cada cambio de ruta y el latido. `fixedScreen` para páginas sin
@@ -104,6 +119,7 @@ export function startStats({ fixedScreen = '' } = {}) {
   try { storage = window.sessionStorage; } catch { /* bloqueado */ }
   shared = createPinger({ enabled, session: enabled ? sessionId(storage) : '', send: makeSend(window.fetch?.bind(window)), doc: document });
   if (!enabled) return shared;
+  loadBeacon(document);
   shared.start();
   if (fixedScreen) shared.screen(fixedScreen);
   else {

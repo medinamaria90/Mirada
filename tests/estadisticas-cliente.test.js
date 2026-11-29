@@ -4,10 +4,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { canCount, screenOf, sessionId, makeSend, createPinger, SESSION_KEY } from '../app/js/stats.js';
+import { canCount, screenOf, sessionId, makeSend, createPinger, loadBeacon, BEACON_URL, SESSION_KEY } from '../app/js/stats.js';
 import { apiUrl } from '../app/js/api-base.js';
-import { corsHeaders } from '../functions/_lib/cors.js';
-import { onRequest as apiMiddleware } from '../functions/api/_middleware.js';
+import { corsHeaders } from '../worker/lib/cors.js';
+import { handle } from '../worker/index.js';
+import { SCHEMA_SQL } from '../worker/lib/schema.js';
+import { fakeD1 } from './lib/d1-sqlite.js';
 import { fetchStats, changePass } from '../app/js/ui/su-stats.js';
 import { statsHtml, chartSvg, countryName, formHtml } from '../app/js/ui/su-stats-panel.js';
 
@@ -60,19 +62,30 @@ test('envío: misma web o API en otro origen; sin red, con corte por tiempo y si
   assert.equal(apiUrl('/api/stats', 'https://api.ejemplo.org//'), 'https://api.ejemplo.org/api/stats');
 });
 
-test('CORS: solo los orígenes de la lista, comprobación previa respondida y cabeceras en cada respuesta', async () => {
-  assert.equal(corsHeaders('https://sfumato.dibulios.com')['Access-Control-Allow-Origin'], 'https://sfumato.dibulios.com');
+test('Worker: CORS solo para la app, comprobación previa, rutas y avisos de punta a punta', async () => {
+  const APP = 'https://sfumato.dibulios.com';
+  assert.equal(corsHeaders(APP)['Access-Control-Allow-Origin'], APP);
   assert.deepEqual(corsHeaders('https://malo.example'), {});
   assert.deepEqual(corsHeaders(null), {});
-  const req = (method, origin) => new Request('https://sfumato.pages.dev/api/stats', { method, headers: origin ? { Origin: origin } : {} });
-  const pre = await apiMiddleware({ request: req('OPTIONS', 'https://sfumato.dibulios.com'), next: () => assert.fail('no sigue') });
+  const env = { STATS: fakeD1(SCHEMA_SQL) };
+  const req = (method, path, { origin = APP, body } = {}) => new Request(`https://sfumato-api.dibulios.com${path}`,
+    { method, body, headers: origin ? { Origin: origin, 'Content-Type': 'text/plain' } : {} });
+  const pre = await handle(req('OPTIONS', '/api/stats'), env);
   assert.equal(pre.status, 204);
-  assert.equal(pre.headers.get('Access-Control-Allow-Origin'), 'https://sfumato.dibulios.com');
-  const res = await apiMiddleware({ request: req('POST', 'https://sfumato.dibulios.com'), next: async () => new Response('{}', { status: 401 }) });
-  assert.equal(res.status, 401);
-  assert.equal(res.headers.get('Access-Control-Allow-Origin'), 'https://sfumato.dibulios.com');
-  const foreign = await apiMiddleware({ request: req('POST', 'https://malo.example'), next: async () => new Response('{}') });
+  assert.equal(pre.headers.get('Access-Control-Allow-Origin'), APP);
+  const ping = await handle(req('POST', '/api/ping', { body: '{"s":"abcdefghij0123456789","t":"v","p":"home"}' }), env);
+  assert.equal(ping.status, 204);
+  assert.equal(ping.headers.get('Access-Control-Allow-Origin'), APP);
+  const first = await handle(req('POST', '/api/stats', { body: '{"clave":"la clave de prueba"}' }), env);
+  const data = await first.json();
+  assert.equal(first.status, 200);
+  assert.equal(data.online, 1);
+  assert.equal(data.created, true);
+  assert.equal((await handle(req('POST', '/api/stats', { body: '{"clave":"otra distinta mala"}' }), env)).status, 401);
+  const foreign = await handle(req('POST', '/api/ping', { origin: 'https://malo.example', body: '{}' }), env);
   assert.equal(foreign.headers.get('Access-Control-Allow-Origin'), null);
+  assert.equal((await handle(req('GET', '/api/stats'), env)).status, 405);
+  assert.equal((await handle(req('POST', '/otra'), env)).status, 404);
 });
 
 test('pinger: una pantalla por cambio; latido solo con la pestaña a la vista; apagado no envía nada', () => {
@@ -88,12 +101,12 @@ test('pinger: una pantalla por cambio; latido solo con la pestaña a la vista; a
   off.start(); off.screen('home'); off.beat();
 });
 
-test('el service worker no toca /api/ (ni lo guarda ni lo sirve sin red)', () => {
+test('el service worker no toca la API (otro origen y POST): ni la guarda ni la hace esperar', () => {
   const listeners = {};
-  const self = { location: { origin: 'https://sfumato.test' }, addEventListener: (t, fn) => { listeners[t] = fn; }, skipWaiting() {}, clients: { claim() {} } };
-  vm.runInNewContext(readFileSync(new URL('../app/sw.js', import.meta.url), 'utf8'), { self, URL, fetch: () => assert.fail('no debe pedir'), caches: {} });
+  const self = { location: { origin: 'https://sfumato.dibulios.com' }, addEventListener: (t, fn) => { listeners[t] = fn; }, skipWaiting() {}, clients: { claim() {} } };
+  vm.runInNewContext(readFileSync(new URL('../app/sw.js', import.meta.url), 'utf8'), { self, URL, fetch: () => assert.fail('no debe pedir'), caches: {}, setTimeout, clearTimeout });
   for (const method of ['GET', 'POST']) {
-    listeners.fetch({ request: { method, url: 'https://sfumato.test/api/stats' }, respondWith: () => assert.fail(`responde a ${method} /api/`) });
+    listeners.fetch({ request: { method, url: apiUrl('/api/stats') }, respondWith: () => assert.fail(`responde a ${method} de la API`) });
   }
 });
 
@@ -119,4 +132,19 @@ test('panel: en línea ahora, 14 barras, pantallas y países en español', () =>
   assert.equal(countryName('FR'), 'Francia');
   assert.match(formHtml({ setup: true }), /Elige una clave/);
   assert.match(formHtml({ setup: false, wrong: true }), /Esa clave no es/);
+});
+
+test('Web Analytics: guion oficial diferido, con su token, una sola vez', () => {
+  const added = [];
+  const doc = {
+    createElement: () => ({ setAttribute(k, v) { this[k] = v; } }),
+    querySelector: () => (added.length ? added[0] : null),
+    head: { appendChild: (el) => added.push(el) },
+  };
+  assert.equal(loadBeacon(doc, 'abc'), true);
+  assert.equal(loadBeacon(doc, 'abc'), false);
+  assert.equal(added.length, 1);
+  assert.equal(added[0].defer, true);
+  assert.equal(added[0].src, BEACON_URL);
+  assert.deepEqual(JSON.parse(added[0]['data-cf-beacon']), { token: 'abc' });
 });
