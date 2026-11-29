@@ -13,20 +13,25 @@
 .path-start .era-arch { z-index: var(--map-z-sign-start); }
 .arch-band { position: absolute; inset: 0; color: var(--map-sign-ink-2); }
 .arch-name {
-  --stone-lit: color-mix(in oklab, var(--map-stone-top), var(--map-night) calc(var(--day-night, 0) * var(--inscr-night-recess)));
+  /* Placa de piedra: algo más clara que el muro, con filete y una sombra corta debajo (sale un poco del ático). De día,
+     placa clara y letras oscuras; de noche (desde --inscr-night-at), placa en sombra y letras crema. El paso es de golpe,
+     como cuando se encienden las luces: con un fundido, a media luz las letras y la placa quedaban grises sobre gris
+     (contraste 2:1 al atardecer). En los dos estados, ≥ 4,5:1 (tests/mapa-luz-contraste.test.js). */
+  --plate-night: clamp(0, calc((var(--day-night, 0) - var(--inscr-night-at)) * 1000), 1);
+  --plate-recess: calc(var(--plate-night) * var(--inscr-night-recess));
+  --stone-lit: color-mix(in oklab, var(--map-stone-top), var(--map-night) var(--plate-recess));
+  --stone-lit-2: color-mix(in oklab, var(--map-stone-front), var(--map-night) var(--plate-recess));
   position: absolute; left: 50%; bottom: var(--attic-at); translate: -50% 0; width: var(--attic-w); height: var(--attic-h);
   display: flex; align-items: center; justify-content: center; overflow: hidden; padding-inline: 3%; text-align: center; text-wrap: balance; hyphens: none; word-break: keep-all;
   font: var(--inscr-weight) max(var(--inscr-min), calc(var(--inscr-fs) * var(--fit, 1)))/var(--inscr-line) var(--font); letter-spacing: calc(var(--inscr-track) * var(--track-on, 1)); text-transform: uppercase;
-  /* Placa de piedra: algo más clara que el muro, con filete y una sombra corta debajo (sale un poco del ático). De noche
-     se oscurece con el mapa (--day-night) y las letras pasan a crema. */
-  background: linear-gradient(var(--stone-lit), color-mix(in oklab, var(--stone-lit), var(--map-stone-front) 45%));
-  border: 1px solid color-mix(in oklab, var(--map-stone-side), var(--map-night) calc(var(--day-night, 0) * 40%));
+  background: linear-gradient(var(--stone-lit), color-mix(in oklab, var(--stone-lit), var(--stone-lit-2) 45%));
+  border: 1px solid color-mix(in oklab, var(--map-stone-side), var(--map-night) calc(var(--plate-night) * 40%));
   border-radius: var(--plaque-r);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--map-stone-top) 70%, transparent), 0 1.5px 0 color-mix(in oklab, var(--map-stone-side), var(--map-night) calc(var(--day-night, 0) * 50%)), 0 3px 4px var(--map-shade);
-  color: color-mix(in oklab, var(--map-sign-ink), var(--inscr-night-ink) calc(var(--day-night, 0) * 100%));
-  text-shadow: 0 1px 0 color-mix(in oklab, color-mix(in srgb, var(--map-stone-top) 85%, transparent), var(--map-night) calc(var(--day-night, 0) * 100%));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--stone-lit) 70%, transparent), 0 1.5px 0 color-mix(in oklab, var(--map-stone-side), var(--map-night) calc(var(--plate-night) * 50%)), 0 3px 4px var(--map-shade);
+  color: color-mix(in oklab, var(--map-sign-ink), var(--inscr-night-ink) calc(var(--plate-night) * 100%));
+  text-shadow: 0 1px 0 color-mix(in oklab, color-mix(in srgb, var(--map-stone-top) 85%, transparent), var(--map-night) calc(var(--plate-night) * 100%));
 }
-.arch-band.is-done .arch-name { color: color-mix(in oklab, var(--gold-text), var(--inscr-night-gold) calc(var(--day-night, 0) * 100%)); }
+.arch-band.is-done .arch-name { color: color-mix(in oklab, var(--gold-text), var(--inscr-night-gold) calc(var(--plate-night) * 100%)); }
 
 /* Frontera: bajo el seto de la puerta, el suelo de la época anterior se corta en él (color en mapa-vivo.css). */
 .path-era.has-gate::before { height: calc(100% * var(--gate-y) / var(--era-h)); }
