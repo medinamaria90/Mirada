@@ -4,7 +4,7 @@
 import { recordAnswer, artKey, artistKey, updateFallados } from './srs.js';
 import { isFirstSight } from './answered.js';
 import { logAnswers, finishRecall, noteRound, roundKeys } from './recall.js';
-import { rankFor, RANKS } from './ranks.js';
+import { settleRank } from './ranks.js';
 import { settleOffer } from './deepen.js';
 import { seenAfterRound, markPendingSeen, deepKey, LEVELS_MASTERY } from './levels.js';
 import { xpForAnswer, MASTERY, STAGE_MASTERY, XP, stageRoundMastered, movementStatus, isReviewUnlocked, hasEye, normalizeGoal, touchStreak, STREAK_MEDALS, isStepUnlocked, isExtraStep } from './progress.js';
@@ -142,12 +142,8 @@ export function finishRound(progress, index, result, today, opts = {}) {
   if (streakTouch.increased) events.push({ type: 'streak', value: p.streak.current, grace: streakTouch.graceUsed });
   for (const n of STREAK_MEDALS) if (p.streak.current >= n) award(`streak-${n}`);
 
-  const rank = rankFor(p, index);
-  const rankBefore = Math.max(0, Number(p.rank) || 0);
-  if (rank.index > rankBefore) {
-    p.rank = rank.index;
-    events.push({ type: 'rank', index: rank.index, name: RANKS[rank.index].name });
-  }
+  const rankUp = settleRank(progress, p, index);
+  if (rankUp) events.push(rankUp);
 
   // La propuesta de profundizar a la vista: aceptada si era esta ronda; saltada si se ha jugado otra cosa (engine/deepen.js).
   return { progress: settleOffer(p, result, today), events, xp, score, total, accuracy, mastered: roundMastered, ownShort };

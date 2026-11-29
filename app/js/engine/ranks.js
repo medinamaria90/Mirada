@@ -4,20 +4,31 @@
 //
 // Unidad «a fondo»: un nivel de etapa dominado (2..n) de cualquier pintor, o un pintor de una rama
 // dominado (cuenta como un «a fondo»: las ramas «Descubre…», de escuela, gótica y de estampa japonesa).
+//
+// Calibración (29/11, docs/BITACORA.md): jugador típico de 10 min al día ≈ 3-4 rondas ≈ XP_PER_DAY puntos (una ronda de
+// 10 preguntas con el 80 % de aciertos da ~150). Los dos primeros, rápidos para enganchar; desde el tercero, cada vez más
+// lentos y atados al contenido: el Renacimiento solo (unos 10 días) deja en Aficionado, y los últimos piden casi todas
+// las épocas «a fondo» y los niveles superados (meses).
 
 import { deepStatus } from './levels.js';
 
+// Ritmo de referencia de la calibración (solo documenta las cifras de abajo; el motor no lo usa para nada más).
+export const XP_PER_DAY = 500;
+// Escala de los rangos: sube cuando cambian los umbrales, y el rango guardado se recalcula (state/rank-scale.js).
+export const RANK_SCALE = 2;
+
 // need: grand = grandes maestros «hasta el nivel k» (básico + «a fondo» 2..k); complete = grandes
 // maestros con todos sus niveles; eras = épocas con algún «a fondo»; deep = unidades «a fondo» en total.
+// days: tiempo estimado al ritmo de XP_PER_DAY (orientativo, para la tabla de la bitácora y las pruebas).
 export const RANKS = [
-  { name: 'Curioso', xp: 0 },
-  { name: 'Aficionado', xp: 300 },
-  { name: 'Copista', xp: 1200, deep: 1 },
-  { name: 'Oficial de taller', xp: 3000, deep: 4, grand: { count: 1, upTo: 2 } },
-  { name: 'Conocedor', xp: 6000, eras: 3, grand: { count: 3, upTo: 2 } },
-  { name: 'Conservador', xp: 10000, deep: 15, grand: { count: 3, upTo: 3 } },
-  { name: 'Comisario', xp: 16000, deep: 30, eras: 9, complete: 1 },
-  { name: 'Gran maestro', xp: 25000, deep: 60, complete: 5 },
+  { name: 'Curioso', xp: 0, days: 0 },
+  { name: 'Aficionado', xp: 300, days: 1 }, // la primera sesión
+  { name: 'Copista', xp: 4000, eras: 2, days: 10 }, // acabado el Renacimiento y ya en la época siguiente
+  { name: 'Oficial de taller', xp: 9000, deep: 6, eras: 3, grand: { count: 1, upTo: 2 }, days: 20 },
+  { name: 'Conocedor', xp: 20000, deep: 15, eras: 5, grand: { count: 3, upTo: 3 }, days: 45 },
+  { name: 'Conservador', xp: 35000, deep: 35, eras: 7, complete: 2, days: 75 },
+  { name: 'Comisario', xp: 55000, deep: 60, eras: 9, complete: 5, days: 120 },
+  { name: 'Gran maestro', xp: 80000, deep: 90, eras: 9, complete: 10, days: 180 },
 ];
 
 const isStageArtist = (a) => a.category === 'gran-maestro' || a.category === 'maestro';
@@ -66,4 +77,15 @@ export function rankFor(progress, index) {
   const i = Math.max(reached, stored);
   const next = RANKS[i + 1] || null;
   return { index: i, name: RANKS[i].name, next, missing: next ? missing(next, stats) : [], stats };
+}
+
+// Tras aplicar una ronda (o el Cuadro del día) a `next`, guarda el rango y devuelve el evento de subida, o null. Solo se
+// celebra lo que esta ronda ha ganado: el listón es el rango que ya daba el progreso de antes (`prev`), no solo el
+// guardado, que tras recalibrar la escala puede ir por detrás (state/rank-scale.js) y daría una subida falsa.
+export function settleRank(prev, next, index) {
+  const stored = Math.max(0, Number(next.rank) || 0);
+  const before = Math.max(stored, rankFor(prev, index).index);
+  const after = rankFor(next, index).index;
+  next.rank = Math.max(stored, after);
+  return after > before ? { type: 'rank', index: after, name: RANKS[after].name } : null;
 }

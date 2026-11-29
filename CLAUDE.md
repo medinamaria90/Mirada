@@ -124,7 +124,7 @@ variables `MIRADA_PLAYWRIGHT` (carpeta del paquete) y `MIRADA_CHROME` (ejecutabl
 ## Estructura
 
 - `app/` — la app estática que se publica (index.html, css, js, data, img, fonts).
-- `worker/` — Worker de Cloudflare del contador de visitas (`/api/ping`, `/api/stats`, `/api/clave`) sobre D1; se sube
+- `worker/` — Worker de Cloudflare del contador de visitas (`/api/ping`, `/api/stats`, sin clave) sobre D1; se sube
   con el conector de Cloudflare (SPEC §6 bis).
 - `tests/`, `tools/` — pruebas y herramientas (catálogo, atlas de miniaturas, e2e).
 - `docs/SPEC.md` — contrato técnico (esquema del catálogo, audio, diseño, calidad).

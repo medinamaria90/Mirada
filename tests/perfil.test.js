@@ -75,32 +75,32 @@ test('rango: una fila por condición, cumplidas y pendientes (sin barra única q
   assert.equal(bar.next, 'Aficionado');
   assert.deepEqual(bar.conds.map((c) => [c.key, c.have, c.need, c.done]), [['xp', 0, 300, false]]);
   assert.deepEqual(bar.parts, ['Ganar 300 puntos más']);
-  p.xp = 1877;
+  p.xp = 4877;
   p.rank = 1;
   bar = P.rankProgress(rankFor(p, index));
   assert.equal(bar.next, 'Copista');
-  assert.deepEqual(bar.conds.map((c) => [c.key, c.label, c.have, c.done]), [['xp', '1.200 puntos', 1877, true], ['deep', 'Un nivel «a fondo»', 0, false]],
+  assert.deepEqual(bar.conds.map((c) => [c.key, c.label, c.have, c.done]), [['xp', '4.000 puntos', 4877, true], ['eras', '«A fondo» en 2 épocas', 0, false]],
     'con el XP cumplido se ve cumplido, y lo que falta aparte');
-  assert.match(bar.parts[0], /^Superar 1 nivel «a fondo» más$/);
+  assert.match(bar.parts[0], /^«A fondo» en 2 épocas más$/);
   assert.equal('fraction' in bar, false, 'ya no hay barra del mínimo');
   assert.deepEqual(P.rankProgress({ next: null, stats: {}, missing: [] }), { next: null, conds: [], parts: [] });
   const ladder = rankLadder();
   assert.equal(ladder.length, RANKS.length);
   assert.deepEqual(ladder[0].conds, [], 'el primero no pide nada');
-  assert.deepEqual(ladder[3].conds.map((c) => c.label), ['3.000 puntos', '4 niveles «a fondo»', 'El nivel 2 de un gran maestro (los más grandes, como Rafael)']);
+  assert.deepEqual(ladder[3].conds.map((c) => c.label), ['9.000 puntos', '6 niveles «a fondo»', '«A fondo» en 3 épocas', 'El nivel 2 de un gran maestro (los más grandes, como Rafael)']);
   assert.deepEqual(rankConditions(RANKS[6]).map((c) => c.key), ['xp', 'deep', 'eras', 'complete']);
 });
 
 test('rango: una sola acción recomendada (el nivel que cuenta, a lo ancho); sin ninguno que cuente, por qué y sin botón', () => {
-  const p = { ...emptyProgress(), xp: 1500, rank: 1 };
+  const p = { ...emptyProgress(), xp: 4500, rank: 1 };
   const card = rankCardHtml(ctxFor(p));
   assert.match(card, /Aficionado/);
   assert.match(card, /Rango 2 de 8/);
   assert.match(card, /Para ser <strong>Copista<\/strong>/);
-  assert.match(card, /pf-cond is-done[\s\S]*<span class="pf-cond-val">1\.500<\/span>\/1\.200 puntos/, 'el XP cumplido se lee como «1.500/1.200 XP», no «1200 XP … 1500»');
-  assert.match(card, /Un nivel «a fondo» <span class="pf-cond-val">0\/1<\/span>/);
+  assert.match(card, /pf-cond is-done[\s\S]*<span class="pf-cond-val">4\.500<\/span>\/4\.000 puntos/, 'el XP cumplido se lee como «4.500/4.000 XP», no «4000 XP … 4500»');
+  assert.match(card, /«A fondo» en 2 épocas <span class="pf-cond-val">0\/2<\/span>/);
   assert.doesNotMatch(card, />Jugar<|>Elegir</, 'sin nada que cuente, ningún botón que no cumpliría');
-  assert.match(card, /class="pf-cond-why">Termina una parada del camino y se abre su nivel 2</);
+  assert.match(card, /class="pf-cond-why">Termina la parada de un pintor de otra época y se abre su nivel 2</);
   assert.equal((card.match(/class="pf-ladder/g) || []).length, 1);
   assert.equal((card.match(/<li class="is-on"><\/li>/g) || []).length, 2);
   assert.equal((card.match(/is-next/g) || []).length, 1);
@@ -148,13 +148,21 @@ test('cuatro cifras pulsables: racha (su logro), pintores dominados, cuadros vis
   p.streak = { current: 5, best: 5, last: TODAY, graceOn: null, graceDays: [], days: [] };
   p.medals['streak-3'] = TODAY;
   const ctx = ctxFor(p);
-  assert.deepEqual(profileStats(ctx), { streak: 5, painters: 3, works: 12, eras: 1, erasTotal: index.visibleMovements.length });
+  assert.deepEqual(profileStats(ctx), { streak: 5, painters: 3, works: 12, eras: 1, erasTotal: index.visibleMovements.length, era: null });
   const html = statsHtml(ctx);
   assert.match(html, /data-action="medal" data-id="streak-7"/, 'la racha abre el logro de racha que toca');
   assert.match(html, /href="#coleccion-pintores"[^>]*aria-label="3 pintores que reconoces"/);
   assert.match(html, /href="#coleccion"[^>]*aria-label="12 cuadros vistos"/);
   assert.match(html, new RegExp(`href="#inicio"[^>]*aria-label="Épocas completas: 1 de ${index.visibleMovements.length}"`));
   assert.equal((html.match(/class="pf-stat /g) || []).length, 4);
+  assert.doesNotMatch(html, /pf-stat-bar/, 'sin época a medias, sin barra');
+  // Con la época a medias, una barra fina bajo «Épocas» y lo que lleva, en voz.
+  delete p.medals[`movement-${m.id}`];
+  p.artists[index.path[2].id] = { plays: 1, best: 0.5, mastered: false, last: TODAY };
+  const half = statsHtml(ctxFor(p));
+  const total = profileStats(ctxFor(p)).era.total;
+  assert.match(half, new RegExp(`aria-label="Épocas completas: 0 de ${index.visibleMovements.length}. ${m.name}: 2 de ${total} paradas"`));
+  assert.match(half, new RegExp(`class="pf-stat-bar"><span style="width:${Math.round(200 / total)}%"></span></span>`));
   assert.match(statsHtml(ctxFor({ ...emptyProgress(), streak: { current: 1, best: 1, last: TODAY, graceDays: [], days: [] } })), /Día de racha/);
   assert.doesNotMatch(welcomeHtml(), /museo|reconozc|reconoc/i);
   assert.match(welcomeHtml(), /Colecci/);

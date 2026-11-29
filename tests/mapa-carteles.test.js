@@ -133,5 +133,5 @@ test('inscripción de la época: de noche, letras claras sobre la piedra en somb
   const css = readFileSync(join(app, 'css', 'mapa-carteles.css'), 'utf8');
   const at = css.indexOf('\n.arch-name {');
   const rule = css.slice(at, css.indexOf('}', at));
-  assert.ok(/--inscr-night-ink\) calc\(var\(--day-night, 0\) \* 100%\)/.test(rule), 'el color de la inscripción no sigue a la noche del mapa');
+  assert.ok(/--inscr-night-ink\) calc\(var\(--plate-night\) \* 100%\)/.test(rule) && /var\(--day-night, 0\)/.test(rule), 'el color de la inscripción no sigue a la noche del mapa');
 });
