@@ -871,6 +871,45 @@
   "categoria": "invitado"
  },
  {
+  "id": "villalpando",
+  "nombre": "Cristóbal de Villalpando",
+  "corto": "Villalpando",
+  "en": "Cristóbal de Villalpando",
+  "qid": "Q674866",
+  "nacimiento": 1649,
+  "muerte": 1714,
+  "movimiento": "barroco",
+  "pais": "México",
+  "objetivo": 4,
+  "categoria": "invitado"
+ },
+ {
+  "id": "perez-holguin",
+  "nombre": "Melchor Pérez de Holguín",
+  "corto": "Pérez de Holguín",
+  "en": "Melchor Pérez de Holguín",
+  "qid": "Q9031305",
+  "nacimiento": 1660,
+  "muerte": 1732,
+  "movimiento": "barroco",
+  "pais": "Bolivia",
+  "objetivo": 4,
+  "categoria": "invitado"
+ },
+ {
+  "id": "cabrera",
+  "nombre": "Miguel Cabrera",
+  "corto": "Cabrera",
+  "en": "Miguel Cabrera",
+  "qid": "Q527206",
+  "nacimiento": 1695,
+  "muerte": 1768,
+  "movimiento": "barroco",
+  "pais": "México",
+  "objetivo": 4,
+  "categoria": "invitado"
+ },
+ {
   "id": "watteau",
   "nombre": "Antoine Watteau",
   "corto": "Watteau",
