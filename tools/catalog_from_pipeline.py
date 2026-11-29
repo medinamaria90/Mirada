@@ -58,10 +58,14 @@ DISCOVER_NAMES = {
 # Rasgos de color sin etiquetas en los datos curados (el motor las necesita para no dar pistas de color
 # que comparte el distractor): Cézanne es ahora maestro del camino y su rasgo «ocres, verdes y azules» las lleva.
 TRAIT_TAG_FIXES = {"cezanne": {3: ["verde", "azul"]}}
+# Pintores de la América virreinal (por país de hoy): su propia rama de escuela, que se abre con el Barroco, y no van
+# también a «Más del Barroco».
+VIRREINATOS = {"México", "Perú", "Bolivia"}
 SCHOOLS = [  # (id, nombre, criterio)
     ("escuela-rusa", "Escuela rusa", lambda a: a["country"] == "Rusia"),
     ("pintura-britanica", "Pintura británica", lambda a: a["country"] == "Reino Unido" or a["id"] == "sargent"),
     ("maestros-espanoles", "Maestros españoles", lambda a: a["country"] == "España"),
+    ("virreinatos", "Pintura de los virreinatos", lambda a: a["country"] in VIRREINATOS),
 ]
 
 
@@ -365,7 +369,8 @@ def main(app):
     for pid, p in pintores.items():
         fame3 = any(w["fame"] >= PATH_FAME for w in by_artist.get(pid, []))
         # Un gran maestro de rama (Giotto en el Gótico) tiene niveles, pero no es parada del camino común.
-        on_path[pid] = (p["category"] in STAGE_CATEGORIES and p["movementId"] not in BRANCH_MOVEMENTS) or (p["category"] == "invitado" and fame3)
+        stage = p["category"] in STAGE_CATEGORIES and p["movementId"] not in BRANCH_MOVEMENTS
+        on_path[pid] = stage or (p["category"] == "invitado" and fame3 and p["country"] not in VIRREINATOS)
 
     # Orden y tramos del camino (tools/camino.json: movimiento → [{section, artists}]).
     order = {}
@@ -428,7 +433,7 @@ def main(app):
     branches = []
     for mid, name in DISCOVER_NAMES.items():
         members = [p for p in pintores.values() if p["category"] == "invitado" and not on_path[p["id"]]
-                   and p["movementId"] == mid]
+                   and p["movementId"] == mid and p["country"] not in VIRREINATOS]
         if members:
             branches.append(branch(f"descubre-{mid}", name, "epoca", members, mid))
     for bid, name, crit in SCHOOLS:

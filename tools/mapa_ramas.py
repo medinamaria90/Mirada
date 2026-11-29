@@ -289,7 +289,8 @@ def registrar(mod):
     """Da a mapa_svg.py los paisajes de rama (DECO) y lo que se esparce por sus huecos (ESPARCIDO)."""
     global S, M
     S, M = mod, mod.M
-    deco = {'maestros-espanoles': deco_espana, 'escuela-rusa': deco_rusia, 'ukiyo-e': deco_japon, 'pintura-britanica': deco_inglaterra, 'gotico': deco_gotico}
+    deco = {'maestros-espanoles': deco_espana, 'escuela-rusa': deco_rusia, 'ukiyo-e': deco_japon, 'pintura-britanica': deco_inglaterra, 'gotico': deco_gotico,
+            'virreinatos': deco_espana}  # pueblos blancos y campanarios: valen para la América virreinal
     flores = lambda colores: (lambda x, y, i: S.flores(x, y, colores))
     esparcido = {
         'maestros-espanoles': [(3, lambda x, y, i: S.mata(x, y, 3.2)), (3, lambda x, y, i: S.roca(x, y, 5 + i % 3)), (2, lambda x, y, i: S.hierba(x, y)),
@@ -297,6 +298,8 @@ def registrar(mod):
         'escuela-rusa': [(4, lambda x, y, i: nieve(x, y, 18 + i % 3 * 6)), (2, lambda x, y, i: abedul(x, y, 16)), (1, lambda x, y, i: S.roca(x, y))],
         'ukiyo-e': [(3, flores([BLOOM, M.TOP])), (2, lambda x, y, i: S.mata(x, y, 3.2, BLOOM)), (2, lambda x, y, i: S.roca(x, y, 5)), (1, lambda x, y, i: S.hierba(x, y))],
         'pintura-britanica': [(3, lambda x, y, i: S.mata(x, y)), (2, lambda x, y, i: S.rebano(x, y)), (2, flores([M.TOP, '#EBD38A'])), (2, lambda x, y, i: S.hierba(x, y))],
+        'virreinatos': [(3, lambda x, y, i: S.mata(x, y, 3.2)), (2, lambda x, y, i: S.roca(x, y, 5 + i % 3)), (2, lambda x, y, i: S.hierba(x, y)),
+                        (2, flores([BLOOM, ORO]))],
         'gotico': [(3, lambda x, y, i: S.hierba(x, y)), (2, lambda x, y, i: S.roca(x, y)), (2, lambda x, y, i: S.mata(x, y)), (1, flores([M.TOP, BLOOM]))],
     }
     return deco, esparcido

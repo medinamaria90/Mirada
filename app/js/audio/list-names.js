@@ -4,6 +4,7 @@ const LIST_NAMES = {
   romantic: 'Romanticismo', realism: 'Realismo', impressionism: 'Impresionismo', postimpressionism: 'Postimpresionismo',
   modern: 'Simbolismo y vanguardias', 'maestros-espanoles': 'Maestros españoles', 'escuela-rusa': 'Escuela rusa',
   'ukiyo-e': 'Estampa japonesa (ukiyo-e)',
+  virreinatos: 'Pintura de los virreinatos',
   'pintura-britanica': 'Pintura británica', 'descubre-renacimiento': 'Más del Renacimiento',
   'descubre-manierismo-y-norte': 'Más del Manierismo y el Norte', 'descubre-barroco': 'Más del Barroco',
   'descubre-rococo-neoclasicismo': 'Más del Rococó y el Neoclasicismo',

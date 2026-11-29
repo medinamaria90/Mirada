@@ -1,0 +1,26 @@
+{
+ "artistId": "villalpando",
+ "levels": [
+  {
+   "level": 1,
+   "title": "Quién fue Villalpando",
+   "cards": [
+    {
+     "text": "Cruzamos el Atlántico. En la Nueva España, el México de los virreyes, Cristóbal de Villalpando fue el gran pintor del Barroco: lienzos enormes de rojos que arden.",
+     "artwork": "w18684187",
+     "source": "https://es.wikipedia.org/wiki/Crist%C3%B3bal_de_Villalpando"
+    },
+    {
+     "text": "No consta que pisara Europa: aprendió de los grabados de Rubens que llegaban en barco. Con ellos se inventó un barroco propio, aún más encendido.",
+     "artwork": "w28801658",
+     "source": "https://es.wikipedia.org/wiki/Crist%C3%B3bal_de_Villalpando"
+    },
+    {
+     "text": "Fíjate en las alas de sus ángeles: verdes, rosas, amarillas, como plumas de ave tropical. Es su seña más reconocible.",
+     "artwork": "w17995375",
+     "source": "https://es.wikipedia.org/wiki/Crist%C3%B3bal_de_Villalpando"
+    }
+   ]
+  }
+ ]
+}

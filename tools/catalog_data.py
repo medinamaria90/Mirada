@@ -448,6 +448,19 @@ artist("claudio-coello", "Claudio Coello", "Claudio Coello", "barroco", 1642, 16
        "Fíjate en las grandes escenas de corte e iglesia: arquitecturas en perspectiva, cortinajes y gentío.",
        ["arquitecturas en perspectiva que engañan", "cortinajes y ángeles en movimiento", "multitudes de cortesanos y clérigos"],
        ["carreno", "murillo"])
+# América virreinal (rama «Pintura de los virreinatos»)
+artist("villalpando", "Cristóbal de Villalpando", "Villalpando", "barroco", 1649, 1714, "México", 24,
+       "Fíjate en el color encendido: rojos, naranjas y dorados que parecen arder.",
+       ["rojos, naranjas y dorados vivos", "figuras de gestos teatrales", "pincelada suelta y rápida"],
+       ["rubens", "valdes-leal"])
+artist("perez-holguin", "Melchor Pérez de Holguín", "Pérez de Holguín", "barroco", 1660, 1732, "Bolivia", 25,
+       "Fíjate en los santos flacos, de cara alargada, ojos grandes y manos huesudas.",
+       ["santos delgados de rostro alargado", "ojos grandes y almendrados", "tonos terrosos y apagados"],
+       ["zurbaran", "villalpando"])
+artist("cabrera", "Miguel Cabrera", "Cabrera", "barroco", 1695, 1768, "México", 26,
+       "Fíjate en la elegancia dulce: caras sonrosadas y telas bordadas con flores y encajes.",
+       ["caras dulces y sonrosadas", "bordados y encajes minuciosos", "colores claros y luminosos"],
+       ["murillo", "villalpando"])
 artist("tiepolo", "Giambattista Tiepolo", "Tiepolo", "rococo-neoclasicismo", 1696, 1770, "Italia", 6,
        "Fíjate en los cielos claros y enormes llenos de figuras que vuelan entre nubes, vistas desde abajo.",
        ["cielos luminosos y abiertos", "figuras que vuelan en escorzo", "colores pastel muy claros"],
@@ -1455,6 +1468,9 @@ TRAIT_TAGS = {
     "valdes-leal": [["suelta", "oscuro"], ["oscuro"], ["suelta"], ["dinamico"]],
     "steen": [["interior", "multitud"], ["interior", "multitud"], ["expresion"], []],
     "claudio-coello": [["arquitectura", "multitud"], ["arquitectura"], ["dinamico"], ["multitud"]],
+    "villalpando": [["rojo", "oro"], ["rojo", "oro"], ["expresion"], ["suelta"]],
+    "perez-holguin": [["alargado"], ["alargado"], [], []],
+    "cabrera": [["dulzura", "sedas"], ["dulzura", "rosa"], ["sedas"], ["claro"]],
     "tiepolo": [["cielo", "claro"], ["cielo", "claro"], ["dinamico"], ["claro"]],
     "canaletto": [["arquitectura", "agua", "claro"], ["arquitectura", "agua"], ["azul", "cielo", "claro"], ["barcos", "diminutas"]],
     "chardin": [["interior"], [], ["interior"], ["suelta"]],

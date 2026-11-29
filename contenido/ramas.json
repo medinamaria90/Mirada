@@ -390,5 +390,33 @@
    }
   ],
   "source": "https://es.wikipedia.org/wiki/Els_Quatre_Gats"
+ },
+ "virreinatos": {
+  "kicker": "Rama",
+  "title": "Pintura de los virreinatos",
+  "lead": "Lo que pasó cuando el Barroco cruzó el Atlántico: vírgenes con mantos de oro, ángeles de colores y santos de los Andes.",
+  "cards": [
+   {
+    "kicker": "Qué los une",
+    "text": "Pintan para iglesias y conventos a partir de grabados de Europa, pero los llenan de su tierra. En Cuzco, una Última Cena pone en la mesa un cuy, el conejillo de Indias.",
+    "artwork": "w18684187"
+   },
+   {
+    "kicker": "Cuándo y dónde",
+    "text": "Siglos XVII y XVIII, en los virreinatos de Nueva España (México) y del Perú. En Cuzco nació una escuela propia, con pintores indígenas como Diego Quispe Tito.",
+    "artwork": "w76754240"
+   },
+   {
+    "kicker": "Fíjate en",
+    "text": "Detrás de sor Juana, una biblioteca entera. Cabrera no la pinta solo como monja, sino como lo que fue: la gran escritora de su tiempo.",
+    "artwork": "w137668886"
+   },
+   {
+    "kicker": "Curiosidad",
+    "text": "Cabrera pudo estudiar de cerca la tela original de la Virgen de Guadalupe. Luego escribió un libro, «Maravilla americana», para defender que no la pintó mano humana.",
+    "artwork": "w18688203"
+   }
+  ],
+  "source": "https://es.wikipedia.org/wiki/Escuela_cuzque%C3%B1a"
  }
 }

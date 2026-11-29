@@ -38,6 +38,8 @@ export const PLAYLISTS = {
   'escuela-rusa': { main: 'balalaica', alt: ['neva'] },
   'pintura-britanica': { main: 'campina', alt: ['colina'] },
   'ukiyo-e': { main: 'koto', alt: ['lluvia'] },
+  // Virreinatos: aún sin pieza propia; suena la folía de los Maestros españoles y, de secundario, el tema del Barroco.
+  virreinatos: { main: 'maestros-espanoles/folia', alt: ['baroque/base'] },
   // Test de cultura pictórica (app/test/): «Sala de entrada» en piano de puntillas (María, 27/11).
   test: { main: 'reto', alt: [] },
 };

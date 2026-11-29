@@ -698,5 +698,17 @@
  "matisse": {
   "text": "Con Picasso, el gran pintor del siglo XX: liberó el color de la realidad. A sus «fieras» las bautizó un crítico en 1905.",
   "source": "https://es.wikipedia.org/wiki/Henri_Matisse"
+ },
+ "villalpando": {
+  "text": "El gran pintor del Barroco en la Nueva España: llenó las catedrales de México y Puebla de lienzos enormes y de color encendido.",
+  "source": "https://es.wikipedia.org/wiki/Crist%C3%B3bal_de_Villalpando"
+ },
+ "perez-holguin": {
+  "text": "El pintor de Potosí, la ciudad de la plata: sus santos flacos y de ojos enormes son lo mejor de la pintura del Alto Perú.",
+  "source": "https://es.wikipedia.org/wiki/Melchor_P%C3%A9rez_de_Holgu%C3%ADn"
+ },
+ "cabrera": {
+  "text": "El gran pintor del México del siglo XVIII: retratista de la élite, autor del retrato más conocido de sor Juana y de cuadros de castas.",
+  "source": "https://es.wikipedia.org/wiki/Miguel_Cabrera_(pintor)"
  }
 }
