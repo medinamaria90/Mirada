@@ -37,3 +37,6 @@ ok   w18688201   cabrera          1059x1447 203KB  La Divina Pastora
 lote: 12/12 bien; quedan 0
 subidas 12 imágenes a la release catalogo-img-2
 build: 1480 obras (1480 con imagen, 1480 con ficha), 178 pintores, 40 españoles; por movimiento: renacimiento 20, manierismo-y-norte 16, barroco 27, rococo-neoclasicismo 18, romanticismo 14, realismo 26, impresionismo 19, postimpresionismo 8, simbolismo-modernismo 19, gotico 6, ukiyo-e 5
+download rc=3
+105M	.git
+3.7M	catalogo
