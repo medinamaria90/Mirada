@@ -67,7 +67,7 @@
    {
     "titulo": "Cuándo y dónde",
     "artwork": "w2627810",
-    "texto": "Todo el siglo XVII. Arranca en Roma hacia 1600, cuando Caravaggio escandaliza y fascina a la vez con su luz de sótano. Sus seguidores, los caravaggistas, la llevan por toda Europa.\n\nPronto cada país lo hace suyo. En la España católica, Sevilla y Madrid viven su Siglo de Oro (la gran época de su arte y sus letras) con Velázquez, Zurbarán y Murillo. En Flandes, también católica, Rubens llena los altares de cuerpos en movimiento. En Holanda, protestante y comerciante, se pintan casas, retratos y paisajes para la burguesía. Velázquez pintó El aguador de Sevilla con poco más de 20 años: un vendedor de agua tratado con la seriedad de un santo."
+    "texto": "Todo el siglo XVII. Arranca en Roma hacia 1600, cuando Caravaggio escandaliza y fascina a la vez con su luz de sótano. Sus seguidores, los caravaggistas, la llevan por toda Europa.\n\nPronto cada país lo hace suyo. En la España católica, Sevilla y Madrid viven su Siglo de Oro (la gran época de su arte y sus letras) con Velázquez, Zurbarán y Murillo. En Flandes, también católica, Rubens llena los altares de cuerpos en movimiento. En Holanda, protestante y comerciante, se pintan casas, retratos y paisajes para la burguesía. Velázquez pintó El aguador de Sevilla con poco más de 20 años: un vendedor de agua tratado con la seriedad de un santo.\n\n¿Y por qué ese Siglo de Oro en España? Por Sevilla, el puerto oficial del comercio con América: a sus muelles llegaban las flotas de las Indias con su plata, y mercaderes, conventos y cofradías encargaban cuadros sin parar. Zurbarán llegó a mandar series enteras de santos en barco hasta Lima y Buenos Aires. Por la corte: Felipe IV fue uno de los grandes coleccionistas de su siglo, hizo pintor del rey a Velázquez con 24 años y lo mandó a Italia a comprarle cuadros; mucho de lo que reunió cuelga hoy en el Prado. Y por la Iglesia, que tras el Concilio de Trento quería imágenes que emocionaran: de ahí tantos altares, santos e Inmaculadas."
    },
    {
     "titulo": "Qué cambia",
@@ -87,6 +87,7 @@
   ],
   "fuentes": [
    "https://es.wikipedia.org/wiki/Pintura_del_Barroco",
+   "https://es.wikipedia.org/wiki/Siglo_de_Oro_espa%C3%B1ol",
    "https://www.britannica.com/art/Baroque-art-and-architecture",
    "https://es.wikipedia.org/wiki/Artemisia_Gentileschi",
    "https://www.museodelprado.es/coleccion/obra-de-arte/agnus-dei/"
