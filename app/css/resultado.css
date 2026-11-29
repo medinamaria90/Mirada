@@ -98,6 +98,8 @@
 .res-chip strong, .res-chip small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .res-chip strong { font: 600 .92rem/1.15 var(--font); }
 .res-chip small { color: var(--ink-2); font: 400 var(--fs-micro)/1.15 var(--font); }
+/* Meta del día: su ficha se celebra con un sello breve (a la vez que su sonido), sin cambiar el titular de la ronda. */
+.res-chip[data-chip="goal"] .res-chip-ic { animation: res-stamp .6s var(--ease) .8s both; }
 .res-chip-more { justify-content: center; min-width: var(--res-chip-h); padding: 0 .95rem; }
 
 /* Acciones, fijas abajo, en la zona del pulgar: «Seguir» y como mucho dos secundarias encima, a media anchura. */
@@ -111,8 +113,8 @@
 @media (min-width: 720px) {
   .res { max-width: var(--res-max); margin-inline: auto; }
 }
-@media (prefers-reduced-motion: reduce) { .res-title, .res-chip, .res-seal, .res-face, .res-medal-check { animation: none; } }
-html.reduce-motion .res-title, html.reduce-motion .res-chip, html.reduce-motion .res-seal, html.reduce-motion .res-face, html.reduce-motion .res-medal-check { animation: none; }
+@media (prefers-reduced-motion: reduce) { .res-title, .res-chip, .res-chip-ic, .res-seal, .res-face, .res-medal-check { animation: none; } }
+html.reduce-motion .res-title, html.reduce-motion .res-chip, html.reduce-motion .res-chip-ic, html.reduce-motion .res-seal, html.reduce-motion .res-face, html.reduce-motion .res-medal-check { animation: none; }
 
 /* Tres secundarias: compartir va solo con su icono (screens/result.js). */
 .res-row.has-icon { grid-template-columns: repeat(2, minmax(0, 1fr)) var(--res-btn2-h); }

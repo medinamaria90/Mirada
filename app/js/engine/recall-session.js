@@ -8,6 +8,8 @@ import { recallStats, recallKey, ARTIST, MOVEMENT } from './recall.js';
 import { MAX_TEXT } from './stories.js';
 import { similar, traitTagsOf } from './feedback.js';
 import { lookAlikes } from './ficha.js';
+import { knownLookalike } from './lookalike.js';
+import { metArtistIds } from './painters.js';
 
 export const RECALL_ROUND = 5;
 export const RECALL_TRAITS = 3;
@@ -157,13 +159,16 @@ export function planRecall(progress, index, parts, seed, { seen = [] } = {}) {
   const ownPicks = own.slice(0, RECALL_ROUND - rivalPicks.length);
   const works = [...ownPicks, ...rivalPicks];
   const avoid = new Set(works.map((w) => w.id));
+  const known = parts.type === ARTIST ? metArtistIds(progress, index) : [];
   const questions = [];
   works.forEach((w, i) => {
     const isRival = rivalPicks.includes(w);
     let q;
     if (parts.type === MOVEMENT) q = makeQuestion('movement', index, w, RECALL_DIFFICULTY, rng, { includeMovements: [isRival ? parts.id : rival].filter(Boolean) });
     else {
-      const include = [isRival ? parts.id : rival].filter(Boolean);
+      // Sin nadie con quien lo confunda, entre las falsas un conocido parecido (engine/lookalike.js).
+      const twin = isRival || rival ? null : knownLookalike(index, index.artist(w.artistId), known, rng, { work: w });
+      const include = [isRival ? parts.id : rival || twin].filter(Boolean);
       q = makeQuestion(i % 2 ? 'which' : 'who', index, w, RECALL_DIFFICULTY, rng, { include, avoid: [...avoid] });
     }
     if (!q) return;

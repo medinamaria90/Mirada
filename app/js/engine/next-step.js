@@ -6,7 +6,7 @@
 //   1 bis. se entró a jugar desde una pantalla con un objetivo (el rango del Perfil, los logros) → «Volver al perfil»;
 // (El contexto de un pintor manda ANTES de jugar: la última tarjeta de su historia ofrece artistStep. Al TERMINAR su ronda la
 // intención está cumplida y vale la guía global; repetirlo va como secundario, «Repetir <pintor>», en result-actions.js.)
-//   2. la meta del día cumplida en esta sesión NO quita el siguiente paso: el resultado lo celebra («Por hoy, hecho») y el
+//   2. la meta del día cumplida en esta sesión NO quita el siguiente paso: el resultado lo celebra en su ficha (Meta · Cumplida) y el
 //      botón principal sigue siendo lo que toca; solo si no hay nada, «Volver al camino» (kind 'done'). Nunca arranca solo;
 //   2 bis. un pintor o una época que se le está olvidando (engine/recall.js: fallos recientes) → «Repasar a Vermeer» /
 //      «Repasar el Barroco» (nunca tras otra sesión así ni el mismo dos veces seguidas, ni lo jugado en las últimas
@@ -21,7 +21,8 @@
 //      (al nivel o, si su pintor está a medias, a su ronda);
 //   5 quater. cada DEEPEN_EVERY pintores nuevos, un nivel «a fondo» pendiente de cualquier época ya recorrida, ponderado y en
 //      rotación (engine/deepen.js): «Profundiza en Rafael: nivel 3». Siempre saltable;
-//   6. una parada abierta y sin jugar → «Sigue: <pintor>» (con su miniatura);
+//   6. una parada abierta y sin jugar → «Sigue: <pintor>» (con su miniatura); nunca dos pintores nuevos seguidos (engine/pacing.js):
+//      tras uno nuevo va antes el siguiente nivel de un pintor aprendido hace tiempo («Profundiza en…») o, si no hay, «Repasar»;
 //   7. camino dominado y reto semanal pendiente → «Reto semanal»; si no, el nivel que recomienda el rango del Perfil
 //      (rank-goals.js rankFocus: «Siguiente: <pintor> · nivel N») y, con el camino dominado, «Repasar» (nunca dos seguidos).
 // Encima de todo, nunca más de dos lecciones seguidas del mismo pintor (engine/alternate.js): la tercera se cambia por otro,
@@ -42,11 +43,11 @@ import { deepRoute, stageRoute } from '../ui/router.js';
 import { forgottenSubject, recallRoute, recallLabel, ARTIST, MOVEMENT } from './recall.js';
 import { pendingLore, stepTarget, loreKey } from './lore.js';
 import { alternate } from './alternate.js';
+import { needsSpacer, spacerLevel } from './pacing.js';
 
 export const REVIEW_ROUTE = 'repaso';
 export const HOME_ROUTE = 'inicio';
 export const BACK_LABEL = 'Volver al camino';
-export const DONE_TITLE = 'Por hoy, hecho';
 // Umbrales de la regla 4.
 export const STARTED_FOR_REVIEW = 3;
 export const FALLADOS_FOR_REVIEW = 5;
@@ -72,6 +73,18 @@ function canReview(count, plan, prevKind) {
 }
 
 const review = () => ({ kind: 'review', to: REVIEW_ROUTE, label: 'Repasar' });
+
+// «Profundiza en Rafael: nivel 3» (regla 5 quater y el nivel entre dos pintores nuevos). offer: { artistId, level, key }.
+const deepenStep = (index, offer) => ({ kind: 'deepen', to: deepRoute(offer.artistId, offer.level), label: deepenLabel(shortName(index.artist(offer.artistId)), offer.level), artistId: offer.artistId, offer: offer.key });
+
+// Nunca dos pintores nuevos seguidos (engine/pacing.js): antes, un nivel de un pintor aprendido hace tiempo o «Repasar»; si no
+// hay ninguno, el nuevo (nunca sin guía).
+function paced(progress, index, today, step, { plan = {}, prevKind = null } = {}) {
+  if (!needsSpacer(progress, index, step)) return step;
+  const level = spacerLevel(progress, index);
+  if (level && index.artist(level.artistId)) return deepenStep(index, level);
+  return canReview(() => reviewSession(progress, index, today).works.length, plan, prevKind) ? review() : step;
+}
 
 // La sesión «Repasar a Vermeer» / «Repasar el Barroco» (ui/screens/recall.js).
 const recallOf = (index, type, id) => ({ kind: 'recall', to: recallRoute(type, id), label: recallLabel(index, type, id), ...(type === MOVEMENT ? { movementId: id } : { artistId: id }) });
@@ -186,9 +199,7 @@ function pathStep(progress, index, today, { plan = {}, outcome = null, goalJustM
   if (debt) return debt;
   // 5 quater. Profundizar, intercalado.
   const offer = currentOffer(progress, index, today);
-  if (offer && index.artist(offer.artistId)) {
-    return { kind: 'deepen', to: deepRoute(offer.artistId, offer.level), label: deepenLabel(shortName(index.artist(offer.artistId)), offer.level), artistId: offer.artistId, offer: offer.key };
-  }
+  if (offer && index.artist(offer.artistId)) return deepenStep(index, offer);
   // 6. Parada abierta y sin jugar.
   if (open) {
     const name = open.type === 'sala' ? index.movement(open.id)?.name : index.artist(open.id) && shortName(index.artist(open.id));
@@ -216,7 +227,7 @@ const NO_LORE = new Set(['closure', 'origin']);
 // época o el cartel de un tramo, engine/lore.js), lo dice en `lore` («tramo:Los tres genios»): la interfaz la enseña antes
 // del destino (ui/screens/flows.js withLore), así que el itinerario nunca se salta un cartel ni una época.
 export function nextStep(progress, index, today, opts = {}) {
-  const step = alternate(progress, index, pathStep(progress, index, today, opts));
+  const step = paced(progress, index, today, alternate(progress, index, pathStep(progress, index, today, opts)), opts);
   const target = NO_LORE.has(step.kind) ? null : stepTarget(step);
   const lore = target && pendingLore(progress, index, target);
   return lore ? { ...step, lore: loreKey(lore) } : step;

@@ -112,8 +112,9 @@ test('repasos: «¿Quién fue antes?» como mucho una por ronda, no en todas y n
     const before = plan.questions.filter((q) => q.type === BEFORE_TYPE);
     assert.ok(before.length <= 1);
     assert.equal(plain.questions.filter((q) => q.type === BEFORE_TYPE).length, 0, 'sin conocidos, nunca');
-    // El resto del repaso no cambia.
-    assert.deepEqual(plan.questions.filter((q) => q.type !== BEFORE_TYPE), plain.questions);
+    // El resto del repaso pregunta lo mismo (las falsas sí cambian: con conocidos, uno parecido, engine/lookalike.js).
+    const asked = (list) => list.map((q) => [q.type, q.type === 'which' ? q.targetArtworkId : q.artworkId]);
+    assert.deepEqual(asked(plan.questions.filter((q) => q.type !== BEFORE_TYPE)), asked(plain.questions));
     if (!before.length) continue;
     withIt++;
     assert.notEqual(plan.questions[0].type, BEFORE_TYPE);

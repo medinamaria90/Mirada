@@ -638,3 +638,23 @@ general en `tests/itinerario.test.js`.
   anónima; se nombran en el cartel de la rama. Sin imagen apta: Adán y Eva de Villalpando y la castiza de Cabrera.
 - Historias de nivel 1, pistas, rasgos, cartel, frase de cierre, paisaje del mapa (el de los Maestros españoles, con su
   tinte) y focos. Música: aún sin pieza propia; suena la folía de los Maestros españoles y el tema del Barroco.
+
+## 29/11 — Ritmo de pintores nuevos y repasos más difíciles
+
+- **Aprobado por María (29/11).** Un análisis con el simulador mostró que, acertando mucho, llegaba un pintor nuevo cada
+  ~4 minutos, a veces tres seguidos, y la mitad no volvía nunca como protagonista.
+- **Nunca dos pintores nuevos seguidos** (`engine/pacing.js`, sobre `nextStep` tras `alternate`). Entre uno y otro: lo que la
+  guía ya proponía (repaso, «Repasar a X»…, que van antes en las reglas); si no, el siguiente nivel abierto de un pintor
+  aprendido hace tiempo (el que lleva más sin jugarse; nunca uno de las dos últimas rondas, así que tampoco tres seguidas del
+  mismo), como «Profundiza en…» (entra en la rotación de `deepen.js`); si no, «Repasar»; si nada se puede, el nuevo. «Ahora
+  no» deja pasar al nuevo hasta la siguiente ronda (`progress.deepen.waived`, sin migración). Se cuenta con
+  `progress.recent`: fue nuevo si su pintor lleva una sola jugada y ningún nivel «a fondo».
+- **Repasos con un conocido parecido entre las falsas** (`engine/lookalike.js`): confundible (`similarTo`), de la misma
+  época o de la misma familia. En «Repasar», «Repasar a X» (si no hay con quién lo confunde), las preguntas de repaso de cada
+  ronda y las propias de los niveles «a fondo». En la ronda de un pintor nuevo, sus «¿Cuál es de X?» siguen con relleno sin
+  aprender, salvo una (nunca el calentamiento) si ya conoce a 3 o más de su época: acaba de verlo en «Conoce a» y el
+  conocido se descarta reconociéndolo; obliga a comparar, no a adivinar. Los anti-bot siguen en verde.
+- Simulador (60 rondas, 6 semillas): al 95 %, pares de nuevos seguidos 94 → 0, nuevos 49 → 42 %, «a fondo» 37 → 44 %,
+  vuelta como protagonista (mediana) 53 → 10 rondas, sin volver 48 → 14 %; preguntas de repaso con un conocido parecido
+  51 → 94 %. Al 80 % casi igual en ritmo (ya era lento) y el mismo salto en los repasos.
+- Pruebas: `tests/ritmo-nuevos.test.js`, `tests/distractores-conocidos.test.js`.

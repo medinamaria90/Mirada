@@ -67,7 +67,8 @@ test('reintento al final de la ronda: el mismo cuadro con otra mecánica', () =>
 });
 
 test('pregunta extra de un fallado: al final, como reintento (no cuenta para aciertos ni dominio)', () => {
-  const plan = planStage(big, 'p13', 5);
+  // Semilla con una ronda que no enseña ya los dos fallados (con los conocidos parecidos de relleno, engine/lookalike.js).
+  const plan = planStage(big, 'p13', 2);
   const old = workOf('p11', 4);
   const p = { ...emptyProgress(), fallados: [{ id: workOf('p12', 4).id, date: '2026-11-19', times: 1, hits: 0 }, { id: old.id, date: '2026-11-10', times: 2, hits: 1 }] };
   const extra = falladoQuestion(p, big, plan.questions, 5, () => true);
@@ -93,7 +94,7 @@ test('pregunta extra de un fallado: al final, como reintento (no cuenta para aci
   assert.equal(out.progress.fallados.find((f) => f.id === old.id).times, 2, 'fallar el extra no suma otro fallo');
   assert.equal(out.progress.seen.p13, '2026-11-20');
   // La ronda guardada con el extra se puede retomar.
-  const session = makeSession({ route: 'etapa-p13', title: 'P13', kind: 'stage', plan: { kind: 'stage', seed: 5, artistId: 'p13' } },
+  const session = makeSession({ route: 'etapa-p13', title: 'P13', kind: 'stage', plan: { kind: 'stage', seed: 2, artistId: 'p13' } },
     { round: { ...createRound(plan.questions, [extra]), pos: plan.questions.length }, answers: [], xpLive: 0 }, 1000);
   const back = readSession({ session }, big, 2000);
   assert.ok(back && back.round.queue.at(-1).retry, 'la ronda con extra no se retoma');
@@ -319,7 +320,7 @@ test('cuadros nuevos: los que la ronda ha añadido a la colección', () => {
   assert.equal(newWorksCount({ collection: {} }, {}), 0);
 });
 
-test('cierre del día: «Por hoy, hecho», tres cifras (sin precisión), fichas de meta y racha; se puede seguir («Sigue: …») y «Volver al camino» es secundario', () => {
+test('meta del día cumplida: el titular de cualquier ronda (nada de «Por hoy»), tres cifras, fichas de meta y racha; el principal sigue («Sigue: …») y «Volver al camino» es secundario', () => {
   const today = '2026-11-24';
   const [a, b, c] = big.path;
   const before = masteredProgress({ [a.id]: { on: '2026-11-20' }, [b.id]: { on: today } });
@@ -336,10 +337,10 @@ test('cierre del día: «Por hoy, hecho», tres cifras (sin precisión), fichas 
   assert.doesNotMatch(html, /Siguiente etapa|La próxima vez/, 'la parada siguiente la enseña el mapa al volver');
   assert.doesNotMatch(html, /ayer|mañana/i);
   const foot = footOf(html);
-  assert.match(html, /<h1 class="res-title">Por hoy, hecho<\/h1>/);
+  assert.match(html, /<h1 class="res-title">Impecable<\/h1>/, 'el titular de la ronda, no un cierre del día');
+  assert.doesNotMatch(html, /por hoy|vuelve|hasta la próxima/i, 'nada sugiere parar');
   assert.match(foot, /data-action="go"[^>]*data-primary>[^]*?<span>Sigue: /, 'el principal sigue con lo que toca');
   assert.match(foot, /res-btn2" data-action="done"><span>Volver al camino<\/span>/, '«Volver al camino», secundario');
-  assert.doesNotMatch(foot, /Repetir|Repasar/, 'sin otras llamadas a jugar más');
 });
 
 test('resultado sin meta cumplida: una sola acción para practicar y la racha a salvo en su ficha', () => {

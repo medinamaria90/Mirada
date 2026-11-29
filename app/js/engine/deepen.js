@@ -5,7 +5,8 @@
 //   · Rotación: lo ofrecido en las últimas ROTATION propuestas no vuelve mientras haya otro; tras saltar A, nunca A.
 //   · Enfriamiento: cada salto reciente (COOL_DAYS) divide su peso; nunca baja de COOL_FLOOR, así que nunca desaparece.
 //   · Siempre saltable: «Ahora no» o jugar otra cosa cuentan como salto (con su día).
-// progress.deepen = { at, count, recent: [clave], pending: clave|'', skips: { clave: ['AAAA-MM-DD'] } }. Puro.
+//   · `waived`: tras «Ahora no», hasta la siguiente ronda, no se intercala un nivel entre dos pintores nuevos (pacing.js).
+// progress.deepen = { at, count, recent: [clave], pending: clave|'', skips: { clave: ['AAAA-MM-DD'] }, waived }. Puro.
 
 import { deepStatus, deepKey } from './levels.js';
 import { isEssentialDone, eraCrossed } from './essentials.js';
@@ -30,6 +31,7 @@ export function deepenState(progress) {
     recent: Array.isArray(d.recent) ? d.recent.filter((k) => typeof k === 'string') : [],
     pending: typeof d.pending === 'string' ? d.pending : '',
     skips: d.skips && typeof d.skips === 'object' ? d.skips : {},
+    waived: d.waived === true,
   };
 }
 
@@ -108,22 +110,24 @@ export function noteOffer(progress, index, key) {
   return { ...progress, deepen: { ...state, pending: key, recent, at: pathPlayed(progress, index), count: state.count + 1 } };
 }
 
-// «Ahora no» (o jugar otra cosa): salto con su día; deja de estar a la vista.
-export function skipOffer(progress, today) {
+// «Ahora no» (o jugar otra cosa, con waive = false): salto con su día; deja de estar a la vista. «Ahora no» deja pasar, hasta
+// la siguiente ronda, al pintor nuevo que el nivel retrasaba (pacing.js).
+export function skipOffer(progress, today, { waive = true } = {}) {
   const state = deepenState(progress);
   if (!state.pending) return progress;
   const key = state.pending;
   const list = Array.isArray(state.skips[key]) ? state.skips[key] : [];
-  return { ...progress, deepen: { ...state, pending: '', skips: { ...state.skips, [key]: [...list, today].slice(-KEEP_SKIPS) } } };
+  return { ...progress, deepen: { ...state, pending: '', waived: waive, skips: { ...state.skips, [key]: [...list, today].slice(-KEEP_SKIPS) } } };
 }
 
-// Al terminar una ronda: si era la propuesta, aceptada; si era otra cosa, la propuesta se ha saltado.
+// Al terminar una ronda: si era la propuesta, aceptada; si era otra cosa, la propuesta se ha saltado. Cualquier ronda acaba
+// con el «Ahora no» anterior.
 export function settleOffer(progress, result, today) {
-  const state = deepenState(progress);
-  if (!state.pending) return progress;
+  const state = { ...deepenState(progress), waived: false };
+  if (!state.pending) return progress.deepen?.waived ? { ...progress, deepen: state } : progress;
   const level = Number.isInteger(result?.level) ? result.level : 1;
   if (result?.kind === 'stage' && result.artistId && deepKey(result.artistId, level) === state.pending) {
     return { ...progress, deepen: { ...state, pending: '' } };
   }
-  return skipOffer(progress, today);
+  return skipOffer({ ...progress, deepen: state }, today, { waive: false });
 }

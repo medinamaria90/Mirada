@@ -63,8 +63,9 @@ test('cierre y nextStep: el resultado lleva al cierre («Cerrar el Renacimiento�
   // Sin los imprescindibles del Renacimiento, la puerta sigue cerrada y la guía lleva a ellos (engine/essentials.js).
   assert.equal(nextStep(closed, real, TODAY, { plan, outcome: out, prevStep: 'debt' }).kind, 'essential');
   assert.equal(crossRoute(closed, real, 'manierismo-y-norte', stepTo), null);
-  // (y con «Profundiza en…» recién propuesto, para que no toque otro: engine/deepen.js)
-  const seen = { ...closed, deep: { ...closed.deep }, deepen: { ...closed.deepen, at: Infinity } };
+  // (y con «Profundiza en…» recién propuesto, para que no toque otro: engine/deepen.js; y tras una ronda que no es de un
+  // pintor nuevo, que si no va antes otra cosa: engine/pacing.js)
+  const seen = { ...closed, deep: { ...closed.deep }, deepen: { ...closed.deepen, at: Infinity }, recent: [...(closed.recent || []), []] };
   for (const e of real.essentials.filter((x) => x.movementId === 'renacimiento')) seen.deep[`${e.artistId}:${e.level}`] = { plays: 1, best: 1, mastered: true, last: TODAY };
   const after = nextStep(seen, real, TODAY, { plan, outcome: out });
   assert.notEqual(after.kind, 'closure');
