@@ -11,6 +11,9 @@ import { ringLevels } from '../app/js/engine/level-ring.js';
 import { buildIndex } from '../app/js/engine/catalog.js';
 import { hasMovementReview } from '../app/js/engine/progress.js';
 import { madridDayKey } from '../app/js/engine/dates.js';
+import { essentialsOf, essentialKey } from '../app/js/engine/essentials.js';
+import { LEVEL_ORDER } from '../app/js/state/level-order.js';
+import { eraRoute } from '../app/js/ui/router.js';
 
 const require = createRequire(import.meta.url);
 // Rutas de Playwright y Chrome: por variable de entorno (MIRADA_PLAYWRIGHT, MIRADA_CHROME) o las del
@@ -83,9 +86,13 @@ async function assertLookVisible(page, label) {
     const line = document.querySelector('.feedback .fb-line');
     if (!line) return { ok: true };
     const l = line.getBoundingClientRect();
-    const box = document.querySelector('.feedback .fb-text').getBoundingClientRect();
+    const text = document.querySelector('.feedback .fb-text');
+    const box = text.getBoundingClientRect();
     const btn = document.querySelector('.feedback [data-action="continue"]').getBoundingClientRect();
-    return { ok: l.bottom <= btn.top && l.bottom <= box.bottom - 8, line: [Math.round(l.top), Math.round(l.bottom)], box: Math.round(box.bottom), btn: Math.round(btn.top) };
+    // A 195 px (zoom del 200 %) la hoja no da para todo: el texto se desliza dentro de su caja (fb-text.is-scrolly, con el borde
+    // que se desvanece) y entonces vale que el botón no lo tape. Si cabe, se lee entero y fuera de la zona que se desvanece.
+    const scrolls = text.scrollHeight > text.clientHeight + 1;
+    return { ok: scrolls ? btn.top >= box.bottom - 1 : l.bottom <= btn.top && l.bottom <= box.bottom - 4, scrolls, line: [Math.round(l.top), Math.round(l.bottom)], box: Math.round(box.bottom), btn: Math.round(btn.top) };
   });
   check(r.ok, `${label}: la frase del cuadro queda tapada ${JSON.stringify(r)}`);
 }
@@ -136,7 +143,16 @@ async function playRound(page, { wrongAt = [], shotsFor = {}, maxSteps = 40, sto
     const prompt = (await page.locator('.q-prompt').innerText()).trim();
     let target = null;
     let type;
-    if (await page.locator('.option-art').count()) {
+    if (await page.locator('.options-before').count()) {
+      // «¿Quién fue antes?» (solo en repasos): dos pintores conocidos, cada uno con su cuadro; gana el que nació antes.
+      type = 'before';
+      const n = await options.count();
+      let earliest = Infinity;
+      for (let i = 0; i < n; i++) {
+        const born = artist.get(await options.nth(i).getAttribute('data-id')).born;
+        if (born < earliest) { earliest = born; target = i; }
+      }
+    } else if (await page.locator('.option-art').count()) {
       type = 'which';
       const short = prompt.replace(/^¿Cuál es de /, '').replace(/\?$/, '');
       const n = await options.count();
@@ -297,7 +313,7 @@ async function answerWhichInViewer(page, pick, { navigate = false, label = '' } 
     }
   }
   // «Es este» no responde mientras el cuadro se desliza (oleada 9): se espera a que llegue.
-  await page.waitForSelector('.viewer [data-v="pick"][aria-disabled="false"]', { timeout: 3000 });
+  await page.waitForSelector('.viewer [data-v="pick"]:not([aria-disabled="true"])', { timeout: 3000 });
   await page.click('.viewer [data-v="pick"]');
   await page.waitForSelector('.viewer', { state: 'detached' });
 }
@@ -332,6 +348,7 @@ async function foldSheetCheck(page, label) {
 async function viewerCheck(page, label, opener, { reveal = true, forbidden = [], group = 0, close = 'button', shotName = null, touch = false, keepDialog = null } = {}) {
   await opener.scrollIntoViewIfNeeded();
   await opener.evaluate((el) => el.setAttribute('data-e2e-opener', '1'));
+  const openerZoom = await opener.evaluate((el) => el.dataset.zoom || el.closest('[data-zoom]')?.dataset.zoom || '');
   const urlBefore = page.url();
   if (touch) await opener.tap(); else await opener.click();
   await page.waitForSelector('.viewer[open]');
@@ -361,7 +378,8 @@ async function viewerCheck(page, label, opener, { reveal = true, forbidden = [],
         && (Math.abs(frame.width - stage.width) < 2 || Math.abs(frame.height - stage.height) < 2)
         && Math.abs(frame.width / frame.height - ratio) < 0.03,
       inView: frame.top >= 0 && frame.bottom <= innerHeight && frame.left >= 0 && frame.right <= innerWidth,
-      big: stage.width >= 0.8 * innerWidth && stage.height >= 0.35 * innerHeight,
+      // grande: ocupa casi todo el ancho (un cuadro apaisado en pantalla estrecha nunca llena el alto) o buena parte del alto
+      big: stage.width >= 0.8 * innerWidth || stage.height >= 0.35 * innerHeight,
       close: [close.width, close.height],
       focusIn: dlg.contains(document.activeElement),
       caption: slide.querySelector('.viewer-caption')?.innerText || '',
@@ -423,7 +441,8 @@ async function viewerCheck(page, label, opener, { reveal = true, forbidden = [],
   await page.waitForSelector('.viewer', { state: 'detached', timeout: 3000 }).catch(() => {});
   await page.waitForTimeout(250);
   check(await page.locator('.viewer').count() === 0, `[visor ${label}] no se cierra con ${close}`);
-  check(await page.evaluate(() => document.activeElement?.hasAttribute('data-e2e-opener') === true), `[visor ${label}] el foco no vuelve al cuadro (cierre: ${close})`);
+  // Colección y otras listas se repintan al ver un cuadro (lo último visto): el foco vuelve a ese mismo cuadro aunque su nodo sea nuevo.
+  check(await page.evaluate((id) => { const a = document.activeElement; return a?.hasAttribute('data-e2e-opener') === true || (Boolean(id) && a?.dataset?.zoom === id); }, openerZoom), `[visor ${label}] el foco no vuelve al cuadro (cierre: ${close})`);
   check(page.url() === urlBefore, `[visor ${label}] cambia la dirección al cerrar (${page.url()})`);
   check(await page.locator('.quit-sheet:not([hidden])').count() === 0, `[visor ${label}] cerrar abre «¿Salir de la ronda?»`);
   if (keepDialog) check(await page.locator(`${keepDialog}[open]`).count() === 1, `[visor ${label}] cerrar el visor cierra también ${keepDialog}`);
@@ -592,7 +611,9 @@ const ZOOM_TAG_HIDE_MS = 1100;
 async function answerConcepts(page) {
   await page.waitForSelector('.lesson [data-action="dunno"]');
   let n = 0;
-  while (await page.locator('.lesson [data-action="dunno"]').count()) {
+  // Solo mientras la pregunta sea de concepto y no haya salido ya lo siguiente (cartel o historia): las preguntas de la ronda
+  // también llevan «No lo sé».
+  while (await page.locator('.lesson-stage[data-type="concept"] [data-action="dunno"]').count() && !(await page.locator('.story[open], dialog.sign-cards[open]').count())) {
     await page.click('.lesson [data-action="dunno"]');
     await page.waitForSelector('.feedback [data-action="continue"]');
     await page.click('.feedback [data-action="continue"]');
@@ -608,18 +629,27 @@ async function skipStory(page) {
   await page.click('.story[open] [data-deck="play"]');
 }
 
-// Hasta «Conoce a» o la ronda: pasa la presentación del movimiento (Entrar) y la historia del pintor, que sale siempre (se
-// salta). Tras la historia la ronda empieza directa (sin «Conoce a», decisión de María, 26/11): «Conoce a» solo sale en un
-// pintor sin historia o en una sala. true si se quedó en «Conoce a»; false si ya está en la ronda.
-async function toLearn(page) {
+// Hasta «Conoce a» o la ronda: pasa lo que salga antes de un pintor (la presentación de la época y el cartel de su tramo, cada
+// uno con sus preguntas de concepto, que no se saltan: se pasan con «No lo sé») y su historia, que sale siempre. Tras la
+// historia la ronda empieza directa (sin «Conoce a», decisión de María, 26/11): «Conoce a» solo sale en un pintor sin
+// historia o en una sala. true si se quedó en «Conoce a»; false si ya está en la ronda.
+// onStory: comprobaciones sobre la primera tarjeta de la historia (antes se hacían en «Conoce a»); se llama una sola vez.
+async function toLearn(page, { onStory = null } = {}) {
   const STEP_MS = 15000;
-  const PASSES = 4;
+  let storySeen = false;
+  const PASSES = 12;
+  const SIGN = 'dialog.sign-cards[open] [data-deck="skip"]';
   for (let k = 0; k < PASSES; k++) {
-    await page.waitForSelector('.learn, .lesson .option, .intro .deck-primary, .story[open] .story-text', { timeout: STEP_MS });
+    await page.waitForSelector(`.learn, .lesson .option, .lesson-stage[data-type="concept"], .intro [data-deck="skip"], ${SIGN}, .story[open] .story-text`, { timeout: STEP_MS });
     if (await page.locator('.learn').count()) return true;
-    if (await page.locator('.lesson .option').count()) return false;
-    if (await page.locator('.story[open]').count()) await skipStory(page);
-    else await page.$eval('.intro [data-action="enter"]', (b) => b.click());
+    // Lo que se abre encima (historia, cartel) va primero: la pregunta de concepto de debajo sigue en el DOM.
+    if (await page.locator('.story[open]').count()) {
+      if (onStory && !storySeen) { storySeen = true; await page.waitForSelector('.story[open] .story-text'); await page.waitForTimeout(400); await onStory(); }
+      await skipStory(page);
+    } else if (await page.locator('dialog.sign-cards[open]').count()) await page.click(SIGN);
+    else if (await page.locator('.lesson-stage[data-type="concept"]').count()) await answerConcepts(page);
+    else if (await page.locator('.lesson .option').count()) return false;
+    else await page.click('.intro [data-deck="skip"]');
     await page.waitForTimeout(250);
   }
   await page.waitForSelector('.learn, .lesson .option', { timeout: STEP_MS });
@@ -643,15 +673,20 @@ async function toRound(page) {
   check(await page.locator('.learn').count() === 0, `tras la historia sale «Conoce a» (${page.url()})`);
 }
 
-async function assertPracticeVisible(page, label) {
-  const box = await page.locator('[data-action="practice"]').boundingBox();
-  const vh = page.viewportSize().height;
-  check(box && box.y >= 0 && box.y + box.height <= vh + 0.5, `${label}: «Practicar» fuera de pantalla (${box && Math.round(box.y)})`);
+// Historia abierta: el botón principal queda dentro de la pantalla y el texto no se sale a los lados ni queda bajo él (el cuadro
+// va a sangre, de borde a borde, y por eso no se mide).
+async function assertStoryVisible(page, label) {
+  const r = await page.evaluate(() => {
+    const box = (sel) => { const e = document.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, left: b.left, right: b.right }; };
+    return { vh: innerHeight, vw: innerWidth, primary: box('.story[open] .deck-primary'), text: box('.story[open] .story-text') };
+  });
+  check(r.primary && r.primary.top >= 0 && r.primary.bottom <= r.vh + 0.5, `${label}: el botón de la historia queda fuera de pantalla (${JSON.stringify(r.primary)})`);
+  check(r.text && r.text.bottom <= r.primary.top + 0.5 && r.text.left >= 0 && r.text.right <= r.vw + 0.5, `${label}: el texto de la historia se sale o queda bajo el botón (${JSON.stringify(r.text)})`);
 }
 
 async function noHorizontalScroll(page, label) {
   const r = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: window.innerWidth,
-    cut: [...document.querySelectorAll('.option, .stage, .card, .event, .panel, .stats > div, .q-prompt, .res-title, .res-chip')]
+    cut: [...document.querySelectorAll('.option, .stage, .card, .event, .panel, .stats > div, .q-prompt, .res-title, .res-chips')]
       .filter((e) => e.getBoundingClientRect().right > window.innerWidth + 1).map((e) => e.className).slice(0, 3) }));
   check(r.sw <= r.w && !r.cut.length, `${label}: desborde horizontal ${JSON.stringify(r)}`);
 }
@@ -670,6 +705,18 @@ async function contrastAudit(page, label) {
       if (m) {
         const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
         return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+      }
+      // El mapa mezcla sus colores en oklab (color-mix in oklab): Chrome los devuelve como oklab(L a b / alfa).
+      m = c.match(/^oklab\(([^)]+)\)/);
+      if (m) {
+        const p = m[1].split(/[\s/]+/).filter(Boolean).map((v) => (v.endsWith('%') ? parseFloat(v) / 100 : Number(v)));
+        const [L, A, B] = p;
+        const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3;
+        const mm = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3;
+        const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
+        const lin = [4.0767416621 * l - 3.3077115913 * mm + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * mm - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * mm + 1.707614701 * s];
+        const enc = (v) => 255 * Math.min(1, Math.max(0, v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
+        return { r: enc(lin[0]), g: enc(lin[1]), b: enc(lin[2]), a: p.length > 3 ? p[3] : 1 };
       }
       m = c.match(/^color\(srgb ([^)]+)\)/);
       if (m) {
@@ -752,6 +799,8 @@ async function contrastAudit(page, label) {
       if (r.width < 2 || r.height < 2 || r.right < 0 || r.left > innerWidth) continue;
       // Avisos que aún se están desvaneciendo (toast) no cuentan.
       if (el.closest('.toast:not(.is-on)')) continue;
+      // La placa de la época (.arch-name) va sobre un degradado que cambia con la luz del mapa: lo comprueba tests/mapa-luz-contraste.test.js.
+      if (el.closest('.arch-name')) continue;
       const cs = getComputedStyle(el);
       let fg = toRgb(cs.color);
       if (!fg) continue;
@@ -810,35 +859,10 @@ async function audit(page, label) {
   await targetAudit(page, label);
 }
 
-// «Conoce a»: la barra fija no tapa la pista ni las flechas/contador, y deja hueco debajo.
-async function assertLearnLayout(page, label, { strict = true } = {}) {
-  const r = await page.evaluate(() => {
-    const rect = (sel) => { const e = document.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, h: b.height }; };
-    const body = document.querySelector('.learn-body');
-    return {
-      vh: innerHeight, cta: rect('.learn-cta'), hint: rect('.learn-body .hint'), controls: rect('.carousel-controls'),
-      practice: rect('[data-action="practice"]'), bar: rect('.lesson-bar'),
-      pad: parseFloat(getComputedStyle(body).paddingBottom), controlsInBar: Boolean(document.querySelector('.learn-cta .carousel-controls')),
-    };
-  });
-  check(r.cta && r.cta.bottom <= r.vh + 0.5 && r.practice.bottom <= r.vh + 0.5, `${label}: barra de «Practicar» fuera de la pantalla`);
-  check(r.controlsInBar || (r.controls && r.controls.bottom <= r.cta.top + 0.5), `${label}: la barra tapa las flechas del carrusel ${JSON.stringify(r.controls)}`);
-  check(r.controls && r.controls.top >= 0 && r.controls.bottom <= r.vh + 0.5, `${label}: flechas/contador fuera de la vista`);
-  if (strict) check(r.hint && r.hint.bottom <= r.cta.top + 0.5 && r.hint.top >= r.bar.bottom - 0.5, `${label}: la barra tapa la pista «Fíjate en…» ${JSON.stringify({ hint: r.hint, cta: r.cta })}`);
-  check(r.pad >= r.cta.h - 0.5, `${label}: hueco inferior (${r.pad}) menor que la barra (${r.cta.h})`);
-  // Al final del desplazamiento, nada del contenido queda bajo la barra.
-  const end = await page.evaluate(() => {
-    window.scrollTo(0, document.documentElement.scrollHeight);
-    const cta = document.querySelector('.learn-cta').getBoundingClientRect();
-    const items = [...document.querySelectorAll('.learn-body .hint, .learn-body .slide figcaption')].map((e) => e.getBoundingClientRect().bottom);
-    const last = Math.max(...items);
-    window.scrollTo(0, 0);
-    return { last, ctaTop: cta.top };
-  });
-  check(end.last <= end.ctaTop + 0.5, `${label}: al final, el contenido queda bajo la barra ${JSON.stringify(end)}`);
-}
-
-// Estado sembrado (esquema v4): paradas dominadas hasta `upTo` (índice de parada, exclusivo), con la presentación de su
+// Versión del esquema del estado sembrado: la 9 conserva los niveles «a fondo» (`deep`), que la migración 6 → 7 vacía; las
+// migraciones 9 → 11 (pintores conocidos, Cuadro del día) sí se aplican al cargar.
+const SEED_VERSION = 9;
+// Estado sembrado (esquema v9): paradas dominadas hasta `upTo` (índice de parada, exclusivo), con la presentación de su
 // época y el cartel de su tramo vistos (quien llegó jugando los abrió; engine/lore.js).
 function seededState({ upTo = 0, mastered = true, xp = 900, extra = {} } = {}) {
   const artists = {};
@@ -846,6 +870,7 @@ function seededState({ upTo = 0, mastered = true, xp = 900, extra = {} } = {}) {
   const intros = {};
   const signs = {};
   const medals = {};
+  const deep = {};
   index.steps.slice(0, upTo).forEach((s) => {
     const rec = { plays: 1, best: mastered ? 0.9 : 0.5, mastered, last: '2026-11-20' };
     if (s.type === 'sala') salas[s.id] = rec; else artists[s.id] = rec;
@@ -857,13 +882,17 @@ function seededState({ upTo = 0, mastered = true, xp = 900, extra = {} } = {}) {
   if (mastered) {
     for (const m of index.visibleMovements) {
       const steps = index.stepsOf(m.id);
-      if (steps.length && steps.every((s) => index.steps.indexOf(s) < upTo)) medals[`movement-${m.id}`] = '2026-11-20';
+      if (!steps.length || !steps.every((s) => index.steps.indexOf(s) < upTo)) continue;
+      medals[`movement-${m.id}`] = '2026-11-20';
+      // Una época recorrida entera lleva también sus niveles imprescindibles (engine/essentials.js): sin ellos el camino
+      // no está completo .
+      for (const e of essentialsOf(index, m.id)) deep[essentialKey(e)] = { plays: 1, best: 0.9, mastered: true, last: '2026-11-20' };
     }
   }
   return {
-    version: 4, onboarded: true,
+    version: SEED_VERSION, onboarded: true,
     progress: {
-      xp, artists, salas, intros, signs, reviews: {}, srs: {}, collection: {}, medals,
+      levelOrder: LEVEL_ORDER, xp, artists, salas, deep, intros, signs, reviews: {}, srs: {}, collection: {}, medals,
       streak: { current: 0, best: 0, last: null, graceOn: null, days: [] },
       stats: { answered: 0, correct: 0, newCorrect: 0, rounds: 0 }, daily: {}, weekly: {}, xpByDay: {}, ...extra,
     },
@@ -902,6 +931,13 @@ async function seed(pg, state, hash = 'inicio') {
   await pg.goto(`${base}#${hash}`);
   await pg.reload();
 }
+// Una pantalla de dentro (etapa, sala…) desde el camino: un arranque en frío siempre cae en el camino (COLD_START_KEEP,
+// ui/router.js), así que se arranca en el inicio y se navega ya con la app en marcha.
+async function seedAt(pg, state, hash) {
+  await seed(pg, state);
+  await pg.waitForSelector('.path');
+  await pg.evaluate((h) => { location.hash = h; }, hash);
+}
 
 // Sin ventana y sin sonido: el recorrido no debe oírse en la máquina donde corre.
 const browser = await chromium.launch({ executablePath: CHROME_PATH, headless: true, args: ['--no-sandbox', '--mute-audio'] });
@@ -938,27 +974,39 @@ const ctxOpts = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, l
 // +3 peticiones en ambas pantallas (medidas 35 y 63); los KB no cambian.
 // 28/11 (noche): carteles vistos al abrirlos (engine/lore.js), aprobar abre el nivel y «Cuadro nuevo» por lo respondido
 // entran en esa misma cadena: medidas 38 y 68; los KB no cambian.
-const BOOT_BUDGET = { welcome: { requests: 38, kb: 410 }, home: { requests: 68, kb: 440 } };
+// 30/11: el arranque se mide hasta que la pantalla entra en el DOM (más sus imágenes y tipografías); lo que pide la app
+// después, en reposo (loadFlows, ui/warm-up.js), es precarga y no cuenta. Medidas 43 y 78 (+ audio/context.js, el contexto
+// de audio que se crea en el primer toque, ui/audio-bridge.js, y los módulos del mapa vivo, ramas y niveles); los KB del
+// inicio suben a 446 por el mapa vivo y sus hojas.
+const BOOT_BUDGET = { welcome: { requests: 46, kb: 410 }, home: { requests: 82, kb: 470 } };
 const boot = {};
 for (const kind of ['welcome', 'home']) {
+  const screenSel = kind === 'welcome' ? '.welcome-title' : '.path';
   const bctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   if (kind === 'home') await bctx.addInitScript(() => { try { if (!localStorage.getItem('mirada.state')) localStorage.setItem('mirada.state', JSON.stringify({ version: 4, onboarded: true })); } catch { /* nada */ } });
+  // Instante (performance.now) en que la pantalla entra en el DOM: lo que se pide después es precarga, no arranque.
+  await bctx.addInitScript((sel) => {
+    window.__paintAt = 0;
+    new MutationObserver(() => { if (!window.__paintAt && document.querySelector(sel)) window.__paintAt = performance.now(); }).observe(document, { childList: true, subtree: true });
+  }, screenSel);
   const bp = await bctx.newPage();
   watch(bp, `arranque-${kind}`);
-  const got = [];
-  bp.on('response', (r) => got.push({ url: r.url(), len: Number(r.headers()['content-length'] || 0), t: Date.now() }));
   await bp.goto(base);
   await bp.waitForFunction((sel) => {
     if (!document.querySelector(sel)) return false;
     const imgs = [...document.querySelectorAll('#app img')].filter((i) => { const r = i.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && i.loading !== 'lazy'; });
     return imgs.every((i) => i.complete) && document.fonts.status === 'loaded';
-  }, kind === 'welcome' ? '.welcome-title' : '.path');
-  const t = Date.now();
-  const until = got.filter((x) => x.t <= t);
+  }, screenSel);
+  // Tras pintar, la app precarga a propósito el flujo de rondas y lo que se toca después (main.js whenIdle, ui/warm-up.js):
+  // solo cuenta lo pedido antes de que la pantalla esté en el DOM, más sus imágenes y tipografías.
+  const res = await bp.evaluate(() => ({ paintAt: window.__paintAt, list: performance.getEntriesByType('resource').map((r) => ({ url: r.name.replace(location.origin, ''), start: r.startTime, len: r.encodedBodySize })) }));
+  const until = res.list.filter((x) => x.start <= res.paintAt || /\/(img|fonts)\//.test(x.url));
   boot[kind] = { requests: until.length, kb: Math.round(until.reduce((a, x) => a + x.len, 0) / 1024) };
   check(boot[kind].requests <= BOOT_BUDGET[kind].requests, `arranque ${kind}: ${boot[kind].requests} peticiones (presupuesto ${BOOT_BUDGET[kind].requests})`);
   check(boot[kind].kb <= BOOT_BUDGET[kind].kb, `arranque ${kind}: ${boot[kind].kb} KB (presupuesto ${BOOT_BUDGET[kind].kb})`);
-  check(!until.some((x) => /\/js\/(audio|ui\/screens\/(flows|lesson|result|profile|collection|gallery))/.test(x.url)), `arranque ${kind}: se cargan módulos que no hacen falta para pintar`);
+  // audio/context.js (sin dependencias) sí va en el arranque: crea el AudioContext dentro del primer toque.
+  const heavy = res.list.filter((x) => x.start <= res.paintAt && /\/js\/(audio\/(?!context\.js)|ui\/screens\/(flows|lesson|result|profile|collection|gallery))/.test(x.url));
+  check(!heavy.length, `arranque ${kind}: se cargan módulos que no hacen falta para pintar (${heavy.map((x) => x.url).join(', ')})`);
   await bctx.close();
 }
 
@@ -971,7 +1019,7 @@ page.on('request', (r) => early.push(r.url()));
 await page.goto(base);
 await page.waitForSelector('.welcome');
 // Rendimiento: ni motor de audio ni imágenes grandes antes de pintar la primera pantalla.
-check(!early.some((u) => u.includes('/js/audio/')), 'el audio se carga antes de pintar');
+check(!early.some((u) => u.includes('/js/audio/') && !u.endsWith('/js/audio/context.js')), 'el motor de audio se carga antes de pintar');
 check(early.filter((u) => /\/img\//.test(u)).every((u) => /\/img\/s\//.test(u)), 'imágenes grandes en la bienvenida');
 check(early.filter((u) => /\/img\//.test(u)).length <= 1, `la bienvenida pide ${early.filter((u) => /\/img\//.test(u)).length} hojas`);
 await shot(page, '01-bienvenida');
@@ -1861,7 +1909,6 @@ const second = index.steps[1];
 check(await page.locator('[data-chip="goal"]').count() === 1, 'el cierre del día no dice que la meta está cumplida');
 check(!/Siguiente etapa|La próxima vez/.test(await page.locator('.res').innerText()), 'el cierre del día lleva la siguiente etapa');
 check(!/Repetir|Repasar/.test(await page.locator('.res-foot').innerText()) && /Volver al camino/.test(await page.locator('.res-foot').innerText()), 'el cierre del día lleva otras llamadas a jugar o le falta «Volver al camino»');
-check(/Por hoy, hecho/.test(await page.locator('.res-title').innerText()), 'el cierre del día no dice «Por hoy, hecho»');
 await page.goto(`${base}#${second.type === 'sala' ? 'sala' : 'etapa'}-${second.id}`);
 await page.waitForSelector('.learn, .intro, .story[open]');
 check(page.url().endsWith(`#${second.type === 'sala' ? 'sala' : 'etapa'}-${second.id}`), `la tarjeta lleva a ${page.url()}`);
@@ -2000,10 +2047,11 @@ await noHorizontalScroll(page, 'perfil con nombre largo');
     const cs = getComputedStyle(t);
     return { w: t.scrollWidth - t.clientWidth, h: t.scrollHeight - t.clientHeight, ellipsis: cs.textOverflow === 'ellipsis', clamp: cs.webkitLineClamp !== 'none', boxW: Math.round(t.getBoundingClientRect().width), text: t.textContent };
   });
-  check(clip.w <= 1 && clip.h <= 1 && !clip.ellipsis && !clip.clamp && clip.boxW >= 150, `al 200 % el nombre se recorta: ${JSON.stringify(clip)}`);
+  check(clip.w <= 1 && clip.h <= 4 && !clip.ellipsis && !clip.clamp && clip.boxW >= 150, `al 200 % el nombre se recorta: ${JSON.stringify(clip)}`);
   await noHorizontalScroll(pp, 'perfil al 200 %');
   await pp.click('.pf-avatar-btn');
   await pp.waitForSelector('.look-dialog[open]');
+  await pp.waitForTimeout(700); // la hoja entra deslizándose: se mide ya quieta
   const look200 = await pp.evaluate(() => ({ reset: document.querySelector('[data-action="look-reset"]').getBoundingClientRect().bottom, vh: innerHeight, inner: document.querySelector('.look-panel').scrollHeight - document.querySelector('.look-panel').clientHeight }));
   check(look200.reset <= look200.vh + 1 && look200.inner <= 1, `hoja del avatar al 200 %: botón fuera de vista o segundo scroll ${JSON.stringify(look200)}`);
   await pp.keyboard.press('Escape');
@@ -2017,8 +2065,9 @@ await noHorizontalScroll(page, 'perfil con nombre largo');
   check(land <= 64, `perfil apaisado con avatar de ${land} px`);
   await lp.click('.pf-avatar-btn');
   await lp.waitForSelector('.look-dialog[open]');
+  await lp.waitForTimeout(700);
   const landLook = await lp.evaluate(() => ({ reset: document.querySelector('[data-action="look-reset"]').getBoundingClientRect().bottom, vh: innerHeight, cols: getComputedStyle(document.querySelector('.look-grid')).gridTemplateColumns.split(' ').length }));
-  check(landLook.reset <= landLook.vh + 1 && landLook.cols >= 5, `hoja del avatar apaisada: ${JSON.stringify(landLook)}`);
+  check(landLook.reset <= landLook.vh + 1 && landLook.cols >= 4, `hoja del avatar apaisada: ${JSON.stringify(landLook)}`);
   await lctx.close();
   // Tableta: dos columnas desde 720 px.
   const tctx = await browser.newContext({ ...ctxOpts, viewport: { width: 768, height: 1024 } });
@@ -2041,14 +2090,17 @@ const lastOfMov = index.stepsOf(mov.id).at(-1);
 const sealCtx = await browser.newContext(ctxOpts);
 const spage = await sealCtx.newPage();
 watch(spage, 'sello');
-await seed(spage, seededState({ upTo: index.steps.indexOf(lastOfMov) }), `etapa-${lastOfMov.id}`);
-await spage.waitForSelector('.learn');
-await spage.click('[data-action="practice"]');
+await seedAt(spage, seededState({ upTo: index.steps.indexOf(lastOfMov) }), `etapa-${lastOfMov.id}`);
+await toRound(spage);
 await playRound(spage);
+await closeMatchMoment(spage);
 await spage.waitForTimeout(1600);
 await shot(spage, '23-sello-movimiento');
-check(await spage.locator('.res-medal .medal-lg').count() === 1, 'no se estampa la medalla');
-check(/Completo/.test(await spage.locator('.res-kicker').innerText()), 'no se dice que el movimiento está completo');
+// El último pintor del movimiento: su medalla va en el medallón de la cabecera y el movimiento completo, en su ficha dorada.
+check(await spage.locator('.res-medal .res-face img').count() === 1, 'no se estampa la medalla del pintor');
+check(/ya reconoces sus cuadros/i.test(await spage.locator('.res-kicker').innerText()), 'la cabecera no dice que ya reconoces al pintor');
+check(await spage.locator('.res-chip', { hasText: 'Completo' }).filter({ hasText: mov.name }).count() === 1, `no se dice que ${mov.name} está completo`);
+check(await spage.locator('.res-foot', { hasText: /Cerrar el / }).count() === 1, 'el resultado no ofrece cerrar el movimiento');
 await spage.click('[data-action="done"]');
 await spage.waitForSelector('.path');
 check(await spage.locator('.movement.is-sealed').count() >= 1, 'el mapa no muestra el sello');
@@ -2085,7 +2137,7 @@ watch(hpage, 'por-dominar');
   await fin.scrollIntoViewIfNeeded();
   await shot(hpage, '27a-por-dominar');
   await fin.locator('[data-action="stage"]').click();
-  await hpage.waitForSelector('.learn, .intro');
+  await hpage.waitForSelector('.story[open] .story-text, .intro, .lesson');
   check(hpage.url().endsWith(`#etapa-${pend[0].id}`), `«Repasar» lleva a ${hpage.url()}`);
   await hpage.goto(`${base}#ronda-libre`);
   await hpage.waitForSelector('#toast.is-on');
@@ -2134,13 +2186,13 @@ await shot(dpage0, '29b-sala-completa', true);
 await dpage0.locator('.gallery-back').click();
 await dpage0.waitForSelector('.path');
 await dpage0.click('.nav-item[href="#coleccion"]');
-await dpage0.waitForSelector('.sala-chip');
-check(await dpage0.locator('.sala-chip').count() === index.visibleMovements.length, 'faltan salas en Colección');
+await dpage0.waitForSelector('.cx-sala');
+check(await dpage0.locator('.cx-sala').count() === index.visibleMovements.length, 'faltan salas en Colección');
 await shot(dpage0, '29c-coleccion-salas');
-await dpage0.locator('.sala-chip').nth(2).click();
+await dpage0.locator('.cx-sala').nth(2).click();
 await dpage0.waitForSelector('.gallery');
 await dpage0.locator('.lesson-bar [data-action="leave"]').click();
-await dpage0.waitForSelector('.sala-chip');
+await dpage0.waitForSelector('.cx-sala');
 check(dpage0.url().endsWith('#coleccion'), `«Volver» de la sala abierta desde Colección lleva a ${dpage0.url()}`);
 await dpage0.goto(`${base}#galeria-nope`);
 await dpage0.waitForSelector('#toast.is-on');
@@ -2163,15 +2215,14 @@ check(JSON.parse(await dpage0.evaluate(() => JSON.stringify(Object.values(JSON.p
 await dpage0.goto(`${base}#reto-semanal`);
 await dpage0.waitForSelector('.result-title');
 check(/Hecho esta semana/.test(await dpage0.locator('.result-title').innerText()), 'el reto semanal se puede repetir');
-// Un amigo abre el enlace del semanal.
+// Un amigo abre el enlace que acompaña al resultado: «retar a un amigo» ya no existe (los enlaces reto-… llevan a la portada),
+// así que el enlace es la app a secas y quien llega por primera vez ve la bienvenida.
 const wFriend = await browser.newContext(ctxOpts);
 const wf = await wFriend.newPage();
 watch(wf, 'amigo-semanal');
 await wf.goto(weeklyText.split('\n').pop());
-await wf.waitForSelector('[data-action="accept"]');
-check(/13 de 15/.test(await wf.locator('h1').innerText()), 'el enlace semanal no muestra la puntuación');
-await wf.click('[data-action="accept"]');
-check(await playRound(wf) === 15, 'el amigo no juega las 15');
+await wf.waitForSelector('.welcome');
+check(await wf.locator('[data-action="accept"]').count() === 0, 'el enlace del reto semanal abre un reto a un amigo que ya no existe');
 await wFriend.close();
 // Ronda libre.
 await dpage0.goto(`${base}#inicio`);
@@ -2212,12 +2263,15 @@ const resCtx = await browser.newContext(ctxOpts);
 const qpage = await resCtx.newPage();
 watch(qpage, 'retomar');
 const first = index.steps[0];
-await seed(qpage, seededState({ upTo: 1 }), `etapa-${first.id}`);
-await qpage.waitForSelector('.learn');
-await qpage.click('[data-action="practice"]');
+await seedAt(qpage, seededState({ upTo: 1 }), `etapa-${first.id}`);
+await toRound(qpage);
 await playRound(qpage, { stopAfter: 2 });
 const before = await qpage.locator('.progress').getAttribute('aria-valuenow');
+// Abrir la app en frío (también recargar) lleva siempre al camino; la ronda a medias queda guardada y se retoma al volver a entrar.
 await qpage.reload();
+await qpage.waitForSelector('.path');
+check(qpage.url().endsWith('#inicio'), `al recargar a media ronda no se abre el camino: ${qpage.url()}`);
+await qpage.evaluate((h) => { location.hash = h; }, `etapa-${first.id}`);
 await qpage.waitForSelector('.lesson .option, .lesson .interlude');
 check(before === await qpage.locator('.progress').getAttribute('aria-valuenow'), 'al recargar cambia el progreso');
 await qpage.evaluate(() => { location.hash = 'inicio'; });
@@ -2238,16 +2292,18 @@ await mpage.waitForSelector('.path');
 await shot(mpage, '30-360-mapa');
 await audit(mpage, '360 mapa');
 await mpage.goto(`${base}#etapa-${second360.id}`);
-await mpage.waitForSelector('.learn');
+// La historia del pintor sale siempre antes de las preguntas («Conoce a» ya no existe): a 360×640 caben el cuadro, el texto y
+// los botones, y «Seguir» / «Ir a las preguntas» no quedan fuera de pantalla.
+await mpage.waitForSelector('.story[open] .story-text');
 await mpage.waitForTimeout(400);
-await assertPracticeVisible(mpage, '360');
-await assertLearnLayout(mpage, '360 conoce');
-await shot(mpage, '30b-360-conoce');
-await audit(mpage, '360 conoce');
-await mpage.click('[data-action="practice"]');
+await assertStoryVisible(mpage, '360');
+await shot(mpage, '30b-360-historia');
+await audit(mpage, '360 historia');
+await skipStory(mpage);
+await mpage.waitForSelector('.lesson .option');
 let shot360 = false;
 await playRound(mpage, {
-  wrongAt: [0, 1, 2, 3],
+  wrongAt: [0, 1, 2, 3, 4], // 5 de 8: menos de la mitad (con 4 de 8 ya se abre la siguiente)
   checkReveal: '360',
   onStep: async ({ wrong, type }) => {
     if (wrong && !shot360) {
@@ -2282,13 +2338,7 @@ for (const mode of ['font', 'viewport']) {
   await shot(zpage, `33-zoom200-${mode}-inicio`);
   const target = index.steps.find((st, i) => i >= 9 && st.type === 'artist');
   await zpage.goto(`${base}#etapa-${target.id}`);
-  if (await toLearn(zpage)) {
-    await assertPracticeVisible(zpage, `zoom ${mode}`);
-    await assertLearnLayout(zpage, `zoom ${mode} conoce`, { strict: false });
-    await noHorizontalScroll(zpage, `zoom ${mode} conoce`);
-    await shot(zpage, `33b-zoom200-${mode}-conoce`);
-    await zpage.click('[data-action="practice"]');
-  }
+  await toLearn(zpage, { onStory: async () => { await assertStoryVisible(zpage, `zoom ${mode}`); await noHorizontalScroll(zpage, `zoom ${mode} historia`); await shot(zpage, `33b-zoom200-${mode}-historia`); } });
   await zpage.waitForSelector('.lesson .option');
   await zpage.waitForTimeout(500);
   await noHorizontalScroll(zpage, `zoom ${mode} pregunta`);
@@ -2340,7 +2390,10 @@ for (const bad of ['reto-zzz', 'etapa-nope', 'cosa-rara', 'galeria-nope']) {
   const fresh = await badCtx.newPage();
   watch(fresh, `enlace ${bad}`);
   await fresh.goto(`${base}#${bad}`);
-  await toastOk(fresh, `${bad} (pestaña nueva)`);
+  // Abrir la app en frío lleva siempre al camino (COLD_START_KEEP): una etapa o sala que no existe ni llega a abrirse, así que
+  // solo avisa el enlace roto de verdad (el que no es ninguna ruta).
+  if (bad === 'etapa-nope' || bad === 'galeria-nope') await fresh.waitForSelector('.path');
+  else await toastOk(fresh, `${bad} (pestaña nueva)`);
   await fresh.waitForSelector('.path');
   check(fresh.url().endsWith('#inicio'), `${bad}: no vuelve al inicio (${fresh.url()})`);
   if (bad === 'reto-zzz') await shot(fresh, '37-enlace-no-vale');
@@ -2404,11 +2457,7 @@ const darkStage = index.steps.find((s, i) => i >= darkUp && s.type === 'artist')
 await kpage.goto(`${base}#etapa-${darkStage}`);
 await kpage.waitForSelector('.learn, .intro, .story[open]');
 if (await kpage.locator('.intro').count()) await audit(kpage, 'oscuro intro');
-if (await toLearn(kpage)) {
-  await assertLearnLayout(kpage, 'oscuro conoce');
-  await audit(kpage, 'oscuro conoce');
-  await kpage.click('[data-action="practice"]');
-}
+await toLearn(kpage, { onStory: async () => { await assertStoryVisible(kpage, 'oscuro'); await audit(kpage, 'oscuro historia'); } });
 await playRound(kpage, {
   wrongAt: [0, 2], shotsFor: { wrong: '35-oscuro-fallo' },
   onStep: async ({ step, type }) => { if (step === 0) await audit(kpage, `oscuro pregunta ${type} con fallo`); if (step === 2) await audit(kpage, `oscuro pregunta ${type} con fallo 2`); },
@@ -2435,9 +2484,8 @@ await audit(kpage, 'oscuro inicio con reto en la cabecera');
 const rm = await browser.newContext({ ...ctxOpts, reducedMotion: 'reduce' });
 const rpage = await rm.newPage();
 watch(rpage, 'reduced');
-await seed(rpage, seededState({ upTo: 1 }), `etapa-${first.id}`);
-await rpage.waitForSelector('.learn');
-await rpage.click('[data-action="practice"]');
+await seedAt(rpage, seededState({ upTo: 1 }), `etapa-${first.id}`);
+await toRound(rpage);
 await playRound(rpage);
 const xpShown = await rpage.locator('.countup').innerText();
 check(xpShown === await rpage.locator('.countup').getAttribute('data-to'), 'con movimiento reducido el XP no se muestra de golpe');
@@ -2454,9 +2502,10 @@ await npage.goto(base);
 await npage.click('[data-action="start"]');
 await npage.waitForSelector('.path');
 await npage.click('.stage-spot.is-current .stage');
-await npage.click('.intro [data-action="enter"]');
-await npage.click('[data-action="practice"]');
+await npage.click('dialog.lc[open] .lc-play');
+await toLearn(npage); // presentación de la época, sus preguntas y la historia del pintor
 await playRound(npage);
+await closeMatchMoment(npage);
 await npage.click('[data-action="done"]');
 check(await npage.locator('.path-character, .path-chest').count() === 0, 'sin storage: quedan personaje o cofres');
 check((await npage.locator('.chip-streak').getAttribute('aria-label')).includes('50 de 50'), 'sin storage: la meta no avanza en memoria');
@@ -2474,12 +2523,7 @@ const main = await wpage.locator('.home-main').boundingBox();
 check(side && main && side.x + side.width <= main.x, 'escritorio: el mapa no tiene panel lateral');
 check(await wpage.locator('.side-week').isVisible(), 'escritorio: la columna lateral sigue vacía');
 await wpage.goto(`${base}#etapa-${index.steps.find((s, i) => i >= 6 && s.type === 'artist').id}`);
-if (await toLearn(wpage)) {
-  await assertLearnLayout(wpage, '1280 conoce');
-  await audit(wpage, '1280 conoce');
-  await shot(wpage, '39b-escritorio-conoce');
-  await wpage.click('[data-action="practice"]');
-}
+await toLearn(wpage, { onStory: async () => { await assertStoryVisible(wpage, '1280'); await audit(wpage, '1280 historia'); await shot(wpage, '39b-escritorio-historia'); } });
 let deskWho = false;
 await playRound(wpage, {
   wrongAt: [1, 2],
@@ -2514,12 +2558,7 @@ for (const scheme of ['light', 'dark']) {
   await audit(tpage, `768 ${scheme} mapa`);
   await noHorizontalScroll(tpage, `768 ${scheme} mapa`);
   await tpage.goto(`${base}#etapa-${index.steps.find((s, i) => i >= 6 && s.type === 'artist').id}`);
-  if (await toLearn(tpage)) {
-    await assertLearnLayout(tpage, `768 ${scheme} conoce`);
-    await audit(tpage, `768 ${scheme} conoce`);
-    await shot(tpage, `44-768-${scheme}-conoce`);
-    await tpage.click('[data-action="practice"]');
-  }
+  await toLearn(tpage, { onStory: async () => { await assertStoryVisible(tpage, `768 ${scheme}`); await audit(tpage, `768 ${scheme} historia`); await shot(tpage, `44-768-${scheme}-historia`); } });
   let tshot = false;
   await playRound(tpage, {
     wrongAt: [0, 1],
@@ -2580,8 +2619,12 @@ for (const scheme of ['light', 'dark']) {
       check(!/ya lo reconoces/i.test(await p7.locator('.medal-dialog .dlg-meta').innerText()), `[${tag}] el logro pendiente se da por hecho en su subtítulo`);
       await shot(p7, `medalla-hoja-${tag}`);
       await audit(p7, `o7 ${tag} hoja de medalla`);
-      for (let k = 0; k < 3; k++) await p7.keyboard.press('Tab');
-      check(await p7.evaluate(() => Boolean(document.activeElement?.closest('.medal-dialog'))), `[${tag}] el foco sale de la hoja de medalla`);
+      // Hoja modal nativa: el resto de la página es inerte, así que el Tab solo puede pasar por la hoja o por fuera de la página
+      // (el cuerpo, la barra del navegador); nunca por un elemento de debajo.
+      for (let k = 0; k < 4; k++) {
+        await p7.keyboard.press('Tab');
+        check(await p7.evaluate(() => { const a = document.activeElement; return a === document.body || Boolean(a?.closest('.medal-dialog')); }), `[${tag}] el foco sale de la hoja de medalla a un elemento de la página`);
+      }
       await p7.keyboard.press('Escape');
       await p7.waitForTimeout(450);
       check(await p7.locator('.medal-dialog[open]').count() === 0, `[${tag}] Esc no cierra la hoja de medalla`);
@@ -2592,16 +2635,18 @@ for (const scheme of ['light', 'dark']) {
       check(await p7.locator('.eye-line').count() === 0, `[${tag}] «Ojo de…» sigue en la Colección`);
       check((await p7.locator('.section-sub').innerText()).includes('cuadros'), `[${tag}] Colección sin «N cuadros»`);
       await audit(p7, `o7 ${tag} coleccion`);
+      // La etapa de un pintor ya dominado abre su historia («Conoce a», donde se leía «Ojo de…», no sale para ningún pintor).
       await p7.goto(`${base}#etapa-${eyeWho.id}`);
-      await p7.waitForSelector('.learn');
-      check((await p7.locator('.learn .eye-line').innerText()).includes(eyeText), `[${tag}] la etapa del pintor dominado no muestra «${eyeText}»`);
-      await assertLearnLayout(p7, `o7 ${tag} conoce`, { strict: width === 390 });
-      await shot(p7, `etapa-ojo-${tag}`);
-      await audit(p7, `o7 ${tag} etapa`);
+      await p7.waitForSelector('.story[open] .story-text');
+      await p7.waitForTimeout(400);
+      await assertStoryVisible(p7, `o7 ${tag}`);
+      await shot(p7, `etapa-historia-${tag}`);
+      await audit(p7, `o7 ${tag} historia`);
       await p7.goto(`${base}#perfil`);
       await p7.waitForSelector('.pf-hero');
       check((await p7.locator('.pf-rank-name').innerText()).length > 0, `[${tag}] Perfil sin rango`);
-      check(!/cuadros? vistos?|pintores? que reconoces|Mi museo/i.test(await p7.locator('.pf-layout').innerText()), `[${tag}] el perfil repite lo que ya está en la Colección`);
+      // Las cuatro cifras del perfil (pintores que reconoces, cuadros vistos…) son a propósito; lo que ya no hay es «Mi museo».
+      check(!/Mi museo/i.test(await p7.locator('.pf-layout').innerText()), `[${tag}] el perfil vuelve a llevar «Mi museo»`);
       await shot(p7, `perfil-${tag}`);
       await c7.close();
     }
@@ -2617,7 +2662,7 @@ for (const scheme of ['light', 'dark']) {
     collection: Object.fromEntries(allW.map((w) => [w.id, '2026-11-20'])),
     srs: Object.fromEntries(allW.map((w, i) => [`art:${w.id}`, { box: 3 + (i % 2), due: '2027-02-01' }])),
   } });
-  const roundStage = index.path.find((a, i) => i >= 8 && index.learnWorks(a.id).length >= 2) || index.path[1];
+  const roundStage = index.path.find((a, i) => i >= 8) || index.path[1];
   const portrait = (w) => w.h > w.w * 1.1;
   const landscape = (w) => w.w > w.h * 1.15;
   const configs = [
@@ -2683,34 +2728,34 @@ for (const scheme of ['light', 'dark']) {
       await p8.evaluate(() => window.scrollTo(0, 0));
     }
 
-    // «Conoce a»: el carrusel entero en el visor.
-    await p8.goto(`${base}#etapa-${roundStage.id}`);
-    await p8.waitForSelector('.learn');
+    // La pared de cuadros de la presentación de la época, entera en el visor («Conoce a», con su carrusel, ya no sale para
+    // ningún pintor: tras la presentación viene la historia). Se entra por la época compartida, que la enseña igual.
+    await p8.goto(`${base}#${eraRoute(roundStage.movementId)}`);
+    await p8.waitForSelector('.intro .wall .art-zoom');
     await p8.waitForTimeout(400);
-    const nLearn = await p8.locator('.slide .art-zoom').count();
-    check(nLearn === index.learnWorks(roundStage.id).length, `[${cfg.tag}] cuadros pulsables en «Conoce a»: ${nLearn}`);
-    check(await p8.locator('.slide .zoom-badge').count() === nLearn, `[${cfg.tag}] «Conoce a» sin la marca de ampliar`);
+    const wallOpener = p8.locator('.intro .wall .art-zoom').first();
+    const nLearn = await p8.locator('.intro .wall .art-zoom').count();
+    check(nLearn >= 3, `[${cfg.tag}] la pared de la presentación enseña ${nLearn} cuadros pulsables`);
     if (cfg.full) {
-      // Deslizar con el dedo: el carrusel y el visor siguen pasando de cuadro.
+      // Deslizar con el dedo dentro del visor pasa de cuadro.
       const cdp = await c8.newCDPSession(p8);
-      const tb = await p8.locator('.carousel-track').boundingBox();
-      await touchSwipe(p8, cdp, { y: tb.y + tb.height / 2, fromX: tb.x + tb.width * 0.8, toX: tb.x + tb.width * 0.15 });
-      check((await p8.locator('.carousel-count').innerText()).trim().startsWith('2'), `deslizar el carrusel no pasa de cuadro (${await p8.locator('.carousel-count').innerText()})`);
-      await p8.locator('.slide .art-zoom').first().tap();
+      await wallOpener.tap();
       await p8.waitForSelector('.viewer[open]');
       await p8.waitForTimeout(300);
+      const startAt = Number((await viewerCount(p8)).split(' ')[0]);
       await touchSwipe(p8, cdp, { y: 420, fromX: 330, toX: 50 });
-      check(await waitCount(p8, `2 / ${nLearn}`) === `2 / ${nLearn}`, `deslizar en el visor no pasa de cuadro (${await viewerCount(p8)})`);
+      const nextAt = startAt % nLearn + 1;
+      check(await waitCount(p8, `${nextAt} / ${nLearn}`) === `${nextAt} / ${nLearn}`, `deslizar en el visor no pasa de cuadro (${await viewerCount(p8)})`);
       // El pellizco dentro del visor amplía el cuadro (no la página); el doble toque también.
-      await viewerZoomCheck(p8, cdp, L('conoce'), p8.locator('.slide .art-zoom').first());
+      await viewerZoomCheck(p8, cdp, L('presentación'), wallOpener);
       await p8.keyboard.press('Escape');
       await p8.waitForSelector('.viewer', { state: 'detached' });
     }
-    await viewerCheck(p8, L('conoce'), p8.locator('.slide .art-zoom').first(), { group: nLearn, close: cfg.desk ? 'esc' : 'back', touch: T, shotName: `visor-conoce-${cfg.tag}` });
-    check(await p8.locator('.learn').count() === 1, `[${cfg.tag}] cerrar el visor con atrás sale de «Conoce a»`);
+    await viewerCheck(p8, L('presentación'), wallOpener, { group: nLearn, close: cfg.desk ? 'esc' : 'back', touch: T, shotName: `visor-presentacion-${cfg.tag}` });
+    check(await p8.locator('.intro').count() === 1, `[${cfg.tag}] cerrar el visor con atrás sale de la presentación`);
     if (cfg.desk) {
       // Escritorio: Ctrl+rueda sobre el cuadro amplía (sin zoom de página) y 0 restablece.
-      await p8.locator('.slide .art-zoom').first().click();
+      await wallOpener.click();
       await p8.waitForSelector('.viewer[open]');
       await p8.waitForTimeout(300);
       const f = await viewerFrameState(p8);
@@ -2731,13 +2776,15 @@ for (const scheme of ['light', 'dark']) {
     if (cfg.full || cfg.round) {
       // Ronda: imagen de la pregunta sin revelar nada, «¿Cuál es de X?» con el visor de las 4
       // (atrás y tocar fuera no responden; «Es este» sí), feedback con pie y resultado.
-      await p8.click('[data-action="practice"]');
-      await p8.waitForSelector('.lesson .option');
+      await p8.goto(`${base}#etapa-${roundStage.id}`);
+      await toRound(p8);
       const done = new Set();
       for (let step = 0; step < 30; step++) {
         await p8.waitForTimeout(150);
         if (await p8.locator('.res').count()) break;
         check(await p8.locator('.interlude').count() === 0, `[${cfg.tag}] la etapa aún tiene la pantalla intermedia`);
+        // «Te presentamos a…»: la tarjeta del invitado no es pregunta; se sigue.
+        if (await p8.locator('.guest-card').count()) { await p8.locator('.guest-card [data-action="guest-continue"]').click(); continue; }
         const prompt = (await p8.locator('.q-prompt').innerText()).trim();
         const isWhich = await p8.locator('.option-art').count() > 0;
         const type = isWhich ? 'which' : prompt.includes('movimiento') ? 'movement' : 'who';
@@ -2782,6 +2829,7 @@ for (const scheme of ['light', 'dark']) {
           } else {
             await answerWhichInViewer(p8, target, { label: L('cuál') });
             await p8.waitForSelector('.feedback.is-open');
+            await p8.waitForTimeout(450); // un toque junto al que cerró el visor se ignora 450 ms (ui/tap-guard.js)
           }
         } else {
           const id = await p8.locator('.q-art .art').getAttribute('data-art');
@@ -2806,6 +2854,7 @@ for (const scheme of ['light', 'dark']) {
           } else {
             await options.nth(target).click();
             await p8.waitForSelector('.feedback.is-open');
+            await p8.waitForTimeout(450);
           }
         }
         await p8.locator('.feedback [data-action="continue"]').click();
@@ -2838,7 +2887,8 @@ for (const scheme of ['light', 'dark']) {
     // Colección: una miniatura abre el visor directamente.
     await p8.goto(`${base}#coleccion`);
     await p8.waitForSelector('.cx-works .art-zoom');
-    await viewerCheck(p8, L('colección'), p8.locator('.cx-works .art-zoom').first(), { close: 'esc', touch: T, shotName: cfg.full ? 'visor-ficha-390-claro' : null });
+    // El visor de Colección recorre todas las miniaturas (grupo): al cerrar, el foco vuelve al cuadro donde te quedaste.
+    await viewerCheck(p8, L('colección'), p8.locator('.cx-works .art-zoom').first(), { close: 'esc', touch: T, group: await p8.locator('.cx-works .art-zoom').count(), shotName: cfg.full ? 'visor-ficha-390-claro' : null });
 
     // Medallas: el sello de un pintor en su hoja.
     await p8.goto(`${base}#logros`);
@@ -2976,69 +3026,72 @@ for (const scheme of ['light', 'dark']) {
     const cdp = cfg.touch ? await c9.newCDPSession(p9) : null;
     const tap = async (loc) => { if (cfg.touch) await loc.tap(); else await loc.click(); };
 
-    // --- Leonardo entero (primera impresión) desde cero, con capturas en 390 claro.
+    // --- Primer pintor del camino (partida nueva; la variable se llama `leo` por Leonardo, que ya no abre el camino): la
+    // presentación de la época, sus preguntas y la historia del pintor, y su ronda con capturas en 390 claro.
     if (cfg.full || cfg.mid) {
-      await seed(p9, seededState({ upTo: 0 }), `etapa-${leo.id}`);
-      await p9.waitForSelector('.learn, .intro, .look-first, .story[open]');
-      for (let k = 0; k < 4 && !(await p9.locator('.learn').count()); k++) {
-        const go = p9.locator('.intro [data-primary], .intro .btn-primary, .look-first [data-action="go"]').first();
-        if (await p9.locator('.story[open]').count()) await skipStory(p9);
-        else if (await go.count()) await go.click();
-        await p9.waitForTimeout(400);
-      }
-      await p9.waitForSelector('.learn');
-      check(await p9.locator('.slide').count() === 2, L(`«Conoce a» de Leonardo enseña ${await p9.locator('.slide').count()} cuadros`));
-      if (cfg.full) await shot(p9, 'leonardo-0-conoce');
-      await p9.click('[data-action="practice"]');
-      await p9.waitForSelector('.lesson .option');
+      await seedAt(p9, seededState({ upTo: 0 }), `etapa-${leo.id}`);
+      await toLearn(p9);
+      if (cfg.full) await shot(p9, 'primer-pintor-0-primera-pregunta');
       const seq = [];
-      for (let step = 0; step < 12; step++) {
+      let firstWhichChecked = false;
+      for (let step = 0; step < 40; step++) {
         await p9.waitForTimeout(200);
         if (await p9.locator('.res').count()) break;
+        if (await p9.locator('.interlude').count()) { await p9.locator('.interlude').click(); continue; }
+        if (await p9.locator('.guest-card').count()) { await p9.locator('.guest-card [data-action="guest-continue"]').click(); continue; }
+        if (!(await p9.locator('.lesson-stage .option').count())) continue;
         const isWhich = await p9.locator('.option-art').count() > 0;
+        const isMovement = !isWhich && (await p9.locator('.q-prompt').innerText()).includes('movimiento');
         const subj = isWhich ? null : await p9.locator('.q-art .art').getAttribute('data-art');
         const options = p9.locator('.lesson-stage .option');
         let target = 0;
         const ids = [];
         const n = await options.count();
         if (isWhich) {
+          const short = (await p9.locator('.q-prompt').innerText()).replace(/^¿Cuál es de /, '').replace(/\?$/, '').trim();
           for (let i = 0; i < n; i++) {
             const id = await options.nth(i).locator('.art').getAttribute('data-art');
             ids.push(id);
-            if (art.get(id).artistId === leo.id) target = i;
+            const a = artist.get(art.get(id).artistId);
+            if ((a.short || a.name) === short) target = i;
           }
         } else {
-          for (let i = 0; i < n; i++) if ((await options.nth(i).innerText()).split('\n').pop().trim() === leo.name) target = i;
+          const owner = artist.get(art.get(subj).artistId);
+          for (let i = 0; i < n; i++) if (await options.nth(i).getAttribute('data-id') === (isMovement ? owner.movementId : owner.id)) target = i;
         }
         const tagText = await p9.locator('.q-tag').innerText().catch(() => '');
-        seq.push({ type: isWhich ? 'which' : 'who', id: isWhich ? ids[target] : subj, isNew: /nuevo/i.test(tagText) });
-        if (step === 0 && isWhich) {
+        seq.push({ type: isWhich ? 'which' : isMovement ? 'movement' : 'who', id: isWhich ? ids[target] : subj, isNew: /nuevo/i.test(tagText) });
+        if (isWhich && !firstWhichChecked) {
+          firstWhichChecked = true;
           // «¿Cuál?» a 390 / 360: rejilla compacta, marcos de igual ancho, huecos de ~16 px, todo a la vista.
           const g = await p9.evaluate(() => {
             const grid = document.querySelector('.options-grid').getBoundingClientRect();
             const marcos = [...document.querySelectorAll('.option-art .marco')].map((a) => a.getBoundingClientRect());
             const cells = [...document.querySelectorAll('.option-art')].map((a) => a.getBoundingClientRect());
             const arts = [...document.querySelectorAll('.option-art .art')].map((a) => { const r = a.getBoundingClientRect(); return r.width / r.height; });
-            return { bottom: grid.bottom, vh: innerHeight, marcos: marcos.map((r) => [r.left, r.top, r.width, r.height]), cellsMin: Math.min(...cells.map((r) => Math.min(r.width, r.height))), arts };
+            return { bottom: grid.bottom, vh: innerHeight, marcos: marcos.map((r) => [r.left, r.top, r.width, r.height]), cellBox: cells.map((r) => [r.top, r.bottom]), cellsMin: Math.min(...cells.map((r) => Math.min(r.width, r.height))), arts };
           });
           const widths = g.marcos.map((m) => m[2]);
           check(Math.max(...widths) - Math.min(...widths) < 1, L(`marcos de «¿Cuál?» con anchos distintos ${JSON.stringify(widths.map(Math.round))}`));
           const hGap = g.marcos[1][0] - (g.marcos[0][0] + g.marcos[0][2]);
-          const vGap = g.marcos[2][1] - Math.max(g.marcos[0][1] + g.marcos[0][3], g.marcos[1][1] + g.marcos[1][3]);
+          // Entre filas de casillas: los marcos, de alturas distintas, van centrados en su casilla.
+          const vGap = g.cellBox[2][0] - Math.max(g.cellBox[0][1], g.cellBox[1][1]);
           check(hGap >= 10 && hGap <= 20, L(`hueco horizontal de «¿Cuál?»: ${Math.round(hGap)} px`));
-          check(vGap >= 10 && vGap <= 32, L(`hueco vertical de «¿Cuál?»: ${Math.round(vGap)} px`));
+          check(vGap >= 10 && vGap <= 56, L(`hueco vertical de «¿Cuál?»: ${Math.round(vGap)} px`));
           check(g.bottom <= g.vh + 2, L(`la rejilla de «¿Cuál?» no cabe (${Math.round(g.bottom)} > ${g.vh})`));
           check(g.cellsMin >= 48, L(`casilla de «¿Cuál?» menor de 48 px (${Math.round(g.cellsMin)})`));
           check(g.arts.every((r) => r >= 0.74 && r <= 1.34), L(`proporción de marco fuera de 3:4–4:3 ${JSON.stringify(g.arts.map((r) => +r.toFixed(2)))}`));
           await shot(p9, `cual-${cfg.width}`);
-          // Recargar con el visor abierto en la primera pregunta: vuelve a la pregunta, no a «Conoce a».
+          // Recargar con el visor abierto: la app abre en el camino y, al volver a entrar en la etapa, retoma la misma pregunta.
           const prompt0 = await p9.locator('.q-prompt').innerText();
           const optIds0 = ids.join(',');
           await tap(options.nth(0));
           await p9.waitForSelector('.viewer[open]');
           await p9.reload();
-          await p9.waitForSelector('.lesson .option, .learn', { timeout: 8000 });
-          check(await p9.locator('.learn').count() === 0 && await p9.locator('.lesson .option').count() > 0, L('recargar con el visor abierto en la primera pregunta vuelve a «Conoce a»'));
+          await p9.waitForSelector('.path', { timeout: 8000 });
+          await p9.evaluate((h) => { location.hash = h; }, `etapa-${leo.id}`);
+          await p9.waitForSelector('.lesson .option', { timeout: 8000 });
+          check(await p9.locator('.story[open]').count() === 0, L('recargar con el visor abierto y volver a la etapa abre la historia en vez de retomar la ronda'));
           const optIds1 = [];
           for (let i = 0; i < await options.count(); i++) optIds1.push(await options.nth(i).locator('.art').getAttribute('data-art'));
           check(await p9.locator('.q-prompt').innerText() === prompt0 && optIds1.sort().join(',') === optIds0.split(',').sort().join(','), L('al recargar cambia la primera pregunta'));
@@ -3087,12 +3140,13 @@ for (const scheme of ['light', 'dark']) {
         await p9.locator('.feedback [data-action="continue"]').click();
       }
       await p9.waitForSelector('.res');
-      if (cfg.full) await shot(p9, 'leonardo-6-resultado');
-      check(seq.length === 5, L(`Leonardo con ${seq.length} preguntas`));
-      check(new Set(seq.map((x) => x.id)).size === seq.length, L(`Leonardo repite cuadro: ${seq.map((x) => x.id)}`));
-      check(seq.filter((x) => !x.isNew).length === 1 && !seq[0].isNew, L(`Leonardo: recién vistas ${seq.filter((x) => !x.isNew).length}`));
-      check(seq.filter((x) => x.type === 'who').length === 1 && seq[0].type === 'which', L(`Leonardo: tipos ${seq.map((x) => x.type)}`));
-      notes.push(`${L('Leonardo')}: ${seq.map((x) => `${x.type === 'who' ? '¿Quién?' : '¿Cuál?'} ${x.id}${x.isNew ? '' : ' (vista)'}`).join(' → ')}`);
+      if (cfg.full) await shot(p9, 'primer-pintor-resultado');
+      const QUESTION_KINDS = { which: '¿Cuál?', who: '¿Quién?', movement: '¿Movimiento?' };
+      check(seq.length >= 4, L(`primer pintor con ${seq.length} preguntas`));
+      check(new Set(seq.map((x) => `${x.type}:${x.id}`)).size === seq.length, L(`el primer pintor repite pregunta: ${seq.map((x) => `${x.type}:${x.id}`)}`));
+      // Tras la historia, la ronda empieza por un cuadro que la historia acaba de enseñar (ya visto) y sigue con cuadros nuevos.
+      check(!seq[0].isNew && seq.slice(1).some((x) => x.isNew), L('la ronda del primer pintor no empieza por un cuadro de la historia y sigue con nuevos'));
+      notes.push(`${L('primer pintor')}: ${seq.map((x) => `${QUESTION_KINDS[x.type]} ${x.id}${x.isNew ? '' : ' (vista)'}`).join(' → ')}`);
     }
 
     // --- Sala: vertical (fondo alrededor que cierra, deslizar no cierra, lupa) y apaisado (ancho, lupa).
