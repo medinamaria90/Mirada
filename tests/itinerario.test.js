@@ -15,7 +15,7 @@ import { seenWorks } from '../app/js/engine/levels.js';
 import { nextStep, mapRecommendation } from '../app/js/engine/next-step.js';
 import { markClosureSeen } from '../app/js/engine/era-end.js';
 import { finishRecall, ARTIST, MOVEMENT } from '../app/js/engine/recall.js';
-import { pendingLore, loreStops, loreKey, loreSeen, stepTarget } from '../app/js/engine/lore.js';
+import { pendingLore, loreStops, loreKey, loreSeen, stepTarget, markLoreSeen } from '../app/js/engine/lore.js';
 import { migrate } from '../app/js/state/schema.js';
 import { createRng } from '../app/js/engine/rng.js';
 
@@ -296,4 +296,22 @@ test('tras «Volver al camino» con un «Profundiza en…» de un pintor anterio
   assert.ok(guide && (guide.bubble || guide.pill), 'sin guía');
   const deepen = { kind: 'deepen', to: 'a-fondo-leonardo-2', label: 'Profundiza en Leonardo: nivel 2', artistId: 'leonardo' };
   assert.deepEqual(guideFor(deepen, { lore: '', step: 'artist:veronese' }).bubble, { host: '.stage-spot[data-step="artist:leonardo"] .stage-dot', verb: 'Profundizar', back: true });
+});
+
+test('época o tramo cerrados a medias (sin responder sus preguntas): la guía los vuelve a ofrecer; terminados, ya no', () => {
+  const fresh = emptyProgress();
+  const first = nextStep(fresh, real, TODAY, {});
+  assert.equal(first.lore, 'era:renacimiento', 'partida nueva: primero la presentación del Renacimiento');
+  // La X a medias no marca nada: el mismo paso otra vez.
+  assert.equal(nextStep(fresh, real, TODAY, {}).lore, 'era:renacimiento');
+  const done = markLoreSeen(fresh, { type: 'era', id: 'renacimiento' }, TODAY);
+  assert.equal(nextStep(done, real, TODAY, {}).lore, undefined, 'respondidas, la guía sigue al pintor');
+  assert.equal(nextStep(done, real, TODAY, {}).artistId, 'botticelli');
+  const tramo = markLoreSeen(done, { type: 'tramo', key: TRAMO }, TODAY);
+  assert.equal(loreSeen(tramo, { type: 'tramo', key: TRAMO }), true);
+  // Lo marcado antes (cuando bastaba abrirla) se conserva, con su fecha.
+  const old = { ...fresh, intros: { renacimiento: OLD_DAY }, signs: { [TRAMO]: OLD_DAY } };
+  assert.equal(markLoreSeen(old, { type: 'era', id: 'renacimiento' }, TODAY), old);
+  assert.equal(markLoreSeen(old, { type: 'tramo', key: TRAMO }, TODAY), old);
+  assert.equal(migrate({ version: 9, progress: old, settings: {} }).progress.intros.renacimiento, OLD_DAY, 'la migración no la quita');
 });

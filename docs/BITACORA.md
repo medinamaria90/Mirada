@@ -712,3 +712,13 @@ general en `tests/itinerario.test.js`.
 - Prueba en emulador: `.github/workflows/android-emulador.yml` (a mano o al tocar `.github/emulador/`), Android 14, 15
   y 16 en un Pixel 7: instala el APK de la release, recorre bienvenida → mapa → una ronda → un cuadro grande → reinicio
   → caída del proceso de la WebView, y guarda logcat y capturas como artefacto. Falla con cualquier `FATAL EXCEPTION`.
+
+### 30/11 · Preguntas de concepto obligatorias
+
+- Decisión de María: en las tarjetas de una época o de un tramo, el atajo ya no se salta las preguntas: «Saltar» pasa a
+  «Ir a las preguntas» (`ui/deck-nav.js`). Las preguntas no se saltan («No lo sé» deja pasar cada una); la X pregunta
+  «¿Salir de la ronda?».
+- La época o el tramo cuentan como vistos (`progress.intros`, `progress.signs`, `engine/lore.js markLoreSeen`) al
+  responder sus preguntas; sin preguntas, al acabar sus tarjetas. La X a medias (tarjetas o preguntas) vuelve al camino y la
+  guía los ofrece otra vez. Abrir el cartel ya no lo da por visto. Lo marcado antes se conserva (sin migración).
+- Ya vistos (desde el mapa), las preguntas siguen siendo opcionales: en la última tarjeta, «Volver al camino» junto a ellas.

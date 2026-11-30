@@ -181,7 +181,7 @@ test('alimentan «Repasar el Barroco»: los fallos cuentan para la época (si ya
   assert.deepEqual([log[0].t, log[0].a, log[0].ok, log[0].c], ['m', 'barroco', 0, undefined]);
 });
 
-test('se pueden saltar y no desbloquean nada: sin reintentos, sin puntos y sin tocar pintores, medallas ni colección', () => {
+test('no se pueden saltar y no desbloquean nada: sin reintentos, sin puntos y sin tocar pintores, medallas ni colección', () => {
   const q = conceptQuestion(index, bank[0], createRng('k'));
   let round = createRound([q]);
   round = answerRound(round, false, null);
@@ -193,18 +193,36 @@ test('se pueden saltar y no desbloquean nada: sin reintentos, sin puntos y sin t
   const quiz = src('ui', 'concept-quiz.js');
   assert.match(quiz, /noRetry: true/);
   assert.match(quiz, /noPoints: true/);
-  assert.match(quiz, /onQuit: \(\) => end\(null\)/, 'salir con la X sigue adelante sin apuntar nada');
-  assert.match(quiz, /skippable: true/, 'la X salta sin la hoja «¿Salir de la ronda?»');
+  assert.match(quiz, /dunno: true/, '«No lo sé» deja pasar cada pregunta');
+  assert.match(quiz, /onQuit: \(\) => end\(null\)/, 'salir con la X no apunta nada');
+  assert.match(quiz, /\(summary \? onEnd : onQuit\)\(\)/, 'salir a medias no sigue como si se hubieran respondido');
+  assert.doesNotMatch(quiz, /skippable/, 'sin atajo para saltarlas');
   const lesson = src('ui', 'screens', 'lesson.js');
-  assert.match(lesson, /quit: \(\) => \(config\.skippable \? leaveRound\(\) : openQuit\(true\)\)/);
-  assert.match(lesson, /'Saltar las preguntas'/);
+  assert.match(lesson, /quit: \(\) => openQuit\(true\)/, 'la X pregunta «¿Salir de la ronda?»');
+  assert.doesNotMatch(lesson, /Saltar las preguntas|skippable/);
+});
+
+test('la época o el tramo cuentan como vistos al responder sus preguntas; la X a medias los deja pendientes', () => {
+  const flows = src('ui', 'screens', 'flows.js');
+  assert.match(flows, /required: skip, before: \(\) => off\(\), then: \(\) => \{ markSeen\(\); proceed\(\); \}, quit: \(\) => ctx\.go\('inicio'/,
+    'la época, como paso del camino: obligatorias; vista al responder; la X vuelve al camino sin marcarla');
+  assert.match(flows, /onEnd: answered, onQuit: toPath/, 'el tramo, como paso del camino: visto al responder; la X vuelve al camino');
+  assert.match(flows, /m\.markTramoSeen\(ctx, key\);/, 'desde el cartel del mapa, también visto al responder');
+  const signs = src('ui', 'sign-cards.js');
+  assert.doesNotMatch(signs, /signs: \{ \.\.\.\(s\.progress\.signs/, 'abrir el cartel ya no lo da por visto');
+  assert.match(signs, /if \(kind === 'tramo'\) markTramoSeen\(ctx, id\);/, 'sin preguntas, visto al acabar sus tarjetas');
+  assert.match(signs, /const required = !loreSeen\(/, 'obligatorias si el tramo aún no estaba visto');
 });
 
 test('salen tras las tarjetas: «Ir a las preguntas» al llegar a la última tarjeta de la época y del tramo', () => {
   const deck = src('ui', 'deck-nav.js');
-  assert.match(deck, /const ask = last && Boolean\(questions\?\.ready\) && Boolean\(end\);/, 'solo en la última tarjeta');
+  assert.match(deck, /const toQuestions = Boolean\(questions\?\.ready\) && Boolean\(end\);\n\s+const ask = last && toQuestions;/, 'el principal, solo en la última tarjeta');
   assert.match(deck, /primary\.textContent = ask \? DECK_LABEL\.questions : last \? endLabel : DECK_LABEL\.next;/);
-  assert.match(deck, /else if \(what === 'end'\) onEnd\(\);/, 'en la última, «Seguir» (o «Volver al camino») salta las preguntas');
+  assert.match(deck, /else if \(what === 'end'\) onEnd\(\);/, 'ya vistas, en la última «Volver al camino» sigue sin ellas');
+  assert.match(deck, /const optional = ask && !questions\.required;/, 'como paso del camino, sin botón para saltarlas');
+  assert.match(deck, /if \(end\) \{ end\.hidden = !optional;/);
+  assert.match(deck, /toQuestions \? DECK_LABEL\.questions : DECK_LABEL\.skip/, '«Saltar» pasa a «Ir a las preguntas»');
+  assert.match(deck, /else if \(what === 'skip'\) \{ if \(questions\?\.ready && end\) questions\.go\(\); else onSkip\?\.\(\); \}/, 'y lleva a ellas');
   const flows = src('ui', 'screens', 'flows.js');
   assert.match(flows, /eraQuestions\(ctx, el, movement, cards/);
   assert.match(flows, /mode === 'shared' \? null/, 'una época compartida no ofrece preguntas');
