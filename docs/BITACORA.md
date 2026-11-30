@@ -699,3 +699,16 @@ general en `tests/itinerario.test.js`.
   (a mano o con etiqueta `android-v*`). Guía de Play en `docs/PLAY.md`.
 - Pruebas: `tests/app-android.test.js`.
 
+
+### 30/11 · App Android: se cerraba al abrir
+
+- Síntoma: en el móvil de María (Xiaomi, HyperOS) la app se cerraba al segundo de abrirse («Sfumato sigue sin funcionar»).
+- Causa (logcat del móvil y del emulador, igual): `IllegalArgumentException: Prefix string too short` en
+  `File.createTempFile("dl", …)` dentro de `RemoteImageClient.download`, al bajar la primera imagen grande de la
+  bienvenida: el prefijo tiene que tener 3 caracteres o más. La excepción salía de `shouldInterceptRequest` y tumbaba la app.
+- Arreglo: prefijo `img_`; cualquier `RuntimeException` al servir una imagen se anota (`Log.w`) y la WebView sigue con la
+  petición (devuelve `null`). Además, si el sistema tumba el proceso que pinta la WebView (`onRenderProcessGone`), la
+  pantalla se rehace en vez de cerrarse la app.
+- Prueba en emulador: `.github/workflows/android-emulador.yml` (a mano o al tocar `.github/emulador/`), Android 14, 15
+  y 16 en un Pixel 7: instala el APK de la release, recorre bienvenida → mapa → una ronda → un cuadro grande → reinicio
+  → caída del proceso de la WebView, y guarda logcat y capturas como artefacto. Falla con cualquier `FATAL EXCEPTION`.
