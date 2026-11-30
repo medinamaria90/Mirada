@@ -73,8 +73,6 @@ export function eraArch({ movement, status, sealed, arch, h, tone = '' }) {
 
 // Salida: la puerta de la muralla, que es también la entrada de la primera época (archHtml: su placa, encima, y su
 // medallón en el arco).
-// Alto del suelo bajo una rama (.path-foot en main.css): su sendero sigue por él hasta el borde.
-export const FOOT_H = 84;
 export function startBlock(start, tint, archHtml = '') {
   const art = (cls, body) => `<svg class="${cls}" viewBox="0 0 ${MAP_W} ${start.h}" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true" focusable="false">${body}</svg>`;
   // path-foot: bajo la puerta, solo prado (el camino empieza en ella) hasta la barra de abajo, con sitio para la píldora.

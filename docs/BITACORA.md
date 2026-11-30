@@ -719,6 +719,8 @@ general en `tests/itinerario.test.js`.
   `tests/pie-mapa.test.js`, que no debe volver a romperse.
 - **Paradas sin base desplazada (30/11):** fuera el relieve beis bajo cada parada (una copia del círculo 5 px más abajo,
   que asomaba torcida sobre el sendero). En su lugar, una sombra suave y centrada (`--node-lift`); al pulsar, se encoge.
+- **Pie de las ramas (30/11):** igual que en el mapa: su sendero empieza en la puerta (`fromGate` en `eraLayout`), el
+  suelo de abajo es solo prado con la luz de la rama, y la vuelta «Volver al camino» nace en el umbral de la puerta.
 
 ### 30/11 · Preguntas de concepto obligatorias
 
