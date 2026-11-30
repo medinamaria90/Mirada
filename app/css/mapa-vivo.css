@@ -65,6 +65,7 @@
   --lit-trail-done: color-mix(in oklab, color-mix(in oklab, var(--map-trail-done), var(--map-night) var(--night-pct-soft)), var(--map-glow) var(--dusk-pct));
 }
 .path-era, .path-start, .path-museum, .path-foot { --lit-tint: color-mix(in oklab, color-mix(in oklab, var(--era-tint), var(--map-night) var(--night-pct)), var(--map-glow) var(--dusk-pct)); background: var(--lit-tint); }
+.path-museum { background: linear-gradient(to bottom, transparent, var(--lit-tint) var(--map-museum-fade)); }
 .path-era { --lit-prev: color-mix(in oklab, color-mix(in oklab, var(--era-prev), var(--map-night) var(--night-pct)), var(--map-glow) var(--dusk-pct)); }
 .path-era::before { background: linear-gradient(to top, var(--lit-prev), transparent); }
 /* Frontera de la época (mapa-carteles.css): bajo el seto de su puerta sigue el suelo de la anterior, que se corta en él. */

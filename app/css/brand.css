@@ -167,6 +167,7 @@
   --map-seam: 80px;
   /* Sistema de carteles (mapa-carteles.css): arco de época, tablillas de tramo y rama, tarjeta de la parada actual. */
   --map-frontier-solid: 80%;
+  --map-museum-fade: 14%;           /* lo alto del museo: el prado se funde con el fondo de la página (sin borde recto) */
   --cue-lift: 20px;                /* burbuja con el verbo sobre la parada recomendada */
   --cue-pad: 4px 11px 5px;
   --radius-pill: 999px;
