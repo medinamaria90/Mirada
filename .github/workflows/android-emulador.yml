@@ -15,6 +15,11 @@ jobs:
   emulador:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # Un móvil de pantalla grande y densa (como los de María) con la WebView de Google Play, en Android 14, 15 y 16.
+        api: [34, 35, 36]
     steps:
       - uses: actions/checkout@v4
 
@@ -33,13 +38,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release download android-debug --pattern sfumato-debug.apk --dir "$RUNNER_TEMP"
 
-      - name: Emulador (Android 15)
+      - name: Emulador (API ${{ matrix.api }})
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
-          target: google_apis
+          api-level: ${{ matrix.api }}
+          target: google_apis_playstore
           arch: x86_64
-          disable-animations: true
+          profile: pixel_7
+          ram-size: 4096M
+          disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: bash .github/emulador/prueba.sh "$RUNNER_TEMP/sfumato-debug.apk" "$RUNNER_TEMP/emulador"
 
@@ -47,5 +54,5 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: emulador
+          name: emulador-api${{ matrix.api }}
           path: ${{ runner.temp }}/emulador
