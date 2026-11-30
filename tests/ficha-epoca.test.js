@@ -65,6 +65,16 @@ test('ficha de época: lo de delante, cerrado; ya vista la presentación, abiert
   assert.equal(eraPageOpen(p, index, 'gotico'), false, 'la rama del gótico cerrada abre su ficha');
 });
 
+test('ficha de época: se abre al llegar a la época, sin darla por terminada (sus preguntas siguen pendientes)', async () => {
+  const { nextStep } = await import('../app/js/engine/next-step.js');
+  const p = emptyProgress();
+  assert.equal(eraPageOpen(p, index, 'renacimiento'), true, 'partida nueva: la ficha del Renacimiento se abre');
+  assert.equal(p.intros.renacimiento, undefined);
+  assert.equal(nextStep(p, index, '2026-11-30', {}).lore, 'era:renacimiento', 'al volver de la ficha, la guía sigue en la época');
+  const flows = readFileSync(new URL('../app/js/ui/screens/flows.js', import.meta.url), 'utf8');
+  assert.match(flows, /go: \(\) => \{ off\(\); ctx\.go\(eraPageRoute\(movementId\)\); \}/, '«Más sobre…» no marca la época como vista');
+});
+
 test('ficha de época: botón principal y nombre corto', () => {
   const p = { ...emptyProgress(), intros: { barroco: '2026-11-28' } };
   assert.deepEqual(eraPageAction(p, index, 'barroco'), { label: 'Volver al camino', to: 'inicio' });

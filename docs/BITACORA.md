@@ -731,3 +731,5 @@ general en `tests/itinerario.test.js`.
   responder sus preguntas; sin preguntas, al acabar sus tarjetas. La X a medias (tarjetas o preguntas) vuelve al camino y la
   guía los ofrece otra vez. Abrir el cartel ya no lo da por visto. Lo marcado antes se conserva (sin migración).
 - Ya vistos (desde el mapa), las preguntas siguen siendo opcionales: en la última tarjeta, «Volver al camino» junto a ellas.
+- «Más sobre el Renacimiento ›» ya no da la época por vista: la ficha se abre en cuanto se llega a la época
+  (`engine/era-page.js eraPageOpen`), y al volver la guía sigue en sus preguntas.

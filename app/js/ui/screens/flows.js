@@ -235,10 +235,10 @@ export async function renderIntro(ctx, el, movementId, { mode: asked = 'again', 
   // cuenta como vista al responderlas); si no, a lo que viene. Al acabar las tarjetas, «Ir a las preguntas» (no en una
   // época compartida: no toca la partida). La X, a medias, deja la época sin ver y la guía la vuelve a ofrecer.
   const skip = mode === 'first';
-  // En la última tarjeta, «Más sobre el Renacimiento ›» lleva a la ficha de la época (también la primera vez, que cuenta como
-  // vista; a quien aún no juega, no).
-  const canMore = !guest && (mode === 'first' || eraPageOpen(ctx.store.get().progress, index, movementId));
-  const more = (m) => (canMore ? { label: m.eraMoreLabel(ctx, movementId), go: () => { off(); markSeen(); ctx.go(eraPageRoute(movementId)); } } : null);
+  // En la última tarjeta, «Más sobre el Renacimiento ›» lleva a la ficha de la época (a quien aún no juega, no). No la da por
+  // vista: al volver, la guía sigue ofreciendo la época y sus preguntas (decisión de María, 30/11).
+  const canMore = !guest && eraPageOpen(ctx.store.get().progress, index, movementId);
+  const more = (m) => (canMore ? { label: m.eraMoreLabel(ctx, movementId), go: () => { off(); ctx.go(eraPageRoute(movementId)); } } : null);
   const ask = (cards) => (mode === 'shared' ? null : eraQuestions(ctx, el, movement, cards, {
     required: skip, before: () => off(), then: () => { markSeen(); proceed(); }, quit: () => ctx.go('inicio', { replace: true }),
   }));

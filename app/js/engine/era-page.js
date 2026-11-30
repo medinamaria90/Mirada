@@ -1,7 +1,7 @@
 // Ficha de una época (ui/screens/era-page.js) y sus cinco tarjetas «oficiales», las que enseña la presentación en el camino.
 // Puro: qué tarjetas van en cada círculo, si la ficha está abierta (lo de delante, cerrado), su botón principal y sus pintores.
 
-import { needsIntro } from './progress.js';
+import { needsIntro, movementStatus } from './progress.js';
 import { branchStatus } from './branches.js';
 import { isLearned, recallLabel, recallRoute, movementLabel, MOVEMENT } from './recall.js';
 import { eraShelves } from './collection-shelves.js';
@@ -25,11 +25,12 @@ export function eraBranch(index, movementId) {
   return (index.branches || []).find((b) => b.movementId === movementId) || null;
 }
 
-// ¿Se puede abrir su ficha? Una época del camino, cuando ya se ha llegado a ella (su presentación vista o algo jugado); una
-// de rama, cuando la rama tiene algún pintor abierto. Lo que queda por delante, cerrado.
+// ¿Se puede abrir su ficha? Una época del camino, cuando ya se ha llegado a ella (abierta en el camino, o su presentación
+// terminada); una de rama, cuando la rama tiene algún pintor abierto. Lo que queda por delante, cerrado. Abrirla no da la
+// época por terminada (eso es responder sus preguntas, engine/lore.js): «Más sobre…» en la presentación no la salta.
 export function eraPageOpen(progress, index, movementId) {
   if (!index.movement(movementId)) return false;
-  if (onPath(index, movementId)) return !needsIntro(progress, index, movementId);
+  if (onPath(index, movementId)) return !needsIntro(progress, index, movementId) || movementStatus(progress, index, movementId) !== 'locked';
   const branch = eraBranch(index, movementId);
   return Boolean(branch) && branchStatus(progress, index, branch.id).some((r) => r.status !== 'locked');
 }
