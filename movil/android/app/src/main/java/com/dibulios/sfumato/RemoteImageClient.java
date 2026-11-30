@@ -21,9 +21,11 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Imágenes grandes de los cuadros (img/w*.jpg y img/hd/w*.jpg, ~730 MB): no van dentro de la app. Cuando el WebView
+ * Imágenes grandes de los cuadros (img/w*.jpg, img/hd/, y los tamaños intermedios img/m/ e img/g/; ~900 MB): no van
+ * dentro de la app. Cuando el WebView
  * pide una, se sirve de la caché del móvil; si no está, se baja de la web pública, se guarda y se sirve. Así la app
- * pesa poco y lo ya visto se ve sin conexión. El resto (código, datos, letras, atlas de miniaturas) va en la app y lo
+ * pesa poco y lo ya visto se ve sin conexión. El resto (código, datos, letras, atlas y miniaturas img/s/ e img/t/,
+ * detalles del Cuadro del día img/dia/) va en la app y lo
  * sirve Capacitor como siempre.
  */
 final class RemoteImageClient extends BridgeWebViewClient {
@@ -32,7 +34,7 @@ final class RemoteImageClient extends BridgeWebViewClient {
     private static final String TAG = "SfumatoImg";
     private static final String LOCAL_HOST = "localhost";
     private static final String REMOTE_BASE = "https://sfumato.dibulios.com";
-    private static final Pattern IMAGE_PATH = Pattern.compile("^/img/(hd/)?w\\d+\\.jpg$");
+    private static final Pattern IMAGE_PATH = Pattern.compile("^/img/(hd/|m/|g/)?w\\d+\\.jpg$");
     private static final String MIME = "image/jpeg";
     private static final long REFRESH_AFTER_MS = 30L * 24 * 60 * 60 * 1000; // una copia de más de 30 días se renueva si hay red
     private static final int CONNECT_TIMEOUT_MS = 10000;
