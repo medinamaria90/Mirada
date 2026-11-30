@@ -20,6 +20,10 @@ const BANK_GAP = 5;                // la barca que cruza sale y llega a esta dis
 const SAMPLE_STEP = 10;
 const BOAT_ANCHOR = '-50%, -88%';  // las barcas se apoyan en el agua por la quilla
 const LAKE_RUN = 0.5;              // fracción del ancho del lago que recorre la barca
+const BALLOON_SPEED = 3;           // el globo, despacio
+const BALLOON_EDGE = 24;           // entra y sale por fuera del mapa
+const BALLOON_RISE = 5;            // sube un poco a media travesía (y vuelve a bajar): nunca sale de su franja
+const BALLOON_PAD = 30;            // su franja, dentro de lo que se ve
 
 // Carruaje visto desde arriba, mirando hacia +x (el caballo delante); simétrico, para ir en cualquier sentido.
 export const CART_SVG = `<svg viewBox="0 0 30 12" aria-hidden="true" focusable="false">
@@ -51,6 +55,13 @@ const ROW_SVG = `<svg viewBox="0 0 14 12" aria-hidden="true" focusable="false"><
   <path class="boat-oar" d="M2.6 10.6L10.8 6.6"/>
   <path class="boat-hull" d="M.6 8.2L2.8 11H11.2L13.4 8.2Z"/>
 </g></svg>`;
+
+// Globo de Montgolfier (1783): la bola con su banda dorada, las cuerdas y la barquilla.
+const BALLOON_SVG = `<svg viewBox="0 0 12 16" aria-hidden="true" focusable="false">
+  <path class="balloon-env" d="M6 0C9.6 0 12 2.6 12 5.8C12 8.6 9.6 10.4 7.6 11.4H4.4C2.4 10.4 0 8.6 0 5.8C0 2.6 2.4 0 6 0Z"/>
+  <path class="balloon-band" d="M.3 4.6H11.7V6.4H.3Z"/><path class="balloon-rope" d="M4.6 11.4L5 13.4M7.4 11.4L7 13.4"/>
+  <rect class="balloon-basket" x="4.5" y="13.4" width="3" height="2.4" rx=".5"/>
+</svg>`;
 
 // Alguien que nada, visto desde arriba hacia +x: la cabeza, los brazos que se turnan y la estela.
 const SWIM_SVG = `<svg viewBox="0 0 14 8" aria-hidden="true" focusable="false">
@@ -143,6 +154,18 @@ export function driftLake(scene) {
   const pts = [{ x: lake.cx - reach * (right ? 1 : -1), y }, { x: lake.cx + reach * (right ? 1 : -1), y }];
   const el = spawn(scene, 'rowboat', ROW_SVG, { under: true });
   const { frames, duration } = along(scene, pts, { speed: DRIFT_SPEED, edge: 0.25, flip: !right, anchor: BOAT_ANCHOR });
+  return play(el, frames, duration);
+}
+
+// El globo cruza el cielo del Rococó de un lado a otro, muy de vez en cuando, por una franja sin paradas ni carteles.
+export function balloon(scene) {
+  const y = pick((scene.sky || []).filter((s) => scene.inView(s, BALLOON_PAD)));
+  if (y === undefined) return null;
+  const right = Math.random() < 0.5;
+  const [a, b] = right ? [-BALLOON_EDGE, scene.w + BALLOON_EDGE] : [scene.w + BALLOON_EDGE, -BALLOON_EDGE];
+  const pts = [{ x: a, y }, { x: (a + b) / 2, y: y - BALLOON_RISE }, { x: b, y }];
+  const el = spawn(scene, 'balloon', BALLOON_SVG);
+  const { frames, duration } = along(scene, pts, { speed: BALLOON_SPEED, edge: 0.1 });
   return play(el, frames, duration);
 }
 

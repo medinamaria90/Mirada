@@ -10,7 +10,7 @@
 import { mapLight, glowWarmth } from '../engine/daylight.js';
 import { clockMinute } from '../state/game-clock.js';
 import { prefersReducedMotion } from './dom.js';
-import { cartRide, crossBridge, driftLake, rowAcross, sailRiver, swim } from './map-critters.js';
+import { balloon, cartRide, crossBridge, driftLake, rowAcross, sailRiver, swim } from './map-critters.js';
 import { sceneOf, visibleParts } from './map-scene.js';
 import { birdVisit, butterfly, cloudShadow, shootingStar } from './map-sky.js';
 import { between, pick } from './map-actor.js';
@@ -46,6 +46,7 @@ function sceneChoices(scene, { night, dusk }) {
     [4, birdVisit, day && seen.trees.length > 1],
     [2, butterfly, day && dusk < DUSK_AT && seen.free.length > 2],
     [1, cloudShadow, day],
+    [1, balloon, day && scene.sky?.some((y) => scene.inView(y))],
   ];
   return list.filter(([,, ok]) => ok).flatMap(([w, fn]) => Array(w).fill(fn));
 }

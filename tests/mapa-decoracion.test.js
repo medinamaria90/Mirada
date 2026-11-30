@@ -221,3 +221,40 @@ test('agua: las barcas pintadas flotan en un lago o un río pintado; las que nav
     }
   }
 });
+
+test('Rococó: un tramo lleno (palacio con jardín a la francesa, templete, columpio, pabellón chinesco y fuentes)', () => {
+  const svg = landscapes.find((l) => l.f === 'rococo-neoclasicismo.svg').svg;
+  const kinds = piecesOf(svg, 'data-edificio').map((p) => p.attrs['data-edificio']);
+  for (const k of ['templete', 'pabellon', 'fuente', 'casa_larga']) assert.ok(kinds.includes(k), `falta ${k} en el Rococó`);
+  assert.ok(kinds.length >= 14, `el Rococó sigue con pocas piezas (${kinds.length})`);
+  const shapes = shapesOf(svg);
+  assert.ok(shapes.some((s) => /k-hay/.test(s.attrs.class || '') && s.tag === 'rect' && boxOf(s).x1 - boxOf(s).x0 >= 60), 'sin jardín a la francesa');
+  assert.ok(shapes.some((s) => /k-bloom/.test(s.attrs.class || '') && s.tag === 'path'), 'sin la dama del columpio');
+});
+
+test('Rococó: el globo de Montgolfier cruza de lado a lado por franjas sin paradas ni carteles, y solo ahí', async () => {
+  const real = buildIndex(JSON.parse(readFileSync(join(app, 'data', 'catalog.json'), 'utf8')));
+  const era = pathLayout(real).eras.find((e) => e.id === 'rococo-neoclasicismo');
+  const svg = landscapes.find((l) => l.f === 'rococo-neoclasicismo.svg').svg;
+  const sky = svg.match(/data-sky="([^"]*)"/)[1].split(' ').map(Number);
+  assert.ok(sky.length > 5, 'sin cielo para el globo');
+  const AIR = 24;
+  for (const y of sky) {
+    for (const p of era.points) assert.ok(Math.abs(p.y - y) > AIR + 20, `el globo pasaría por la parada de y ${p.y}`);
+  }
+  assert.ok(landscapes.filter((l) => /data-sky=/.test(l.svg)).every((l) => /rococo/.test(l.f)), 'el globo sale en otras épocas');
+  const route = [];
+  globalThis.document = { ...(globalThis.document || {}), createElement: () => ({ className: '', setAttribute() {}, set innerHTML(v) {}, remove() {}, animate(frames) { route.push(frames); return { finished: Promise.resolve() }; } }) };
+  const { balloon } = await import('../app/js/ui/map-critters.js');
+  const scene = { sky, w: MAP_W, sx: 1, sy: 1, inView: () => true, px: (x, y) => [x, y], li: { querySelector: () => null }, svg: { after() {} } };
+  for (let k = 0; k < 30; k++) balloon(scene);
+  assert.equal(route.length, 30);
+  for (const frames of route) {
+    const pts = frames.map((fr) => fr.transform.match(/translate\((-?[\d.]+)px, (-?[\d.]+)px\)/).slice(1).map(Number));
+    const ys = pts.map((p) => p[1]);
+    assert.ok(Math.max(...ys) - Math.min(...ys) <= 6 && sky.some((y) => Math.abs(y - Math.max(...ys)) < 0.5), 'el globo se sale de su franja');
+    assert.ok(Math.min(...pts.map((p) => p[0])) < 0 && Math.max(...pts.map((p) => p[0])) > MAP_W, 'el globo no cruza de lado a lado');
+  }
+  const life = readFileSync(join(app, 'js', 'ui', 'map-life.js'), 'utf8');
+  assert.match(life, /\[1, balloon, day && /, 'el globo no es raro o sale de noche');
+});

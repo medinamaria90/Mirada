@@ -41,8 +41,10 @@ import mapa_agua as A  # noqa: E402
 import mapa_ramas as R  # noqa: E402  (paisajes de rama y sus piezas: olivos, iglesia de aguja, casa blanca)
 import mapa_margen as MG  # noqa: E402  (casas y edificios dentro del margen seguro)
 import mapa_piezas as PZ  # noqa: E402  (castillo y faro en su peñasco, ruina, farola)
+import mapa_rococo as RC  # noqa: E402  (jardín a la francesa, templete, columpio, pabellón chinesco y el cielo del globo)
 
 PZ.registrar(M)
+deco_rococo, cielo_globo = RC.registrar(sys.modules[__name__], M)
 
 OUT = os.path.join(ROOT, 'app', 'img', 'mapa')
 MAX_KB = 64   # en la página va comprimido (~10 KB el mayor)
@@ -193,7 +195,7 @@ for _n in ALTO_EDIFICIO:
 
 # Edificios y farolas llevan su marca hasta que el paisaje se pone dentro del margen seguro (tools/mapa_margen.py).
 EDIFICIOS = ['caja', 'casa', 'casa_larga', 'torre', 'cupula', 'arcada', 'muralla', 'molino', 'castillo', 'faro', 'ruina', 'eiffel',
-             'noria', 'sagrada', 'pedrera', 'secesion', 'cafe', 'quiosco', 'obelisco', 'fuente', 'columna', 'escalinata']
+             'noria', 'sagrada', 'pedrera', 'secesion', 'cafe', 'quiosco', 'obelisco', 'fuente', 'columna', 'escalinata', 'templete', 'pabellon']
 
 
 def _marcada(nombre, marca):
@@ -212,7 +214,7 @@ def _marcada(nombre, marca):
 for _n in EDIFICIOS:
     setattr(M, _n, _marcada(_n, f'{MG.MARCA}{_n}-->'))
 
-for _n in SOBRE_ROTULO + ['faro']:
+for _n in SOBRE_ROTULO + ['faro', 'parterre', 'templete', 'columpio', 'pabellon']:
     setattr(M, _n, _libre(_n))
 
 # ---- mapa vivo: árboles que se mecen, luces y agua -------------------------------------------------------------
@@ -541,29 +543,6 @@ def deco_barroco(p, h):
         lambda x, y, i: [R.casa_blanca(x - 6, y + 12, 22, 13, 10), M.naranjo(x - 32, y + 16, 8), M.naranjo(x + 26, y + 20, 7), M.naranjo(x + 8, y + 30, 7)],
     ], 'barroco')
     return out + margenes(p, h, naranjos)
-
-
-def deco_rococo(p, h):
-    out = []
-    x = lado(p[0])     # palacio con escalinata y jardín a la francesa
-    out += [M.casa_larga(x - 40, p[0][1] + 10, 80, 26, 16, win=(5, 1), arco=True, teja=M.PIZARRA, teja2=M.PIZARRA2), M.escalinata(x - 22, p[0][1] + 12, 44),
-            M.cono(x - 48, p[0][1] + 16, 26), M.cono(x + 48, p[0][1] + 16, 26), M.podado(x - 36, p[0][1] + 30, 12, 10), M.podado(x + 24, p[0][1] + 30, 12, 10)]
-    if len(p) > 1:
-        x = lado(p[1])  # estanque con fuente y tilos recortados
-        out += [M.lago(x, p[1][1] + 14, 38, 12), M.fuente(x, p[1][1] + 2, 18), M.podado(x - 48, p[1][1] + 8), M.podado(x + 32, p[1][1] + 8),
-                M.podado(x - 48, p[1][1] + 28), M.podado(x + 32, p[1][1] + 28), M.cono(x - 24, p[1][1] + 34, 18), M.cono(x + 20, p[1][1] + 34, 18)]
-    if len(p) > 2:
-        x = lado(p[2])  # templete neoclásico
-        out += [M.arcada(x - 22, p[2][1] + 12, 44, 28, 14, 1), (p[2][1] + 13, M.R(x - 16, p[2][1] - 22, 32, 6, M.T3)), M.columna(x - 32, p[2][1] + 12, 28),
-                M.columna(x + 32, p[2][1] + 12, 28), M.cono(x - 48, p[2][1] + 14, 24), M.cono(x + 48, p[2][1] + 14, 24)]
-    out += seguidas(p, 3, [
-        lambda x, y, i: [M.casa_larga(x - 24, y + 12, 48, 20, 14, win=(3, 1), arco=True, teja=M.PIZARRA, teja2=M.PIZARRA2), M.cono(x - 38, y + 16, 22), M.cono(x + 38, y + 16, 22)],
-        lambda x, y, i: [M.casa(x - 20, y + 14, 20, 13, 10), M.campos(x - 40, y + 32, 60, 14), M.almiar(x + 20, y + 18, 13), M.arbol(x + 40, y + 8, 8)],
-        lambda x, y, i: [M.columna(x - 14, y + 10, 30), M.columna(x + 14, y + 10, 30), M.cono(x - 36, y + 14, 22), M.podado(x + 30, y + 26, 12, 10)],
-        lambda x, y, i: [M.molino(x - 8, y + 12, 18, 30), M.arbol(x + 26, y + 16, 9), M.arbol(x - 36, y + 20, 7)],
-        lambda x, y, i: [M.lago(x, y + 18, 30, 9), M.fuente(x, y + 8, 16), M.podado(x - 42, y + 16), M.podado(x + 34, y + 16)],
-    ], 'rococo')
-    return out + margenes(p, h, lambda x, y, i: conos(x, y, i) if i % 2 else M.podado(x - 6, y, 12, 10))
 
 
 def deco_romanticismo(p, h):
@@ -915,8 +894,10 @@ def build(era, light, dark):
     points = ' '.join(f'{M.f(x)},{M.f(y)}' for x, y in pts)
     free = ' '.join(f'{M.f(x)},{M.f(y)}' for x, y in huecos(era))
     glints = ' '.join(f'{M.f(x)},{M.f(y)}' for x, y in brillos(era))
+    # El globo de Montgolfier cruza el cielo del Rococó (map-critters.js) por franjas sin paradas ni carteles.
+    sky = f' data-sky="{" ".join(str(y) for y in cielo_globo(era))}"' if deco == 'rococo-neoclasicismo' else ''
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {era["h"]}" width="{W}" height="{era["h"]}" preserveAspectRatio="none" data-points="{points}" '
-            f'data-free="{free}" data-glints="{glints}">'
+            f'data-free="{free}" data-glints="{glints}"{sky}>'
             f'{style(light, dark, deco)}{body}</svg>')
 
 
