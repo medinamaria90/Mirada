@@ -142,10 +142,16 @@ export function renderConcepts(ctx, el, slug, next = '') {
     if (!key || !first || !el.isConnected) return leave(ctx);
     const movement = ctx.index.movement(first.movementId);
     playEra(movement.era);
+    // Sin pintor detrás (o al salir con la X a medias), de vuelta a donde se estaba (sin dejar dos mapas seguidos en el historial).
+    const back = () => (ctx.prevRoute() ? history.back() : ctx.go('inicio', { replace: true }));
     return runConceptQuiz(ctx, el, {
       scope: 'tramo', id: key, movement,
-      // Sin pintor detrás, de vuelta a donde se estaba (sin dejar dos mapas seguidos en el historial).
-      onEnd: () => (next ? ctx.go(stageRoute(next), { replace: true }) : ctx.prevRoute() ? history.back() : ctx.go('inicio', { replace: true })),
+      // Respondidas, el tramo queda visto (sign-cards.js markTramoSeen).
+      onEnd: () => import('../sign-cards.js').then((m) => {
+        m.markTramoSeen(ctx, key);
+        return next ? ctx.go(stageRoute(next), { replace: true }) : back();
+      }),
+      onQuit: back,
     });
   }).catch((err) => { console.error(err); leave(ctx); });
 }
@@ -225,14 +231,17 @@ export async function renderIntro(ctx, el, movementId, { mode: asked = 'again', 
     </main>
   </div>`;
   const intro = $('.intro', el);
-  // Como paso del camino, «Saltar» va directo a lo siguiente. Al acabar las tarjetas, «Ir a las preguntas» (no en una
-  // época compartida: no toca la partida).
+  // Como paso del camino, «Saltar» va a lo siguiente: a las preguntas, si las hay (y entonces son obligatorias: la época
+  // cuenta como vista al responderlas); si no, a lo que viene. Al acabar las tarjetas, «Ir a las preguntas» (no en una
+  // época compartida: no toca la partida). La X, a medias, deja la época sin ver y la guía la vuelve a ofrecer.
   const skip = mode === 'first';
   // En la última tarjeta, «Más sobre el Renacimiento ›» lleva a la ficha de la época (también la primera vez, que cuenta como
   // vista; a quien aún no juega, no).
   const canMore = !guest && (mode === 'first' || eraPageOpen(ctx.store.get().progress, index, movementId));
   const more = (m) => (canMore ? { label: m.eraMoreLabel(ctx, movementId), go: () => { off(); markSeen(); ctx.go(eraPageRoute(movementId)); } } : null);
-  const ask = (cards) => (mode === 'shared' ? null : eraQuestions(ctx, el, movement, cards, () => { off(); markSeen(); }, proceed));
+  const ask = (cards) => (mode === 'shared' ? null : eraQuestions(ctx, el, movement, cards, {
+    required: skip, before: () => off(), then: () => { markSeen(); proceed(); }, quit: () => ctx.go('inicio', { replace: true }),
+  }));
   if (early) early.m.mountEraCards(ctx, intro, movementId, early.cards, { skip, questions: ask(early.cards), more: more(early.m) });
   else eraCards.then(({ m, cards }) => m.mountEraCards(ctx, intro, movementId, cards, { late: true, skip, questions: ask(cards), more: more(m) })).catch((err) => console.error(err));
   focusHeading(el);
@@ -260,12 +269,13 @@ export async function renderIntro(ctx, el, movementId, { mode: asked = 'again', 
 }
 
 // «Ir a las preguntas» en la última tarjeta de la época (ui/deck-nav.js `questions`), si la época tiene preguntas: salen
-// en esta pantalla y, al terminar o saltarlas, se sigue como con «Seguir» (then). before(): lo que hace «Seguir» antes.
-function eraQuestions(ctx, el, movement, cards, before, then) {
-  const questions = { ready: false, refresh: () => {} };
+// en esta pantalla y, al responderlas, se sigue como con «Seguir» (then); salir con la X a medias, quit. before(): al
+// abrirlas. required: sin otro botón para seguir sin ellas (la época como paso del camino).
+function eraQuestions(ctx, el, movement, cards, { required, before, then, quit }) {
+  const questions = { ready: false, required, refresh: () => {} };
   questions.go = () => import('../concept-quiz.js').then((cq) => {
     before();
-    cq.runConceptQuiz(ctx, el, { scope: 'epoca', id: movement.id, movement, cardWorks: cq.cardWorksOf(cards), onEnd: then });
+    cq.runConceptQuiz(ctx, el, { scope: 'epoca', id: movement.id, movement, cardWorks: cq.cardWorksOf(cards), onEnd: then, onQuit: quit });
   }).catch((err) => { console.error(err); then(); });
   import('../concept-quiz.js').then((cq) => cq.hasConcepts('epoca', movement.id)).then((yes) => {
     questions.ready = yes;
@@ -376,10 +386,11 @@ function gap(track) {
 
 // Antes de un pintor, una sala o una época, las paradas didácticas sin ver hasta ahí (engine/lore.js): la presentación de
 // la época («Seguir») o el cartel del tramo en tarjetas («Saltar», «Seguir» en la última), una tras otra, y después el
-// destino; venga de la guía, de «Siguiente» o del mapa. Cada una cuenta como vista al abrirla, así que nunca se repite.
-// La X del cartel vuelve al camino; salir de la pantalla (atrás) no continúa. Si el cartel no llega a abrirse, se sigue
-// al destino (y vuelve a salir la próxima vez). Al final de las tarjetas del cartel, «Ir a las preguntas» las abre en esta
-// pantalla y después se sigue.
+// destino; venga de la guía, de «Siguiente» o del mapa. Cada una cuenta como vista al terminarla (sus preguntas
+// respondidas, si las tiene), así que nunca se repite una terminada; la X a medias (en las tarjetas o en las preguntas)
+// vuelve al camino y la deja pendiente. Salir de la pantalla (atrás) no continúa. Si el cartel no llega a abrirse, se sigue
+// al destino (y vuelve a salir la próxima vez). «Saltar» o el final de las tarjetas del cartel, «Ir a las preguntas», las
+// abre en esta pantalla y después se sigue.
 // target: { type: 'artist' | 'sala' | 'movement', id }.
 function withLore(ctx, el, target, show) {
   const lore = pendingLore(ctx.store.get().progress, ctx.index, target);
@@ -387,11 +398,13 @@ function withLore(ctx, el, target, show) {
   const again = () => { if (el.isConnected) withLore(ctx, el, target, show); };
   if (lore.type === 'era') return renderIntro(ctx, el, lore.id, { mode: 'first', onEnter: again });
   const movement = ctx.index.movement(ctx.index.artist(lore.artistId).movementId);
+  const toPath = () => { if (el.isConnected) ctx.go('inicio', { replace: true }); };
+  const answered = () => import('../sign-cards.js').then((m) => { m.markTramoSeen(ctx, lore.key); again(); });
   const onQuestions = (cards) => import('../concept-quiz.js')
-    .then((cq) => cq.runConceptQuiz(ctx, el, { scope: 'tramo', id: lore.key, movement, cardWorks: cq.cardWorksOf(cards), onEnd: again }))
+    .then((cq) => cq.runConceptQuiz(ctx, el, { scope: 'tramo', id: lore.key, movement, cardWorks: cq.cardWorksOf(cards), onEnd: answered, onQuit: toPath }))
     .catch((err) => { console.error(err); if (el.isConnected) show(); });
   return import('../sign-cards.js')
-    .then((m) => m.openSignCards(ctx, 'tramo', lore.key, null, { title: lore.key, onDone: again, onExit: () => { if (el.isConnected) ctx.go('inicio', { replace: true }); }, onQuestions }))
+    .then((m) => m.openSignCards(ctx, 'tramo', lore.key, null, { title: lore.key, onDone: again, onExit: toPath, onQuestions }))
     .then((handle) => { if (!handle && el.isConnected) show(); })
     .catch((err) => { console.error(err); if (el.isConnected) show(); });
 }

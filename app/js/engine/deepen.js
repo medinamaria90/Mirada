@@ -2,6 +2,7 @@
 //   · Cada DEEPEN_EVERY pintores nuevos del camino se propone uno, de cualquier época ya recorrida (no solo la actual).
 //   · Selección ponderada: los imprescindibles (engine/essentials.js) pesan más según su peso, y más aún los de una época
 //     ya cruzada sin ellos (lo que falta atrás va con prioridad, sin cerrar nada).
+//   · Nunca del pintor de la última ronda mientras haya otro (tras «Repasar a Botticelli», no «Profundiza en Botticelli»).
 //   · Rotación: lo ofrecido en las últimas ROTATION propuestas no vuelve mientras haya otro; tras saltar A, nunca A.
 //   · Enfriamiento: cada salto reciente (COOL_DAYS) divide su peso; nunca baja de COOL_FLOOR, así que nunca desaparece.
 //   · Siempre saltable: «Ahora no» o jugar otra cosa cuentan como salto (con su día).
@@ -13,6 +14,7 @@ import { isEssentialDone, eraCrossed } from './essentials.js';
 import { gateSteps } from './progress.js';
 import { createRng } from './rng.js';
 import { daysBetween } from './dates.js';
+import { cleanRecent, ARTIST } from './recall.js';
 
 export const DEEPEN_EVERY = 3;      // pintores nuevos del camino entre propuesta y propuesta
 export const ROTATION = 4;          // propuestas distintas antes de que una pueda repetirse
@@ -77,7 +79,10 @@ function crossedAfter(progress, index, movementId) {
 
 // Elige con rotación y peso. Determinista para un mismo estado y día.
 export function pickOffer(progress, index, today, state = deepenState(progress)) {
-  const all = deepenCandidates(progress, index);
+  const every = deepenCandidates(progress, index);
+  const justPlayed = new Set((cleanRecent(progress.recent).at(-1) || []).filter((k) => k.startsWith(`${ARTIST}:`)).map((k) => k.slice(ARTIST.length + 1)));
+  const others = every.filter((c) => !justPlayed.has(c.artistId));
+  const all = others.length ? others : every;
   if (!all.length) return null;
   const last = state.recent[0];
   let pool = all.filter((c) => !state.recent.includes(c.key));

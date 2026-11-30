@@ -587,6 +587,21 @@ async function viewerZoomCheck(page, cdp, label, opener) {
 const ZOOM_TAG_HIDE_MS = 1100;
 
 // Pasa la historia del pintor tarjeta a tarjeta hasta el botón final («Ir a las preguntas»; la X devolvería al mapa).
+// Preguntas de concepto tras las tarjetas de una época o de un tramo: no se saltan (decisión de María, 30/11); se pasan
+// con «No lo sé». Devuelve cuántas había.
+async function answerConcepts(page) {
+  await page.waitForSelector('.lesson [data-action="dunno"]');
+  let n = 0;
+  while (await page.locator('.lesson [data-action="dunno"]').count()) {
+    await page.click('.lesson [data-action="dunno"]');
+    await page.waitForSelector('.feedback [data-action="continue"]');
+    await page.click('.feedback [data-action="continue"]');
+    await page.waitForTimeout(500);
+    n++;
+  }
+  return n;
+}
+
 async function skipStory(page) {
   const MAX_CARDS = 20;
   for (let k = 0; k < MAX_CARDS && !(await page.locator('.story[open] [data-deck="play"]').count()); k++) await page.keyboard.press('ArrowRight');
@@ -1054,13 +1069,17 @@ if (introGroup > 1) {
   await page.keyboard.press('Escape');
   await page.waitForSelector('.viewer', { state: 'detached' });
 }
-// Como paso del camino, «Saltar» sigue el camino: el primer tramo de la época no lleva cartel (va fuera del camino), así que
-// va directo a la historia del pintor, sin volver a la presentación.
-await page.click('.intro .deck-secondary');
+// Como paso del camino, el atajo es «Ir a las preguntas» (no se saltan) y, respondidas, se sigue el camino: el primer tramo
+// de la época no lleva cartel (va fuera del camino), así que va directo a la historia del pintor, sin volver a la presentación.
+check(await page.locator('.intro [data-deck="skip"]').innerText() === 'Ir a las preguntas', 'el atajo de la época no lleva a las preguntas');
+await page.click('.intro [data-deck="skip"]');
+check(await page.locator('.lesson [data-action="quit"]').getAttribute('aria-label') === 'Salir de la ronda', 'las preguntas de la época se pueden saltar');
+const eraConcepts = await answerConcepts(page);
+check(eraConcepts === 3, `la época trae ${eraConcepts} preguntas, no 3`);
 await page.waitForSelector('.story[open] .story-text');
-check(page.url().includes('#etapa-'), `«Saltar» no sigue hacia el pintor: ${page.url()}`);
+check(page.url().includes('#etapa-'), `las preguntas no siguen hacia el pintor: ${page.url()}`);
 check(await page.locator('dialog.sign-cards[open]').count() === 0, 'el primer tramo de la época enseña un cartel');
-check(await page.locator('.story[open]').count() === 1, 'tras «Saltar» no sale la historia del pintor');
+check(await page.locator('.story[open]').count() === 1, 'tras las preguntas no sale la historia del pintor');
 await page.waitForTimeout(400);
 await shot(page, '05-historia');
 await toRound(page);
@@ -1322,11 +1341,16 @@ if (SMOKE) {
   await sp.goto(`${base}#etapa-${storyArtist.id}`);
   await sp.reload();
   await sp.waitForSelector('.intro, .story[open]');
-  // La primera vez sale la presentación de la época: «Saltar» pasa por el cartel del tramo («Saltar») y abre la historia.
+  // La primera vez sale la presentación de la época: «Ir a las preguntas» y, respondidas, el cartel del tramo (igual) y la historia.
   if (await sp.locator('.intro').count()) {
-    await sp.click('.intro .deck-secondary');
-    await sp.waitForSelector('dialog.sign-cards[open] .deck-secondary, .story[open]');
-    if (await sp.locator('dialog.sign-cards[open]').count()) await sp.click('dialog.sign-cards .deck-secondary');
+    await sp.click('.intro [data-deck="skip"]');
+    await answerConcepts(sp);
+    await sp.waitForSelector('dialog.sign-cards[open] [data-deck="skip"], .story[open]');
+    if (await sp.locator('dialog.sign-cards[open]').count()) {
+      await sp.click('dialog.sign-cards [data-deck="skip"]');
+      await sp.waitForSelector('.lesson, .story[open]');
+      if (await sp.locator('.lesson').count()) await answerConcepts(sp);
+    }
   }
   await sp.waitForSelector('.story[open] .story-text');
   // De 1 a 5 tarjetas (decisión de María, 26/11).

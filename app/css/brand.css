@@ -303,6 +303,8 @@
   --relief: 4px;
   --relief-sm: 3px;
   --relief-node: 5px;
+  --node-lift: 0 1px 2px var(--map-shade), 0 2px 6px -1px var(--map-shade);   /* paradas del mapa: sombra suave y centrada */
+  --node-press: .96;
   --lift: 0 var(--relief) 0 var(--line), inset 0 0 0 1.5px var(--line);
   --lift-sm: 0 var(--relief-sm) 0 var(--line), inset 0 0 0 1.5px var(--line);
   --lift-down: inset 0 0 0 1.5px var(--line);
@@ -571,6 +573,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) .path-map {
     color-scheme: light;
+    --node-lift: 0 1px 2px var(--map-shade), 0 2px 6px -1px var(--map-shade);
     --bg: #f7f3ec;
     --surface: #ffffff;
     --surface-2: #efe9e0;

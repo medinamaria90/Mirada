@@ -205,8 +205,9 @@ html:has(.path-map) { scroll-padding-top: calc(var(--topbar-h) + 16px); scroll-p
 .map-probe { position: absolute; width: 1rem; height: 1px; visibility: hidden; pointer-events: none; }
 /* Suelo bajo el inicio: ocupa el hueco de la barra de abajo para que el mapa llegue hasta el borde. */
 .path-foot { position: relative; height: calc(84px + var(--safe-b)); background: var(--era-tint); }
-/* Bajo la salida, el prado y el sendero siguen hasta el borde, con sitio para la píldora fija del itinerario:
-   la salida siempre puede quedar por encima de ella y no hay franja vacía. */
+/* Bajo la salida, solo prado (el camino empieza en la puerta) hasta el borde, con sitio para la píldora fija del
+   itinerario: la salida siempre puede quedar por encima de ella. Es el mismo suelo, con la misma luz que la salida
+   (mapa-vivo.css y map-life.js), nunca una franja de otro tono. */
 .page-home:not(.page-branch) .path-foot { height: calc(var(--map-pill-clear) + var(--safe-b)); }
 .page-home:has(.path-foot) { padding-bottom: 0; }
 .path-era, .path-museum, .path-start { position: relative; width: 100%; min-width: 0; background: var(--era-tint); }
@@ -325,14 +326,14 @@ button.sign-plate:active { transform: translateY(2px); box-shadow: 0 0 0 var(--m
 .path-map.is-tall .stage-text { max-width: min(calc(64vw - 40px - 1.25em - 22px), calc(var(--room, 1) * 100cqi - var(--dot) / 2 - .75 * var(--map-fs) - 10px)); }
 .stage.is-locked { --dot: 40px; }
 .stage-spot.is-next .stage.is-locked { --dot: 46px; }
-/* Nodo redondo con el cuadro dentro, anillo blanco de 3 px siempre y relieve. */
+/* Nodo redondo con el cuadro dentro, anillo blanco de 3 px siempre y una sombra suave alrededor (sin base desplazada). */
 .stage-dot {
   position: relative; flex: none; display: grid; place-items: center; width: var(--dot); height: var(--dot); border-radius: 999px;
   background: var(--surface); color: var(--ink-2);
-  box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--line), 0 var(--relief-node) 0 5px var(--line-2);
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--line), var(--node-lift);
   transition: transform .15s var(--ease), box-shadow .15s var(--ease);
 }
-.stage:active .stage-dot { transform: translateY(3px); box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--line), 0 2px 0 5px var(--line-2); }
+.stage:active .stage-dot { transform: scale(var(--node-press)); }
 .stage-thumb { position: absolute; inset: 0; border-radius: 999px; aspect-ratio: auto; box-shadow: none; }
 .stage-thumb.is-broken::after { font: 600 calc(1.15 * var(--map-fs))/1 var(--font); color: var(--ink); }
 /* Texto del nodo: etiquetas pequeñas apiladas (tramo y nombre), sin placa común. */
@@ -351,11 +352,10 @@ button.sign-plate:active { transform: translateY(2px); box-shadow: 0 0 0 var(--m
 .stage-spot.is-next .stage.is-locked .stage-dot { background: var(--map-tag); box-shadow: 0 0 0 2px var(--map-tag), 0 0 0 3.5px var(--map-post); }
 .stage-spot.is-next .stage.is-locked .stage-name { color: var(--ink); font-size: calc(.84 * var(--map-fs)); background: var(--map-label); }
 /* Disponible: un nodo más (la recomendada lleva su burbuja, screens/map-cue.js; la frontera, solo un anillo fino si lo recomendado queda atrás). */
-.stage.is-available .stage-dot { box-shadow: 0 0 0 3px var(--surface), 0 var(--relief-node) 0 3px var(--line-2); }
-.stage.is-available:active .stage-dot { box-shadow: 0 0 0 3px var(--surface), 0 2px 0 3px var(--line-2); }
-.stage.is-started .stage-dot { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--brand), 0 var(--relief-node) 0 6px var(--line-2); }
+.stage.is-available .stage-dot { box-shadow: 0 0 0 3px var(--surface), var(--node-lift); }
+.stage.is-started .stage-dot { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--brand), var(--node-lift); }
 /* Dominado: anillo de oro y sello con la marca de hecho. */
-.stage.is-mastered .stage-dot { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--gold), 0 var(--relief-node) 0 6px var(--line-2); }
+.stage.is-mastered .stage-dot { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--gold), var(--node-lift); }
 .stage-badge {
   position: absolute; right: -8px; bottom: -5px; display: grid; place-items: center; width: 23px; height: 23px; border-radius: 999px;
   background: var(--gold); color: var(--on-gold); box-shadow: 0 0 0 2.5px var(--surface);
@@ -363,19 +363,18 @@ button.sign-plate:active { transform: translateY(2px); box-shadow: 0 0 0 var(--m
 .stage-badge .icon { stroke-width: 2.6; }
 /* Con aro de niveles: el aro sustituye al anillo de oro (sin doble borde); el sello dice el número del siguiente. */
 .stage.has-ring { gap: calc(.75 * var(--map-fs) + var(--ring-out)); }
-.stage.has-ring .stage-dot, .stage.is-mastered.is-dormant.has-ring .stage-dot { box-shadow: 0 0 0 3px var(--surface), 0 var(--relief-node) 0 3px var(--line-2); }
-.stage.has-ring:active .stage-dot { box-shadow: 0 0 0 3px var(--surface), 0 2px 0 3px var(--line-2); }
+.stage.has-ring .stage-dot, .stage.is-mastered.is-dormant.has-ring .stage-dot { box-shadow: 0 0 0 3px var(--surface), var(--node-lift); }
 /* Parada actual a medias: el aro manda (sin el anillo coral entero encima), con su halo. */
 .stage-spot.is-current .stage.is-started.has-ring .stage-dot { box-shadow: 0 0 0 3px var(--surface), 0 0 0 16px var(--brand-soft); }
 .stage-badge.is-next { min-width: 23px; width: auto; padding: 0 6px; background: var(--brand); color: var(--on-brand); font: 600 13px/1 var(--font); font-variant-numeric: lining-nums tabular-nums; }
 /* Dormido: dominado y sin salir en una semana. Se apaga (anillo y cuadro) sin perder el sello de hecho. */
 .stage.is-dormant .stage-thumb { filter: saturate(var(--map-dormant-saturate)); }
-.stage.is-mastered.is-dormant .stage-dot { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--map-dormant), 0 var(--relief-node) 0 6px var(--line-2); }
+.stage.is-mastered.is-dormant .stage-dot { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--map-dormant), var(--node-lift); }
 /* Repaso de la época: arco; medalla cuando se supera; cerrado, pequeño con un candado diminuto. */
 .stage-review { --dot: 52px; }
 .stage-review.is-locked { --dot: 42px; }
 .stage-review .stage-dot { color: var(--brand-text); }
-.stage-review.is-available .stage-dot { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--brand), 0 var(--relief-node) 0 6px var(--line-2); }
+.stage-review.is-available .stage-dot { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--brand), var(--node-lift); }
 .stage-review.is-available .stage-dot::after { display: none; }
 .stage-review.is-mastered .stage-dot { color: var(--gold-text); }
 .stage-review.is-locked .stage-dot { color: var(--ink-2); }
@@ -392,7 +391,7 @@ button.sign-plate:active { transform: translateY(2px); box-shadow: 0 0 0 var(--m
 .stage-spot-aside.is-left .stage { left: -24px; align-items: flex-start; }
 .stage-spot-aside.is-right .stage { right: -24px; align-items: flex-end; flex-direction: column; }
 .stage-spot-aside .stage-text { justify-items: center; }
-.stage-gallery .stage-dot { border-radius: 14px; color: var(--on-accent); background: var(--accent); box-shadow: 0 0 0 3px var(--surface), 0 var(--relief-node) 0 3px color-mix(in srgb, var(--accent) 72%, var(--ink)); }
+.stage-gallery .stage-dot { border-radius: 14px; color: var(--on-accent); background: var(--accent); box-shadow: 0 0 0 3px var(--surface), var(--node-lift); }
 /* Aviso al pulsar una parada cerrada (screens/path-actions.js): una pastilla bajo el nodo, de la familia de los nombres del mapa,
    con «Ir» como pastilla pequeña dentro. Se cierra al tocar fuera o al mover el mapa (sin cruz). */
 .lock-note {

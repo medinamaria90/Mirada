@@ -11,6 +11,7 @@ import { cardHtml, eraMore } from './screens/era-cards.js';
 import { artFrame } from './art.js';
 import { signWall } from './sign-wall.js';
 import { headHtml, kindLabelHtml, deckFootHtml, wireDeck, DECK_LABEL } from './deck-nav.js';
+import { loreSeen, markLoreSeen } from '../engine/lore.js';
 
 const FILES = { rama: 'ramas', tramo: 'tramos' };
 const KICKER = { rama: 'Rama', tramo: 'Tramo' };
@@ -59,8 +60,9 @@ export function signSlides(index, kind, sign, fallbackTitle, id = '') {
 // kind: «rama» o «tramo»; id: la rama o la clave del tramo; opener: el cartel tocado (recupera el foco al cerrar).
 // onDone: abierto como paso del camino (flows.js withTramo): abajo, «Saltar» y, en la última tarjeta, «Seguir», que continúan al
 // pintor; la X (o Esc) no continúa: avisa a onExit, si lo hay. Salir de la pantalla no avisa a ninguno.
-// onQuestions(cards): en un tramo con preguntas de concepto, el principal de la última tarjeta es «Ir a las preguntas»;
-// cierra las tarjetas sin avisar a onDone ni a onExit y quien abrió decide dónde salen las preguntas.
+// onQuestions(cards): en un tramo con preguntas de concepto, «Saltar» y el principal de la última tarjeta son «Ir a las
+// preguntas»; cierran las tarjetas sin avisar a onDone ni a onExit y quien abrió decide dónde salen las preguntas (y marca
+// el tramo como visto al responderlas, markTramoSeen). Si el tramo aún no estaba visto, son obligatorias.
 export async function openSignCards(ctx, kind, id, opener, { title: fallback = '', onDone = null, onExit = null, onQuestions = null } = {}) {
   const turn = slot.begin();
   const [signs] = await Promise.all([loadSigns(kind), loadCss('css/epocas.css'), loadCss('css/deck.css'), loadCss('css/carteles.css')]);
@@ -77,13 +79,6 @@ export async function openSignCards(ctx, kind, id, opener, { title: fallback = '
     </div>`;
   document.body.appendChild(dlg);
   const handle = { dlg };
-  // Cartel de tramo visto (también si se salta): el camino ya no lo enseña antes del pintor (progress.signs).
-  if (kind === 'tramo') {
-    if (!ctx.store.get().progress.signs?.[id]) {
-      const today = ctx.today();
-      ctx.store.update((s) => ({ ...s, progress: { ...s.progress, signs: { ...(s.progress.signs || {}), [id]: today } } }));
-    }
-  }
   // Cómo se cierra: «Saltar» o el final siguen el camino; la X, Esc o tocar fuera, no.
   let done = false;
   let toQuestions = false;
@@ -93,9 +88,15 @@ export async function openSignCards(ctx, kind, id, opener, { title: fallback = '
     else onExit?.();
   };
   const close = mountSheet(dlg, { slot, handle, opener, closeSelector: '[data-deck="close"]', onClose });
-  const finish = () => { done = Boolean(onDone); close(); };
+  // Terminar las tarjetas sin preguntas deja el tramo visto: el camino ya no lo enseña antes del pintor (progress.signs).
+  const finish = () => {
+    if (kind === 'tramo') markTramoSeen(ctx, id);
+    done = Boolean(onDone);
+    close();
+  };
   const cards = signs[id]?.cards || [];
-  const questions = kind === 'tramo' && onQuestions ? tramoQuestions(id, () => { toQuestions = true; close({ silent: true }); onQuestions(cards); }) : null;
+  const required = !loreSeen(ctx.store.get().progress, { type: 'tramo', key: id });
+  const questions = kind === 'tramo' && onQuestions ? tramoQuestions(id, required, () => { toQuestions = true; close({ silent: true }); onQuestions(cards); }) : null;
   wireDeck(ctx, {
     scope: dlg.querySelector('.sc-body'),
     track: dlg.querySelector('.era-track'),
@@ -113,11 +114,17 @@ export async function openSignCards(ctx, kind, id, opener, { title: fallback = '
 }
 
 // «Ir a las preguntas» en la última tarjeta si el tramo tiene preguntas de concepto (ui/concept-quiz.js); se mira al abrir.
-function tramoQuestions(key, go) {
-  const questions = { ready: false, go, refresh: () => {} };
+function tramoQuestions(key, required, go) {
+  const questions = { ready: false, required, go, refresh: () => {} };
   import('./concept-quiz.js').then((cq) => cq.hasConcepts('tramo', key)).then((yes) => {
     questions.ready = yes;
     questions.refresh();
   }).catch((err) => console.error(err));
   return questions;
+}
+
+// Tramo terminado (sus tarjetas sin preguntas, o sus preguntas respondidas).
+export function markTramoSeen(ctx, key) {
+  const today = ctx.today();
+  ctx.store.update((s) => ({ ...s, progress: markLoreSeen(s.progress, { type: 'tramo', key }, today) }));
 }

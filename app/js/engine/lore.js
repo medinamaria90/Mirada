@@ -2,7 +2,9 @@
 // camino. Regla de María (28/11): el itinerario nunca se salta una de ellas sin ver. Si se llegó a pintores de un tramo sin
 // ver su cartel (una partida de antes de que el cartel fuera un paso, un tramo reordenado, un cartel que no llegó a abrirse),
 // el cartel sale antes del siguiente pintor de ese tramo o de los que vienen detrás, venga de donde venga (camino, «a fondo»,
-// «Repasar a…», sala o Prueba de época). Visto = abierto alguna vez (progress.intros, progress.signs); jugar no cuenta. Puro.
+// «Repasar a…», sala o Prueba de época). Vista = terminada (progress.intros, progress.signs): con preguntas de concepto,
+// al responderlas; sin ellas, al acabar sus tarjetas. Cerrar a medias (la X) no cuenta y la guía la vuelve a ofrecer
+// (decisión de María, 30/11); lo marcado antes (cuando bastaba abrirla) se conserva. Jugar no cuenta. Puro.
 
 import { hasTramoSign } from './progress.js';
 
@@ -51,6 +53,14 @@ function reach(index, target) {
 }
 
 export const loreSeen = (progress, stop) => Boolean(stop.type === 'era' ? progress.intros?.[stop.id] : progress.signs?.[stop.key]);
+// Progreso con la parada terminada hoy (sin tocar la fecha si ya lo estaba). stop: { type: 'era', id } o { type: 'tramo', key }.
+export function markLoreSeen(progress, stop, today) {
+  if (loreSeen(progress, stop)) return progress;
+  return stop.type === 'era'
+    ? { ...progress, intros: { ...(progress.intros || {}), [stop.id]: today } }
+    : { ...progress, signs: { ...(progress.signs || {}), [stop.key]: today } };
+}
+
 export const loreKey = (stop) => (stop.type === 'era' ? `era:${stop.id}` : `tramo:${stop.key}`);
 
 // La primera parada didáctica sin ver antes de `target` ({ type: 'artist' | 'sala' | 'movement', id }), o null.
