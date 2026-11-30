@@ -608,18 +608,22 @@ async function skipStory(page) {
   await page.click('.story[open] [data-deck="play"]');
 }
 
-// Hasta «Conoce a»: pasa la presentación del movimiento (Entrar) y la historia del pintor, que sale siempre (se salta).
+// Hasta «Conoce a» o la ronda: pasa la presentación del movimiento (Entrar) y la historia del pintor, que sale siempre (se
+// salta). Tras la historia la ronda empieza directa (sin «Conoce a», decisión de María, 26/11): «Conoce a» solo sale en un
+// pintor sin historia o en una sala. true si se quedó en «Conoce a»; false si ya está en la ronda.
 async function toLearn(page) {
   const STEP_MS = 15000;
   const PASSES = 4;
   for (let k = 0; k < PASSES; k++) {
-    await page.waitForSelector('.learn, .intro .deck-primary, .story[open] .story-text', { timeout: STEP_MS });
-    if (await page.locator('.learn').count()) return;
+    await page.waitForSelector('.learn, .lesson .option, .intro .deck-primary, .story[open] .story-text', { timeout: STEP_MS });
+    if (await page.locator('.learn').count()) return true;
+    if (await page.locator('.lesson .option').count()) return false;
     if (await page.locator('.story[open]').count()) await skipStory(page);
     else await page.$eval('.intro [data-action="enter"]', (b) => b.click());
     await page.waitForTimeout(250);
   }
-  await page.waitForSelector('.learn', { timeout: STEP_MS });
+  await page.waitForSelector('.learn, .lesson .option', { timeout: STEP_MS });
+  return Boolean(await page.locator('.learn').count());
 }
 
 // El momento de dominar a un maestro se queda encima del resultado hasta cerrarlo: si sale, Esc lo cierra.
@@ -1861,8 +1865,7 @@ check(/Por hoy, hecho/.test(await page.locator('.res-title').innerText()), 'el c
 await page.goto(`${base}#${second.type === 'sala' ? 'sala' : 'etapa'}-${second.id}`);
 await page.waitForSelector('.learn, .intro, .story[open]');
 check(page.url().endsWith(`#${second.type === 'sala' ? 'sala' : 'etapa'}-${second.id}`), `la tarjeta lleva a ${page.url()}`);
-await toLearn(page);
-await page.click('[data-action="practice"]');
+if (await toLearn(page)) await page.click('[data-action="practice"]');
 await playRound(page);
 // Volver atrás desde el resultado vuelve al camino (no se queda colgado).
 await page.goBack();
@@ -1913,8 +1916,7 @@ await page.waitForSelector('.cx-works');
 await page.waitForTimeout(500);
 await shot(page, '17b-coleccion');
 await audit(page, '390 coleccion');
-// «Empezar de cero» vive en la sección «Superusuario» de Ajustes: se entra en el modo para medirlo.
-await page.evaluate(() => localStorage.setItem('sfumato.su', '1'));
+// Ajustes: interruptores y «Borrar progreso» (ui/wipe-section.js), que sustituyó a «Empezar de cero».
 await page.goto(`${base}#perfil`);
 await page.waitForSelector('.pf-hero');
 await page.click('[data-action="open-settings"]');
@@ -1922,8 +1924,8 @@ await page.waitForSelector('.settings-dialog[open]');
 for (const sw of await page.$$eval('.switch', (els) => els.map((e) => { const r = e.getBoundingClientRect(); return [r.width, r.height]; }))) {
   check(sw[0] >= 48 && sw[1] >= 48, `interruptor de ${sw.map(Math.round).join('×')}`);
 }
-const resetBox = await page.locator('[data-action="ask-reset"]').boundingBox();
-check(resetBox.height >= 48, 'botón de reinicio < 48 px');
+const resetBox = await page.locator('[data-action="wipe-ask"]').boundingBox();
+check(resetBox.height >= 48, '«Borrar progreso» < 48 px');
 await page.locator('[data-setting="reducedMotion"]').check();
 check(await page.evaluate(() => document.documentElement.classList.contains('reduce-motion')), 'reducir animaciones no aplica la clase');
 await page.locator('[data-setting="reducedMotion"]').uncheck();
@@ -2280,13 +2282,13 @@ for (const mode of ['font', 'viewport']) {
   await shot(zpage, `33-zoom200-${mode}-inicio`);
   const target = index.steps.find((st, i) => i >= 9 && st.type === 'artist');
   await zpage.goto(`${base}#etapa-${target.id}`);
-  await toLearn(zpage);
-  await zpage.waitForSelector('.learn');
-  await assertPracticeVisible(zpage, `zoom ${mode}`);
-  await assertLearnLayout(zpage, `zoom ${mode} conoce`, { strict: false });
-  await noHorizontalScroll(zpage, `zoom ${mode} conoce`);
-  await shot(zpage, `33b-zoom200-${mode}-conoce`);
-  await zpage.click('[data-action="practice"]');
+  if (await toLearn(zpage)) {
+    await assertPracticeVisible(zpage, `zoom ${mode}`);
+    await assertLearnLayout(zpage, `zoom ${mode} conoce`, { strict: false });
+    await noHorizontalScroll(zpage, `zoom ${mode} conoce`);
+    await shot(zpage, `33b-zoom200-${mode}-conoce`);
+    await zpage.click('[data-action="practice"]');
+  }
   await zpage.waitForSelector('.lesson .option');
   await zpage.waitForTimeout(500);
   await noHorizontalScroll(zpage, `zoom ${mode} pregunta`);
@@ -2402,10 +2404,11 @@ const darkStage = index.steps.find((s, i) => i >= darkUp && s.type === 'artist')
 await kpage.goto(`${base}#etapa-${darkStage}`);
 await kpage.waitForSelector('.learn, .intro, .story[open]');
 if (await kpage.locator('.intro').count()) await audit(kpage, 'oscuro intro');
-await toLearn(kpage);
-await assertLearnLayout(kpage, 'oscuro conoce');
-await audit(kpage, 'oscuro conoce');
-await kpage.click('[data-action="practice"]');
+if (await toLearn(kpage)) {
+  await assertLearnLayout(kpage, 'oscuro conoce');
+  await audit(kpage, 'oscuro conoce');
+  await kpage.click('[data-action="practice"]');
+}
 await playRound(kpage, {
   wrongAt: [0, 2], shotsFor: { wrong: '35-oscuro-fallo' },
   onStep: async ({ step, type }) => { if (step === 0) await audit(kpage, `oscuro pregunta ${type} con fallo`); if (step === 2) await audit(kpage, `oscuro pregunta ${type} con fallo 2`); },
@@ -2471,12 +2474,12 @@ const main = await wpage.locator('.home-main').boundingBox();
 check(side && main && side.x + side.width <= main.x, 'escritorio: el mapa no tiene panel lateral');
 check(await wpage.locator('.side-week').isVisible(), 'escritorio: la columna lateral sigue vacía');
 await wpage.goto(`${base}#etapa-${index.steps.find((s, i) => i >= 6 && s.type === 'artist').id}`);
-await toLearn(wpage);
-await wpage.waitForSelector('.learn');
-await assertLearnLayout(wpage, '1280 conoce');
-await audit(wpage, '1280 conoce');
-await shot(wpage, '39b-escritorio-conoce');
-await wpage.click('[data-action="practice"]');
+if (await toLearn(wpage)) {
+  await assertLearnLayout(wpage, '1280 conoce');
+  await audit(wpage, '1280 conoce');
+  await shot(wpage, '39b-escritorio-conoce');
+  await wpage.click('[data-action="practice"]');
+}
 let deskWho = false;
 await playRound(wpage, {
   wrongAt: [1, 2],
@@ -2511,12 +2514,12 @@ for (const scheme of ['light', 'dark']) {
   await audit(tpage, `768 ${scheme} mapa`);
   await noHorizontalScroll(tpage, `768 ${scheme} mapa`);
   await tpage.goto(`${base}#etapa-${index.steps.find((s, i) => i >= 6 && s.type === 'artist').id}`);
-  await toLearn(tpage);
-  await tpage.waitForSelector('.learn');
-  await assertLearnLayout(tpage, `768 ${scheme} conoce`);
-  await audit(tpage, `768 ${scheme} conoce`);
-  await shot(tpage, `44-768-${scheme}-conoce`);
-  await tpage.click('[data-action="practice"]');
+  if (await toLearn(tpage)) {
+    await assertLearnLayout(tpage, `768 ${scheme} conoce`);
+    await audit(tpage, `768 ${scheme} conoce`);
+    await shot(tpage, `44-768-${scheme}-conoce`);
+    await tpage.click('[data-action="practice"]');
+  }
   let tshot = false;
   await playRound(tpage, {
     wrongAt: [0, 1],
