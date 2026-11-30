@@ -7,6 +7,7 @@
 
 import { addStars } from './map-sky.js';
 import { MAP_W } from './screens/path-layout.js';
+import { lampCovers, LAMP_REACH } from './lamp-cover.js';
 
 const LANDSCAPE_MARGIN = '240px 0px';   // se pide el paisaje al acercarse a este margen
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -30,12 +31,47 @@ function lampSvg(viewBox, cls, lamps) {
   sky.setAttribute('viewBox', viewBox);
   sky.setAttribute('preserveAspectRatio', 'none');
   sky.setAttribute('focusable', 'false');
-  sky.append(...lamps);
+  sky.append(...lamps.flatMap(({ lamp, mask }) => (mask ? [mask, lamp] : [lamp])));
   return sky;
 }
+
+// Cada luz, tapada por lo que tiene delante en el paisaje (lamp-cover.js): una máscara con la silueta de lo de delante
+// (en negro, el color por defecto de un trazo sin clase) recortada a la luz. Las sombras translúcidas, la niebla y las
+// demás luces no tapan.
+const SHAPES = 'path, rect, circle, ellipse, polygon';
+const CLEAR = '[data-lamp], .k-shade, .land-shade, .gate-vault, .tint, [opacity], [fill="none"]';
+let maskId = 0;
+function coverLamps(svg, lamps) {
+  const shapes = Array.from(svg.querySelectorAll(SHAPES));
+  const covers = lampCovers(shapes.map((el) => {
+    const { x, y, width: w, height: h } = el.getBBox();
+    return { box: { x, y, w, h }, lamp: el.hasAttribute('data-lamp'), clear: el.matches(CLEAR) };
+  }));
+  const masks = new Map();
+  for (const [i, over] of covers) {
+    const b = shapes[i].getBBox();
+    const mask = document.createElementNS(SVG_NS, 'mask');
+    mask.setAttribute('id', `lamp-mask-${++maskId}`);
+    mask.setAttribute('maskUnits', 'userSpaceOnUse');
+    const area = [b.x - LAMP_REACH, b.y - LAMP_REACH, b.width + 2 * LAMP_REACH, b.height + 2 * LAMP_REACH];
+    ['x', 'y', 'width', 'height'].forEach((k, n) => mask.setAttribute(k, area[n]));
+    const light = document.createElementNS(SVG_NS, 'rect');
+    ['x', 'y', 'width', 'height'].forEach((k, n) => light.setAttribute(k, area[n]));
+    light.setAttribute('fill', 'white');
+    mask.append(light, ...over.map((j) => {
+      const shape = shapes[j].cloneNode(false);
+      [...shape.attributes].filter((a) => a.name === 'class' || a.name.startsWith('data-')).forEach((a) => shape.removeAttribute(a.name));
+      return shape;
+    }));
+    masks.set(shapes[i], mask);
+  }
+  return lamps.map((lamp) => masks.get(lamp) || null);
+}
+
 export function addLamps(svg, before = null) {
   const sources = Array.from(svg.querySelectorAll('[data-lamp]'));
   if (!sources.length || svg.nextElementSibling?.classList.contains('path-lamps')) return null;
+  const masks = coverLamps(svg, sources);
   const layer = document.createElement('div');
   layer.className = `path-lamps${svg.classList.contains('is-front') ? ' is-front' : ''}`;
   layer.setAttribute('aria-hidden', 'true');
@@ -45,9 +81,11 @@ export function addLamps(svg, before = null) {
     const lamp = src.cloneNode(false);
     lamp.removeAttribute('data-lamp');
     lamp.setAttribute('class', 'lamp');
+    const mask = masks[i];
+    if (mask) lamp.setAttribute('mask', `url(#${mask.id})`);
     const group = groups[i % LAMP_GROUPS];
-    if (i % FLICKER_EVERY === FLICKER_EVERY - 1) group.flicker[(i / FLICKER_EVERY | 0) % FLICKER_PHASES].push(lamp);
-    else group.steady.push(lamp);
+    if (i % FLICKER_EVERY === FLICKER_EVERY - 1) group.flicker[(i / FLICKER_EVERY | 0) % FLICKER_PHASES].push({ lamp, mask });
+    else group.steady.push({ lamp, mask });
   });
   groups.forEach((group, g) => {
     if (!group.steady.length && !group.flicker.some((f) => f.length)) return;

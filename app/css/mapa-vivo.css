@@ -169,10 +169,9 @@
 .land-water-2 { fill: var(--lit-water-2); }
 .land-bloom { fill: var(--lit-bloom); }
 .land-gold { fill: var(--lit-gold-2); }
-/* Puerta de ciudad de noche: sombra de luna (más suave y fría), piedra con algo más de valor y filo de luna en las
+/* Puerta de ciudad de noche: el vano del arco en sombra de luna, piedra con algo más de valor y filo de luna en las
    aristas, para que destaque sin competir con los cuadros. */
-.gate-shadow, .gate-vault { fill: color-mix(in oklab, var(--map-shade), var(--map-night) calc(var(--day-night, 0) * 70%)); }
-.gate-shadow { opacity: calc(1 - var(--day-night, 0) * .35); }
+.gate-vault { fill: color-mix(in oklab, var(--map-shade), var(--map-night) calc(var(--day-night, 0) * 70%)); }
 .gate-moon { opacity: calc(var(--day-night, 0) * var(--gate-moon-o)); }
 /* Faroles y ventanas de la puerta de la época: encendidos de noche. */
 .path-gate [data-lamp] { fill: color-mix(in oklab, var(--lit-window), var(--map-gold-2) calc(var(--day-night, 0) * 100%)); }

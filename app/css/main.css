@@ -222,6 +222,8 @@ html:has(.path-map) { scroll-padding-top: calc(var(--topbar-h) + 16px); scroll-p
 /* El sendero solapa 1 px con el tramo vecino: sin raya fina en la costura entre épocas. */
 .path-era > .path-trail { top: -1px; height: calc(100% + 2px); }
 .path-museum-art, .path-start-art { z-index: 0; }
+/* La puerta de salida está tan abajo que la punta de sus torres asoma por encima de su tramo: que no se corte. */
+.path-start-art { overflow: visible; }
 .path-start-art.is-front, .path-movers.is-front, .path-gate { z-index: 2; }
 .path-movers .path-bit { position: absolute; display: block; overflow: visible; }
 .trail-shade, .trail-rim, .trail-edge, .trail-fill, .trail-grain, .spur-edge, .spur-fill { fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -251,8 +253,8 @@ html:has(.path-map) { scroll-padding-top: calc(var(--topbar-h) + 16px); scroll-p
 .land-top { fill: var(--map-stone-top); }
 .land-window { fill: var(--map-window); }
 .land-shade { fill: var(--map-shade); }
-/* Sombra de la puerta de ciudad en el suelo y en el vano del arco (path-art.js); el filo de luna solo se ve de noche. */
-.gate-shadow, .gate-vault { fill: var(--map-shade); }
+/* Sombra del vano del arco de la puerta de ciudad (path-art.js; la del suelo es land-shade, como la de las casas); el filo de luna solo se ve de noche. */
+.gate-vault { fill: var(--map-shade); }
 .gate-vault { opacity: var(--gate-vault-o); }
 .gate-moon { fill: none; stroke: var(--map-moon); stroke-width: var(--gate-moon-w); stroke-linecap: round; opacity: 0; }
 .land-leaf { fill: var(--map-leaf); }

@@ -14,16 +14,21 @@ const cypress = (x, y, h, w = 6) => {
 };
 const tree = (x, y, r) => `<g data-sway="${f(x)}"><ellipse class="land-shade" cx="${f(x + 2)}" cy="${f(y + 1)}" rx="${f(r * 1.1)}" ry="${f(r * 0.35)}"/><rect class="land-side" x="${f(x - 1.5)}" y="${f(y - r * 0.9)}" width="3" height="${f(r * 0.9)}"/><circle class="land-leaf-2" cx="${f(x)}" cy="${f(y - r * 1.4)}" r="${f(r)}"/><circle class="land-leaf" cx="${f(x - r * 0.18)}" cy="${f(y - r * 1.55)}" r="${f(r * 0.8)}"/></g>`;
 const flowers = (x, y) => `<ellipse class="land-leaf-2" cx="${f(x)}" cy="${f(y)}" rx="7" ry="2.6"/>${[[-4, -1, 'bloom'], [0, -2.2, 'top'], [3.6, -.6, 'gold'], [-1, .6, 'bloom'], [5.4, -2, 'bloom']].map(([dx, dy, c]) => `<circle class="land-${c}" cx="${f(x + dx)}" cy="${f(y + dy)}" r="1.4"/>`).join('')}`;
+// Sombra suave al pie, como la de las casas del paisaje (elipse translúcida, algo corrida a la derecha por la luz).
+const SHADE_RY = 4;
+const SHADE_DX = 3;
+const SHADE_DY = 2;
+const shade = (x0, x1, y, ry = SHADE_RY, dx = SHADE_DX) => `<ellipse class="land-shade" cx="${f((x0 + x1) / 2 + dx)}" cy="${f(y + SHADE_DY)}" rx="${f((x1 - x0) / 2)}" ry="${ry}"/>`;
 const wall = (x0, x1, y, h) => {
   const d = 8 * KX;
   const merlons = Array.from({ length: Math.floor((x1 - x0) / 10) }, (_, i) => `<rect class="land-front" x="${f(x0 + 2 + i * 10)}" y="${f(y - h - 4)}" width="5" height="4"/>`).join('');
-  return `<path class="land-top" d="M${f(x0)} ${f(y - h)}H${f(x1)}L${f(x1 + d)} ${f(y - h - d * KY / KX)}H${f(x0 + d)}Z"/><rect class="land-front" x="${f(x0)}" y="${f(y - h)}" width="${f(x1 - x0)}" height="${f(h)}"/>${merlons}`;
+  return `${shade(x0, x1 + d, y)}<path class="land-top" d="M${f(x0)} ${f(y - h)}H${f(x1)}L${f(x1 + d)} ${f(y - h - d * KY / KX)}H${f(x0 + d)}Z"/><rect class="land-front" x="${f(x0)}" y="${f(y - h)}" width="${f(x1 - x0)}" height="${f(h)}"/>${merlons}`;
 };
 const roof = (x, y, w, h) => `<rect class="land-front" x="${f(x)}" y="${f(y - h)}" width="${f(w)}" height="${f(h)}"/><path class="land-tile" d="M${f(x - 1)} ${f(y - h)}H${f(x + w + 1)}L${f(x + w - 2 + 6 * KX)} ${f(y - h - 9)}H${f(x + 2)}Z"/><rect class="land-window" data-lamp x="${f(x + w / 2 - 2)}" y="${f(y - h + 3)}" width="4" height="5" rx="1"/>`;
 
 const PY = START_PLAZA.y;
 const GATE = { left: 173, right: 231, y: START_GATE_Y, tower: 14, h: 38 };   // la puerta, donde el sendero va casi recto
-const START_BACK = `${cypress(28, 80, 30)}${cypress(112, 82, 24)}${roof(262, 80, 22, 10)}${roof(296, 79, 26, 12)}${roof(352, 80, 20, 9)}
+const START_BACK = `${cypress(28, 80, 30)}${cypress(112, 82, 24)}${roof(56, 74, 20, 9)}${roof(262, 80, 22, 10)}${roof(296, 79, 26, 12)}
       <rect class="land-front" x="326" y="44" width="12" height="36"/><path class="land-side" d="M338 80V44L344 40.4V76.4Z"/><path class="land-top" d="M326 44H338L344 40.4H332Z"/><path class="land-tile-2" d="M326 44H338L335 22Z"/><path class="land-tile" d="M338 44L344 40.4L335 22Z"/><path class="land-window" data-lamp d="M330 56V51a2 2 0 0 1 4 0V56Z"/>
       ${wall(-10, GATE.left, GATE.y, 18)}${wall(GATE.right + GATE.tower, 400, GATE.y, 18)}
       ${tree(30, PY + 6, 8)}${tree(134, PY + 2, 7)}${cypress(132, PY + 20, 22)}
@@ -57,7 +62,7 @@ export function museumArt() {
 // al pie.
 const CITY = { half: 68, body: 50, side: 7, arch: 15, tower: 17, towerH: 80, roof: 19, attic: 28 };
 const CITY_W = (CITY.half + CITY.tower) * 2;
-const GATE_SHADOW = { drop: 9, reach: 10 };   // cuánto cae la sombra de la puerta hacia abajo y a la derecha
+const GATE_SHADE_RY = 6;
 // Nombre de la placa del ático: el de la época sin paréntesis, en una o dos líneas de capitales. Si no cabe, uno corto
 // fiel a lo que hay al cruzar la puerta (la época de Van Eyck empieza por el Renacimiento del Norte; «Manierismo» sigue
 // en su tramo y en la presentación). Nunca se parte una palabra: dos líneas por palabras enteras.
@@ -74,8 +79,7 @@ export function eraPlace(x, y) {
 const cone = (x, y, w) => `<path class="land-tile" d="M${f(x - 2)} ${f(y)}L${f(x + w / 2)} ${f(y - CITY.roof)}L${f(x + w + 2)} ${f(y)}Z"/><path class="land-tile-2" d="M${f(x + w / 2)} ${f(y - CITY.roof)}L${f(x + w + 2)} ${f(y)}H${f(x + w * .6)}Z"/>`;
 const townTower = (x, y) => {
   const { tower: w, towerH: h, side: d } = CITY;
-  return `<ellipse class="land-shade" cx="${f(x + w / 2 + 3)}" cy="${f(y + 1.5)}" rx="${f(w * .8)}" ry="3.5"/>
-    <path class="land-side" d="M${f(x + w)} ${f(y)}V${f(y - h)}L${f(x + w + d)} ${f(y - h - d * .6)}V${f(y - d * .6)}Z"/><rect class="land-front" x="${f(x)}" y="${f(y - h)}" width="${w}" height="${h}"/>
+  return `<path class="land-side" d="M${f(x + w)} ${f(y)}V${f(y - h)}L${f(x + w + d)} ${f(y - h - d * .6)}V${f(y - d * .6)}Z"/><rect class="land-front" x="${f(x)}" y="${f(y - h)}" width="${w}" height="${h}"/>
     <path class="land-window" data-lamp d="M${f(x + w / 2 - 2)} ${f(y - h + 18)}V${f(y - h + 12)}a2 2 0 0 1 4 0V${f(y - h + 18)}Z"/>${cone(x, y - h, w + d * .6)}`;
 };
 export function eraGate(x, y, { locked = false } = {}) {
@@ -83,10 +87,9 @@ export function eraGate(x, y, { locked = false } = {}) {
   const leaves = locked ? `<path class="land-side" d="M${f(x - arch)} ${f(y)}V${f(y - body + 18)}Q${f(x)} ${f(y - body + 4)} ${f(x + arch)} ${f(y - body + 18)}V${f(y)}Z"/><rect class="land-front" x="${f(x - .6)}" y="${f(y - body + 8)}" width="1.2" height="${f(body - 8)}"/>` : '';
   const x0 = x - half - CITY.tower;
   const x1 = x + half + CITY.tower;
-  const { drop, reach } = GATE_SHADOW;
-  // Sombra de la puerta en el suelo (la luz viene de arriba a la izquierda, como en todo el mapa) y la del vano sobre el
-  // sendero que pasa por el arco; de noche, la de la luna (más suave y fría, mapa-vivo.css).
-  const shadow = `<path class="gate-shadow" d="M${f(x0 + 2)} ${f(y)}H${f(x1 + d)}L${f(x1 + d + reach)} ${f(y + drop)}H${f(x0 + 2 + reach)}Z"/>`;
+  // Sombra de la puerta en el suelo, la misma que la de las casas y la de la muralla (suave, al pie), y la del vano sobre el
+  // sendero que pasa por el arco.
+  const shadow = shade(x0, x1 + d, y, GATE_SHADE_RY, 0);
   const vault = `<path class="gate-vault" d="M${f(x - arch)} ${f(y)}V${f(y - body + 18)}Q${f(x)} ${f(y - body + 4)} ${f(x + arch)} ${f(y - body + 18)}V${f(y)}Z"/>`;
   // Dos faroles junto al arco (se encienden de noche) y el filo de luna en las aristas de la puerta.
   const lantern = (lx) => `<rect class="land-side" x="${f(lx - .4)}" y="${f(y - body + 8)}" width=".8" height="4"/><rect class="land-window" data-lamp x="${f(lx - 1.6)}" y="${f(y - body + 12)}" width="3.2" height="4.4" rx="1"/>`;
