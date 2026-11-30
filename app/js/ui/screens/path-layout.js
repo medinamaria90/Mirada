@@ -90,7 +90,7 @@ export function bridgeSlots(points, count, banned = []) {
 // Tramo de una época (o rama) con n paradas de juego (pintores, sala, prueba). phase: paradas anteriores (sigue la deriva
 // entre épocas); xIn: x por la que llega el sendero; entry: entrada (con puerta o sin ella, y a qué altura va la primera
 // parada); rivers: ríos que cruza; marks: paradas que abren tramo (`tramos`: su rombo va justo antes, sobre el sendero) y
-// cuántas ramas salen de él (`branches`). Todas las paradas del sendero (medallón, rombos y nodos) quedan a STEP.
+// cuántas ramas salen de él (`branches`); `fromGate`: el sendero empieza en la puerta (ramas: nada debajo). Todas las paradas del sendero (medallón, rombos y nodos) quedan a STEP.
 export function eraLayout(nodeCount, phase = 0, xIn = null, entry = ENTRY, rivers = 0, marks = {}) {
   const tramoAt = marks.tramos || [];
   // Paradas en orden, de abajo arriba: el medallón de la puerta, y por cada pintor su rombo de tramo (si lo abre) y él.
@@ -122,7 +122,7 @@ export function eraLayout(nodeCount, phase = 0, xIn = null, entry = ENTRY, river
     else if (prev.kind === 'tramo') soft.push(g);
   });
   const branchAt = branchSlots(nodeCount, marks.branches || 0, soft, hard);
-  const start = { x: x0, y: h };
+  const start = { x: x0, y: entry.gate && marks.fromGate ? h - GATE_Y : h };
   const bridges = bridgeAt.map((k) => ({ at: k, x: (stops[k].x + stops[k + 1].x) / 2, y: (stops[k].y + stops[k + 1].y) / 2, len: BRIDGE_HALF * 2 }));
   const gate = entry.gate ? { x: x0, y: h - GATE_Y, stop: { x: x0, y: stops[0].y } } : null;
   const way = [{ ...start, v: true, line: true }];
@@ -219,9 +219,12 @@ function backSign(era, side) {
   const x = era.gate.x;
   const edge = side === 'left' ? x - BACK.clear : x + BACK.clear;
   const y = era.h - BACK.foot;
-  const from = { x, y: era.h - BACK.spurUp };
+  const from = { y: era.h - BACK.spurUp };
   const out = side === 'left' ? -BACK.out : MAP_W + BACK.out;
-  const spur = `M${f(from.x)} ${f(from.y + SPUR_DROP)}C${f(from.x)} ${f(from.y + SPUR_DROP - SPUR_RUN)} ${f(from.x + (out - from.x) * SPUR_EASE)} ${f(from.y - 4)} ${f(out)} ${f(from.y - 4)}`;
+  // La vuelta nace en el umbral de la puerta (el camino de la rama empieza en ella: nada de sendero que baje) y sale
+  // hacia el lado por el que queda el camino común.
+  const gy = era.gate.y;
+  const spur = `M${f(x)} ${f(gy)}C${f(x)} ${f(gy + SPUR_RUN)} ${f(x + (out - x) * SPUR_EASE)} ${f(from.y - 4)} ${f(out)} ${f(from.y - 4)}`;
   return { side, edge, y, room: Math.round(side === 'left' ? edge - EDGE : MAP_W - EDGE - edge), spur };
 }
 
@@ -238,7 +241,7 @@ export function branchLayout(index, branch) {
   const groups = new Set(branch.artists.map(eraOf)).size;
   // Cada época, una vez: en su primer pintor (el orden es cronológico y alguna época vuelve a salir más arriba).
   const heads = groups < 2 || branch.kind === 'rama' ? [] : branch.artists.map((id, i) => (branch.artists.findIndex((x) => eraOf(x) === eraOf(id)) === i ? i : -1)).filter((i) => i >= 0);
-  const era = eraLayout(n, 0, MAP_W / 2, ENTRY, RIVERS[branchLand(branch)] || 0, { tramos: heads });
+  const era = eraLayout(n, 0, MAP_W / 2, ENTRY, RIVERS[branchLand(branch)] || 0, { tramos: heads, fromGate: true });
   const sections = heads.map((i) => {
     const id = branch.artists[i];
     return { at: i, movementId: eraOf(id), key: `${branch.id}/${eraOf(id)}`, name: String(index.movement(eraOf(id))?.name || '').split(' y ')[0], sign: tramoSign(era, i) };

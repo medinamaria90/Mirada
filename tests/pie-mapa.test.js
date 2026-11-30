@@ -1,12 +1,12 @@
 // Pie del mapa (30/11, vuelve por tercera vez): bajo la puerta de la primera época no sigue el camino, y el suelo de
-// abajo es el mismo prado que la salida, con su misma luz (no una franja de otro tono hasta la barra de abajo).
+// abajo es el mismo prado que la salida (o que la rama), con su misma luz (no una franja de otro tono hasta la barra de abajo).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildIndex } from '../app/js/engine/catalog.js';
 import { emptyProgress } from '../app/js/engine/progress.js';
 import { renderPathMap, pathLayout } from '../app/js/ui/screens/path-map.js';
-import { START_GATE_Y } from '../app/js/ui/screens/path-layout.js';
+import { START_GATE_Y, branchLayout } from '../app/js/ui/screens/path-layout.js';
 
 const read = (p) => readFileSync(new URL(`../app/${p}`, import.meta.url), 'utf8');
 const real = buildIndex(JSON.parse(read('data/catalog.json')));
@@ -21,6 +21,19 @@ test('el camino empieza en la puerta de la primera época: nada de sendero por d
   const foot = html.match(/<li class="path-foot"[^>]*>([\s\S]*?)<\/li>/);
   assert.ok(foot, 'sin suelo bajo la salida');
   assert.equal(foot[1].trim(), '', 'el suelo bajo la salida lleva sendero u otra cosa pintada');
+});
+
+test('en las ramas, igual: el camino empieza en su puerta y el suelo de abajo es solo prado', () => {
+  assert.ok(real.branches.length > 0);
+  for (const b of real.branches) {
+    const layout = branchLayout(real, b);
+    const low = Math.max(...layout.segs.flatMap((s) => [s.a.y, s.b.y]));
+    assert.ok(low <= layout.gate.y, `rama ${b.id}: el sendero baja hasta y=${low}, por debajo de su puerta (${layout.gate.y})`);
+  }
+  const branch = read('js/ui/screens/branch.js');
+  const foot = branch.match(/<li class="path-foot"[^>]*>([\s\S]*?)<\/li>/);
+  assert.ok(foot, 'la rama no tiene suelo bajo la puerta');
+  assert.equal(foot[1].trim(), '', 'el suelo bajo la puerta de la rama lleva sendero u otra cosa pintada');
 });
 
 test('el suelo bajo la salida es el mismo prado, con la misma luz que la salida', () => {
