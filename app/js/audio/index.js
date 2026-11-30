@@ -14,6 +14,7 @@ import { pieceInfo, allPieces } from './piece-info.js';
 import { PLAYLISTS } from './playlists.js';
 import { listOrder, followingList } from './list-names.js';
 import { isGameNight } from '../state/game-clock.js';
+import { wakeContext } from './context.js';
 
 export { ERAS, SFX_NAMES };
 
@@ -117,20 +118,13 @@ function stopPlaying(fade = 1) {
 }
 
 function unlock() {
+  const c = wakeContext(); // el mismo contexto que el puente pudo crear ya dentro del toque (context.js)
+  if (!c) return false;
   if (!ctx) {
-    const Ctor = globalThis.AudioContext || globalThis.webkitAudioContext;
-    if (!Ctor) return false;
-    try { ctx = new Ctor({ latencyHint: 'playback' }); } catch { ctx = new Ctor(); }
+    ctx = c;
     graph = createGraph(ctx);
     bindVisibility();
   }
-  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-  try { // iOS: un sonido vacío dentro del gesto termina de desbloquear el audio
-    const s = ctx.createBufferSource();
-    s.buffer = ctx.createBuffer(1, 1, 22050);
-    s.connect(ctx.destination);
-    s.start(0);
-  } catch { /* no crítico */ }
   state.unlocked = true;
   applyVolume();
   if (wantMusic) startPlaying();

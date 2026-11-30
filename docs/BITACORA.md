@@ -732,6 +732,18 @@ general en `tests/itinerario.test.js`.
   guía los ofrece otra vez. Abrir el cartel ya no lo da por visto. Lo marcado antes se conserva (sin migración).
 - Ya vistos (desde el mapa), las preguntas siguen siendo opcionales: en la última tarjeta, «Volver al camino» junto a ellas.
 
+### 30/11 · Música: no sonaba en el mapa hasta cambiar de pantalla
+
+- Síntoma (app Android): al abrir, el mapa sin música; sonaba tras ir a Perfil y volver.
+- Causa: el AudioContext lo creaba el motor de audio al llegar (se carga tarde, en reposo o tras el primer toque), ya
+  fuera del gesto; la WebView de Android, que exige un gesto reciente, lo dejaba suspendido, y el oyente del primer toque
+  se quitaba tras ese toque. Lo reanudaba por casualidad el efecto «tap» del botón de Perfil. En Chrome de escritorio
+  y móvil no pasaba (basta con haber tocado la página alguna vez).
+- Arreglo: `app/js/audio/context.js` (pequeño, sin dependencias) crea y reanuda el contexto dentro del mismo toque y el
+  motor lo adopta; cada toque o tecla lo vuelve a intentar mientras no suene (`bindGestureUnlock`), y la música de la
+  pantalla entra ahí mismo. En la app, `MainActivity` permite el audio sin gesto y la música suena al abrir
+  (`startWithoutGesture`). Respeta Ajustes (música apagada: no suena). Segundo plano: como antes, se para y vuelve.
+- Pruebas: `tests/audio-desbloqueo.test.js`; en el emulador, tras el primer toque el contexto queda «running».
 ### Abrir la app lleva al camino (30/11)
 
 - Decisión de María: al volver a entrar (carga nueva, app reabierta, PWA o APK, y también F5) la app abre en el camino,

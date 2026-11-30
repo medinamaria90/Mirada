@@ -8,7 +8,7 @@ import { dayKey, madridDayKey } from './engine/dates.js';
 import { createStore, safeStorage, STORAGE_KEY } from './state/store.js';
 import { reconcileRoster, markRosterSeen } from './engine/roster.js';
 import { parseRoute, go, ROUTES, coldStartToMap } from './ui/router.js';
-import { audio, loadAudioWhenIdle, applyAudioSettings, bindBackgroundPause } from './ui/audio-bridge.js';
+import { audio, loadAudioWhenIdle, applyAudioSettings, bindBackgroundPause, bindGestureUnlock, startWithoutGesture } from './ui/audio-bridge.js';
 import { installArtListeners } from './ui/art.js';
 import { esc, onAction, focusHeading, clearAnnounce } from './ui/dom.js';
 import { toast, replayToast, routeChanged } from './ui/toast.js';
@@ -275,15 +275,10 @@ async function boot() {
     },
   };
 
-  // Desbloqueo del audio en la primera interacción (las políticas del navegador lo exigen).
-  const unlockOnce = () => {
-    audio.unlock();
-    if (store.get().settings.music) audio.startMusic();
-    window.removeEventListener('pointerup', unlockOnce, true);
-    window.removeEventListener('keydown', unlockOnce, true);
-  };
-  window.addEventListener('pointerup', unlockOnce, true);
-  window.addEventListener('keydown', unlockOnce, true);
+  // Desbloqueo del audio con el primer toque (las políticas del navegador lo exigen) y en los siguientes mientras
+  // no suene: la música de la pantalla arranca ahí mismo, sin tener que cambiar de pantalla (audio-bridge.js).
+  const wantsMusic = () => Boolean(store.get().settings.music);
+  bindGestureUnlock(wantsMusic);
 
   const FLOW_ROUTES = new Set(['stage', 'deep', 'sala', 'review', 'srs', 'weekly', 'free', 'recall', 'concepts']);
   let renderToken = 0;
@@ -438,7 +433,8 @@ async function boot() {
       toast(MOVE_TOAST);
     });
   });
-  loadAudioWhenIdle();
+  // En la app Android la música suena al abrir, sin esperar al primer toque (MainActivity permite el audio sin gesto).
+  loadAudioWhenIdle(undefined, isNative() ? () => startWithoutGesture(wantsMusic) : null);
   bindBackgroundPause();
   registerServiceWorker();
   // Contador de visitas propio, sin cookies ni datos personales (stats.js). En reposo, como el audio.
