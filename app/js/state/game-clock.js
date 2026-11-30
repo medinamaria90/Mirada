@@ -15,7 +15,7 @@ function load() {
   try {
     return resumeMinute(JSON.parse(localStorage.getItem(KEY) || 'null'), new Date());
   } catch (err) {
-    console.warn('reloj del juego sin guardar:', err);
+    console.info('reloj del juego sin guardar:', err.message); // sin almacenamiento es un modo admitido: no es un aviso
     return resumeMinute(null, new Date());
   }
 }
@@ -24,7 +24,7 @@ function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify({ min: Math.round(clockMinute() * 1000) / 1000, at: Date.now() }));
   } catch (err) {
-    console.warn('no se pudo guardar el reloj del juego:', err);
+    console.info('no se pudo guardar el reloj del juego:', err.message);
   }
 }
 
