@@ -43,7 +43,7 @@ import { deepRoute, stageRoute } from '../ui/router.js';
 import { forgottenSubject, recallRoute, recallLabel, ARTIST, MOVEMENT } from './recall.js';
 import { pendingLore, stepTarget, loreKey } from './lore.js';
 import { alternate } from './alternate.js';
-import { needsSpacer, spacerLevel } from './pacing.js';
+import { needsSpacer, spacerLevel, recentNewPainter, reviewSpaces } from './pacing.js';
 
 export const REVIEW_ROUTE = 'repaso';
 export const HOME_ROUTE = 'inicio';
@@ -77,13 +77,15 @@ const review = () => ({ kind: 'review', to: REVIEW_ROUTE, label: 'Repasar' });
 // «Profundiza en Rafael: nivel 3» (regla 5 quater y el nivel entre dos pintores nuevos). offer: { artistId, level, key }.
 const deepenStep = (index, offer) => ({ kind: 'deepen', to: deepRoute(offer.artistId, offer.level), label: deepenLabel(shortName(index.artist(offer.artistId)), offer.level), artistId: offer.artistId, offer: offer.key });
 
-// Nunca dos pintores nuevos seguidos (engine/pacing.js): antes, un nivel de un pintor aprendido hace tiempo o «Repasar»; si no
-// hay ninguno, el nuevo (nunca sin guía).
+// Nunca dos pintores nuevos seguidos (engine/pacing.js): antes, un nivel de un pintor aprendido hace tiempo o «Repasar» (si
+// trae otros pintores además del recién jugado); si no hay ninguno, el nuevo (nunca sin guía).
 function paced(progress, index, today, step, { plan = {}, prevKind = null } = {}) {
   if (!needsSpacer(progress, index, step)) return step;
   const level = spacerLevel(progress, index);
   if (level && index.artist(level.artistId)) return deepenStep(index, level);
-  return canReview(() => reviewSession(progress, index, today).works.length, plan, prevKind) ? review() : step;
+  const works = reviewSession(progress, index, today).works;
+  const spaces = reviewSpaces(works.map((id) => index.artwork(id)?.artistId), recentNewPainter(progress));
+  return spaces && canReview(() => works.length, plan, prevKind) ? review() : step;
 }
 
 // La sesión «Repasar a Vermeer» / «Repasar el Barroco» (ui/screens/recall.js).
