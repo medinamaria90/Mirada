@@ -712,3 +712,10 @@ general en `tests/itinerario.test.js`.
 - Prueba en emulador: `.github/workflows/android-emulador.yml` (a mano o al tocar `.github/emulador/`), Android 14, 15
   y 16 en un Pixel 7: instala el APK de la release, recorre bienvenida → mapa → una ronda → un cuadro grande → reinicio
   → caída del proceso de la WebView, y guarda logcat y capturas como artefacto. Falla con cualquier `FATAL EXCEPTION`.
+- **Pie del mapa, otra vez (30/11):** la franja beis bajo la puerta del Renacimiento volvía porque el suelo de abajo
+  (`.path-foot`) solo recibía la luz del día al pintarse: el reloj del juego avanza y la salida se teñía de tarde o de
+  noche mientras el pie seguía con la luz del principio. Ahora `map-life.js` lo vigila como a los demás tramos, y es el
+  mismo prado (sin sendero): el camino empieza en la puerta. El aire para la píldora sigue (`--map-pill-clear`). Prueba en
+  `tests/pie-mapa.test.js`, que no debe volver a romperse.
+- **Paradas sin base desplazada (30/11):** fuera el relieve beis bajo cada parada (una copia del círculo 5 px más abajo,
+  que asomaba torcida sobre el sendero). En su lugar, una sombra suave y centrada (`--node-lift`); al pulsar, se encoge.
