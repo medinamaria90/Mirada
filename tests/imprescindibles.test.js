@@ -230,3 +230,12 @@ test('etiqueta de un imprescindible: el nivel solo se dice si ya se puede jugar'
   assert.equal(essentialStepLabel(real, e, open), `${name} · nivel 2`.length <= 38 ? `${name} · nivel 2` : name);
   assert.equal(essentialStepLabel(real, e), essentialStepLabel(real, e, open), 'sin progreso, como abierto');
 });
+
+test('«Profundiza» nunca propone al pintor de la última ronda si hay otro (tras «Repasar a X», no «Profundiza en X»)', () => {
+  const p = midway();
+  const cand = deepenCandidates(p, real);
+  const id = cand[0].artistId;
+  assert.ok(cand.some((c) => c.artistId !== id), 'hay otros pintores con niveles abiertos');
+  const after = { ...p, recent: [...(p.recent || []), [`artist:${id}`]] };
+  for (let i = 0; i < 200; i += 1) assert.notEqual(pickOffer(after, real, TODAY, { ...deepenState(after), count: i }).artistId, id);
+});
