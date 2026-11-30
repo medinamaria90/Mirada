@@ -1,7 +1,9 @@
 package com.dibulios.sfumato;
 
+import android.app.Activity;
 import android.net.Uri;
 import android.util.Log;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
@@ -43,10 +45,12 @@ final class RemoteImageClient extends BridgeWebViewClient {
     private static final String TMP_PREFIX = "img_"; // File.createTempFile pide al menos 3 caracteres
     private static final String TMP_SUFFIX = ".part";
 
+    private final Bridge bridge;
     private final File dir;
 
     RemoteImageClient(Bridge bridge, File dir) {
         super(bridge);
+        this.bridge = bridge;
         this.dir = dir;
     }
 
@@ -64,6 +68,18 @@ final class RemoteImageClient extends BridgeWebViewClient {
             }
         }
         return super.shouldInterceptRequest(view, request);
+    }
+
+    // Si el sistema tumba el proceso que pinta la WebView (le falta memoria) o este se cae, Android cierra la app entera
+    // salvo que alguien lo atienda: se rehace la pantalla, que vuelve a cargar la app con el progreso guardado.
+    @Override
+    public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+        if (super.onRenderProcessGone(view, detail)) return true;
+        Log.w(TAG, "Se ha caído el proceso de la WebView (fallo: " + detail.didCrash() + "); se rehace la pantalla");
+        Activity activity = bridge.getActivity();
+        if (activity == null || activity.isFinishing()) return false;
+        activity.recreate();
+        return true;
     }
 
     // Se llama fuera del hilo principal (así lo hace el WebView), así que puede esperar a la red.
