@@ -7,7 +7,7 @@ import { compilePiece, validatePiece, parseBar, parseChordCell, varyLoop, barFac
 import { noteToMidi, parseChord, voicing, bassMidi, mulberry32 } from '../app/js/audio/theory.js';
 import { pluckBuffer } from '../app/js/audio/ks.js';
 import { SFX, SFX_NAMES, sfxLength } from '../app/js/audio/sfx.js';
-import { Sequencer } from '../app/js/audio/sequencer.js';
+import { Sequencer, LOOKAHEAD, END_LEAD } from '../app/js/audio/sequencer.js';
 import { INSTRUMENTS, WET, KS } from '../app/js/audio/instruments.js';
 import { STYLES } from '../app/js/audio/styles.js';
 import { variantsOf, piecesOf, pieceKey, splitKey, getPiece, allPieceKeys, BRANCHES, DEFAULT_VARIANT } from '../app/js/audio/variants.js';
@@ -437,6 +437,39 @@ test('secuenciador con onEnd: la pieza suena una vez y avisa al terminar, sin re
   assert.ok(played.length > 0 && played.every((loop) => loop === 0));
   seq.scheduleRange(total * 4, -Infinity);
   assert.equal(ends.length, 1, 'avisa una sola vez');
+});
+
+test('secuenciador: una tarea larga del hilo principal (1 s sin temporizador) no deja huecos en la música', () => {
+  const ctx = { currentTime: 0 };
+  const played = [];
+  const seq = new Sequencer(ctx, 'menu', (ev, when) => played.push(when), { seed: 3 });
+  assert.ok(LOOKAHEAD >= 1.2, 'el margen de música programada por delante es corto');
+  seq.loopStart = 0;
+  seq.prepare(0);
+  seq.tick();
+  // El reloj del audio sigue sonando mientras el hilo principal está ocupado 1 s: todo lo de ese segundo ya estaba programado.
+  const ref = [];
+  const all = new Sequencer({ currentTime: 0 }, 'menu', (ev, when) => ref.push(when), { seed: 3 });
+  all.loopStart = 0;
+  all.prepare(0);
+  all.scheduleRange(1, -Infinity);
+  assert.ok(ref.length > 0);
+  assert.equal(played.filter((w) => w <= 1).length, ref.length, 'tras una tarea larga de 1 s faltan notas: la música se corta');
+});
+
+test('secuenciador con onEnd: el relevo llega justo antes del final, no con todo el margen por delante', () => {
+  const ctx = { currentTime: 0 };
+  const ends = [];
+  const seq = new Sequencer(ctx, 'menu/umbral', () => {}, { seed: 2, onEnd: (t) => ends.push(t) });
+  seq.loopStart = 0;
+  seq.prepare(0);
+  const total = seq.map.total;
+  ctx.currentTime = total - LOOKAHEAD + 0.1;
+  seq.tick();
+  assert.equal(ends.length, 0, 'el relevo corta el final de la pieza');
+  ctx.currentTime = total - END_LEAD;
+  seq.tick();
+  assert.equal(ends.length, 1);
 });
 
 test('cuerda pulsada sin brillo metálico: casi toda la energía por debajo de 2 kHz (espectro medido)', () => {

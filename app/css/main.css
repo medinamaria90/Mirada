@@ -224,7 +224,8 @@ html:has(.path-map) { scroll-padding-top: calc(var(--topbar-h) + 16px); scroll-p
 .path-museum-art, .path-start-art { z-index: 0; }
 /* La puerta de salida está tan abajo que la punta de sus torres asoma por encima de su tramo: que no se corte. */
 .path-start-art { overflow: visible; }
-.path-start-art.is-front, .path-movers.is-front, .path-gate { z-index: 2; }
+.path-start-art.is-front, .path-museum-art.is-front, .path-movers.is-front, .path-gate { z-index: 2; }
+.path-museum-art .tint { fill: var(--lit-tint, var(--era-tint)); }   /* la loma del museo: el mismo prado, con su luz */
 .path-movers .path-bit { position: absolute; display: block; overflow: visible; }
 .trail-shade, .trail-rim, .trail-edge, .trail-fill, .trail-grain, .spur-edge, .spur-fill { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 /* Trazado estirado (letra grande): el trazo conserva su grosor. */

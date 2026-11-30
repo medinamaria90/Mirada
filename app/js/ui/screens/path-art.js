@@ -39,21 +39,29 @@ const START_GATE = { x: START_GATE_X, y: GATE.y };
 export const startPlace = () => eraPlace(START_GATE.x, START_GATE.y).box;
 export const startArt = () => ({ back: START_BACK, front: eraGate(START_GATE.x, START_GATE.y) });
 
-// «Tu museo»: cúpula y columnas; sus ventanas se encienden de noche.
+// «Tu museo»: cúpula y columnas; sus ventanas se encienden de noche. Va en lo alto de una loma del mismo prado que la
+// última época (clase tint: el color y la luz del suelo), con la colina lejana detrás como horizonte; delante del
+// sendero (front), la escalinata de la puerta, donde muere el camino.
+const MUSEUM_STEPS = [{ x: 179, w: 32, y: 95 }, { x: 175, w: 40, y: 99 }, { x: 171, w: 48, y: 103 }];
+const MUSEUM_STEP_H = 4;
+const MUSEUM_TREAD_H = 1.5;
 export function museumArt() {
-  return `<path class="land-far" d="M-10 92V62C60 40 130 66 200 48C270 32 330 62 400 44V92Z"/>
-      <path class="land-front" d="M-10 92V78C90 62 150 86 240 70C310 58 350 82 400 70V92Z"/>
+  const back = `<path class="land-far" d="M-10 92V62C60 40 130 66 200 48C270 32 330 62 400 44V92Z"/>
+      <path class="tint" d="M-10 96V78C90 62 150 86 240 70C310 58 350 82 400 70V96Z"/>
       <ellipse class="land-shade" cx="197" cy="100" rx="60" ry="8"/>
       <rect class="land-front" x="146" y="66" width="98" height="30"/>
       <rect class="land-side" x="232" y="66" width="12" height="30"/>
       <path class="land-top" d="M140 66H250L256 60H146Z"/>
       ${[158, 180, 202, 224].map((x) => `<rect class="land-window" data-lamp x="${x}" y="72" width="8" height="24" rx="1"/>`).join('')}
+      <path class="land-side" d="M190 96V85a5 5 0 0 1 10 0V96Z"/>
       <path class="land-side" d="M171 66C171 38 219 38 219 66Z"/>
       <path class="land-front" d="M171 66C171 38 209 38 207 66Z"/>
       <rect class="land-front" x="192" y="34" width="6" height="9"/><path class="land-side" d="M191 34L195 26L199 34Z"/>
       <rect class="land-front" x="128" y="62" width="6" height="34"/><rect class="land-side" x="126" y="60" width="10" height="3"/>
       <rect class="land-front" x="256" y="62" width="6" height="34"/><rect class="land-side" x="254" y="60" width="10" height="3"/>
       ${cypress(108, 98, 50, 8)}${cypress(284, 98, 46, 8)}${flowers(150, 108)}${flowers(244, 110)}`;
+  const front = MUSEUM_STEPS.map(({ x, w, y }) => `<rect class="land-front" x="${x}" y="${y}" width="${w}" height="${MUSEUM_STEP_H}"/><rect class="land-top" x="${x}" y="${y}" width="${w}" height="${MUSEUM_TREAD_H}"/>`).join('');
+  return { back, front };
 }
 
 // Puerta de ciudad al entrar en cada época (la época es un lugar, docs/eval/plan-camino-r5.md): dos torreones de tejado
