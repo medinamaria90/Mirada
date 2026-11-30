@@ -66,6 +66,23 @@ Documento para el agente que continúa el proyecto en Claude Code. Las reglas pe
 - **Dirección antigua:** sfumato-arte.onrender.com redirige sola al dominio nuevo llevándose el progreso
   (`app/js/state/mudanza.js`).
 
+## 1 ter. App Android (desde el 30/11)
+
+- **Qué:** app Android real con Capacitor en `movil/` (appId `com.dibulios.sfumato`), con el código, los datos, las
+  letras y el atlas dentro del APK; las imágenes grandes se bajan de la web al verlas y quedan en el móvil. Motivo
+  (María, 30/11): en el intento anterior Google rechazó la prueba cerrada porque no contaba la actividad de los
+  testers, medida como uso web. Sin nube en esta fase.
+- **APK de prueba:** https://github.com/medinamaria90/Mirada/releases/download/android-debug/sfumato-debug.apk (~23 MB),
+  se rehace en cada push a `main` que toque `app/` o `movil/`. Clave de depuración fija en el repo: cada APK instala
+  encima sin perder el progreso.
+- **Toques nativos** (`app/js/native/`): vibración al acertar y fallar (si «Sonidos» está encendido), recordatorio de la
+  racha en Ajustes (apagado de serie; pide permiso al encenderlo; avisos de 7 días que se rehacen al jugar o abrir la
+  app; sin alarma exacta para no tocar la política de Play), compartir nativo (navigator.share con @capacitor/share),
+  botón «atrás» (cierra la hoja abierta, si no history.back; en la portada, a segundo plano).
+- **Play:** AAB firmado a mano o con etiqueta `android-v*` en la release `android-release`; pasos en `docs/PLAY.md`.
+- **Sin probar aún en un móvil real**: lo comprobado es la construcción, el APK (permisos, versión) y el JS nativo en
+  Chrome con un Capacitor simulado. Lo primero que hay que mirar con María: imágenes sin conexión, avisos y «atrás».
+
 ## 2. Estado de calidad
 
 - `node --test tests/` en verde (más las pruebas nuevas de v8). Humo e2e en verde; el e2e completo

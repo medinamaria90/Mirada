@@ -679,3 +679,20 @@ general en `tests/itinerario.test.js`.
 - `ui/keep-storage.js`: `navigator.storage.persist()` en cuanto hay progreso y, entre pestañas, la más avanzada manda
   (evento `storage`). La nube ya no sube forzado un XP que baja salvo «Borrar progreso».
 - Pruebas: `tests/store-salvaguardas.test.js`, `tests/cuenta.test.js`.
+
+### 30/11 · App Android con Capacitor
+
+- Petición de María: «haz lo de Capacitor». Una app Android de verdad (no TWA) para Google Play, con el mismo código.
+- `movil/`: Capacitor 8.6 (`webDir: "../app"`, sin paso de build), plugins oficiales app, haptics,
+  local-notifications, share, filesystem y splash-screen. Iconos y arranque con la marca (el arco de `favicon.svg`,
+  vectorial). Sin permiso de alarma exacta.
+- Imágenes: el atlas va dentro (~17 MB); las grandes, no: `RemoteImageClient.java` intercepta `/img/(hd/)?w*.jpg`, las
+  baja de sfumato.dibulios.com a la caché del móvil (renueva las de más de 30 días si hay red) y sin red sirve la
+  copia. APK de prueba: ~23 MB.
+- Código único con `isNative()` (`app/js/native/`): sin service worker ni nube en la app, enlaces compartidos con la
+  dirección pública, vibración con los efectos, recordatorio de la racha (`settings.reminder`/`reminderTime`, sin
+  versión nueva del estado), compartir nativo y botón «atrás».
+- CI `.github/workflows/android.yml`: APK de prueba en la release `android-debug`; AAB firmado en `android-release`
+  (a mano o con etiqueta `android-v*`). Guía de Play en `docs/PLAY.md`.
+- Pruebas: `tests/app-android.test.js`.
+

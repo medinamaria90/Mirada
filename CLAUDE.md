@@ -33,6 +33,24 @@ empezar: tiene el estado, las decisiones tomadas y la lista de pendientes en ord
 - Pruebas justas: `node --test tests/` antes de publicar; el e2e completo solo cuando el cambio lo
   pida. María hace las pruebas de estrés a mano.
 
+## App Android
+
+- `movil/`: proyecto de Capacitor (appId `com.dibulios.sfumato`, «Sfumato»). Empaqueta `app/` tal cual (`webDir:
+  "../app"`, sin paso de build web) con el atlas de miniaturas; las imágenes grandes (`img/w*.jpg`, `img/hd/`) no
+  entran: `RemoteImageClient.java` las pide a https://sfumato.dibulios.com/img/… y las guarda en la caché del móvil.
+  APK de prueba ~23 MB. Decisión de María, 30/11 (Google no contó la actividad de los testers de una web envuelta).
+- Un solo código: `app/js/native/` (`isNative()` en `bridge.js`). En la web no cambia nada; en la app no hay service
+  worker ni nube, los enlaces compartidos llevan la dirección pública y hay vibración al acertar y fallar (con
+  «Sonidos»), recordatorio de la racha (Ajustes, opcional, pide permiso al encenderlo), hoja de compartir nativa y
+  botón «atrás» como el del navegador. Plugins oficiales sin @capacitor/core en la web: se llaman con el puente que
+  Capacitor inyecta (`Capacitor.nativePromise`). Un plugin nuevo va en `movil/package.json` y luego `npx cap sync`.
+- CI (`.github/workflows/android.yml`): en cada push a `main` que toque `app/` o `movil/`, APK en la release fija
+  `android-debug` (https://github.com/medinamaria90/Mirada/releases/download/android-debug/sfumato-debug.apk); a mano o
+  con etiqueta `android-v*`, AAB firmado en `android-release`. Firma, pasos de Play Console y prueba cerrada:
+  `docs/PLAY.md`. Las claves de firma solo en secretos de GitHub, nunca en el repo.
+- En local: `cd movil && npm ci && npx cap sync android && cd android && ./gradlew assembleDebug` (JDK 21 y SDK de
+  Android 36; el atlas, en `app/img/s/`).
+
 ## Puerta de calidad (obligatoria para toda pantalla o mejora)
 
 Planificador → generador → **evaluador independiente nuevo** que puntúa de 0 a 10 ocho criterios:
@@ -124,6 +142,7 @@ variables `MIRADA_PLAYWRIGHT` (carpeta del paquete) y `MIRADA_CHROME` (ejecutabl
 ## Estructura
 
 - `app/` — la app estática que se publica (index.html, css, js, data, img, fonts).
+- `movil/` — la app Android con Capacitor (ver «App Android»); `docs/PLAY.md`, la guía de Google Play.
 - `worker/` — Worker de Cloudflare del contador de visitas (`/api/ping`, `/api/stats`, sin clave) sobre D1; se sube
   con el conector de Cloudflare (SPEC §6 bis).
 - `tests/`, `tools/` — pruebas y herramientas (catálogo, atlas de miniaturas, e2e).
