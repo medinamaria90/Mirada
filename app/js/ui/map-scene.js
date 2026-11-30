@@ -81,7 +81,9 @@ function fixedOf(li, svg) {
     const b = g.getBBox();
     return { x: b.x + b.width / 2, y: b.y + Math.min(3, b.height * 0.12), h: b.height };
   }).filter((t) => t.h >= BIG_TREE);
-  const fixed = { trailPath, rivers, lakes, trail, bridges, trees, free: pairs(svg.dataset.free).map(([x, y]) => ({ x, y })) };
+  // sky: alturas por donde el globo del Rococó cruza sin pasar sobre paradas ni carteles (tools/mapa_rococo.py).
+  const sky = svg.dataset.sky ? nums(svg.dataset.sky) : [];
+  const fixed = { trailPath, rivers, lakes, trail, bridges, trees, sky, free: pairs(svg.dataset.free).map(([x, y]) => ({ x, y })) };
   fixedParts.set(svg, fixed);
   return fixed;
 }
@@ -99,9 +101,9 @@ export function sceneOf(li) {
     bottom: Math.min(vb.height, (window.innerHeight - VIEW_PAD_PX - box.top) / sy),
   };
   const inView = (y, pad = 0) => y >= view.top + pad && y <= view.bottom - pad;
-  const { rivers, lakes, bridges, trees, trail, free } = fixedOf(li, svg);
+  const { rivers, lakes, bridges, trees, trail, free, sky } = fixedOf(li, svg);
   return {
-    li, svg, box, sx, sy, w: vb.width, h: vb.height, view, inView, rivers, lakes, bridges, trees, trail, free,
+    li, svg, box, sx, sy, w: vb.width, h: vb.height, view, inView, rivers, lakes, bridges, trees, trail, free, sky,
     // De unidades del SVG a píxeles del tramo.
     px: (x, y) => [x * sx, y * sy],
   };

@@ -65,6 +65,7 @@
   --lit-trail-done: color-mix(in oklab, color-mix(in oklab, var(--map-trail-done), var(--map-night) var(--night-pct-soft)), var(--map-glow) var(--dusk-pct));
 }
 .path-era, .path-start, .path-museum, .path-foot { --lit-tint: color-mix(in oklab, color-mix(in oklab, var(--era-tint), var(--map-night) var(--night-pct)), var(--map-glow) var(--dusk-pct)); background: var(--lit-tint); }
+.path-museum { background: linear-gradient(to bottom, transparent, var(--lit-tint) var(--map-museum-fade)); }
 .path-era { --lit-prev: color-mix(in oklab, color-mix(in oklab, var(--era-prev), var(--map-night) var(--night-pct)), var(--map-glow) var(--dusk-pct)); }
 .path-era::before { background: linear-gradient(to top, var(--lit-prev), transparent); }
 /* Frontera de la época (mapa-carteles.css): bajo el seto de su puerta sigue el suelo de la anterior, que se corta en él. */
@@ -169,10 +170,9 @@
 .land-water-2 { fill: var(--lit-water-2); }
 .land-bloom { fill: var(--lit-bloom); }
 .land-gold { fill: var(--lit-gold-2); }
-/* Puerta de ciudad de noche: sombra de luna (más suave y fría), piedra con algo más de valor y filo de luna en las
+/* Puerta de ciudad de noche: el vano del arco en sombra de luna, piedra con algo más de valor y filo de luna en las
    aristas, para que destaque sin competir con los cuadros. */
-.gate-shadow, .gate-vault { fill: color-mix(in oklab, var(--map-shade), var(--map-night) calc(var(--day-night, 0) * 70%)); }
-.gate-shadow { opacity: calc(1 - var(--day-night, 0) * .35); }
+.gate-vault { fill: color-mix(in oklab, var(--map-shade), var(--map-night) calc(var(--day-night, 0) * 70%)); }
 .gate-moon { opacity: calc(var(--day-night, 0) * var(--gate-moon-o)); }
 /* Faroles y ventanas de la puerta de la época: encendidos de noche. */
 .path-gate [data-lamp] { fill: color-mix(in oklab, var(--lit-window), var(--map-gold-2) calc(var(--day-night, 0) * 100%)); }

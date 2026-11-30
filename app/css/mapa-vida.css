@@ -6,6 +6,8 @@
 .path-map {
   --map-walker-w: 4.4%;
   --map-boat-w: 3.6%;
+  --map-balloon-w: 3.4%;
+  --map-balloon-rope: .5;
   --map-swimmer-w: 3.4%;
   --map-bird-w: 2.6%;
   --map-butterfly-w: 2.2%;
@@ -43,6 +45,12 @@
 
 /* Barcas: velero y barquita de remos, de lado, que se mecen en el agua. */
 .map-boat, .map-rowboat { width: var(--map-boat-w); }
+/* El globo del Rococó (map-critters.js: balloon). */
+.map-balloon { width: var(--map-balloon-w); }
+.map-critter .balloon-env { fill: var(--lit-bloom); }
+.map-critter .balloon-band { fill: var(--lit-gold); }
+.map-critter .balloon-rope { fill: none; stroke: var(--lit-stone-side); stroke-width: var(--map-balloon-rope); }
+.map-critter .balloon-basket { fill: var(--lit-stone-side); }
 .map-boat .boat-rock, .map-rowboat .boat-rock { transform-box: fill-box; transform-origin: 50% 100%; }
 .path-map.is-alive .map-boat .boat-rock, .path-map.is-alive .map-rowboat .boat-rock { animation: map-rock var(--map-rock) ease-in-out infinite alternate; }
 @keyframes map-rock { from { transform: rotate(calc(-1 * var(--map-rock-tilt))); } to { transform: rotate(var(--map-rock-tilt)); } }

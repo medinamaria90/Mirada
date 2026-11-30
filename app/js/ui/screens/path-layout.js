@@ -55,7 +55,7 @@ const SPUR_EASE = 0.38;              // cuánto se alarga la curva al llegar al 
 export const START_PLAZA = { x: MAP_W / 2, y: 118 };
 export const START_ARCH = { x: START_GATE_X, y: 66 };
 export const MUSEUM_H = 280;
-export const MUSEUM_DOOR = { x: MAP_W / 2, y: 112 };
+export const MUSEUM_DOOR = { x: MAP_W / 2, y: 108 };   // al pie de la escalinata (path-art.js), que tapa el final del sendero
 
 const sideOf = (x) => (x < MAP_W / 2 ? 'left' : 'right');
 const other = (side) => (side === 'left' ? 'right' : 'left');

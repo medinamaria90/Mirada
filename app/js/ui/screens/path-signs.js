@@ -84,14 +84,16 @@ export function startBlock(start, tint, archHtml = '') {
 
 // «Tu museo»: la meta, arriba del todo. Cúpula y columnas en el estilo limpio del paisaje; la placa va debajo
 // del edificio (no lo tapa). Con todo dominado, la placa lo celebra (sello de oro) y lleva a la Colección.
-export function museumBlock(museum, n, done = false) {
-  const building = `<svg class="path-museum-art" viewBox="0 0 390 ${museum.h}" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true" focusable="false">${museumArt()}</svg>`;
+// tint: el prado de la última época, que sigue sin corte hasta el museo (sin él, el fondo quedaba vacío).
+export function museumBlock(museum, n, done = false, tint = 'transparent') {
+  const art = (cls, body) => `<svg class="${cls}" viewBox="0 0 ${MAP_W} ${museum.h}" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true" focusable="false">${body}</svg>`;
+  const { back, front } = museumArt();
   const epochs = n === 1 ? 'Una época' : `${n} épocas`;
   const plate = done
     ? `<button type="button" class="sign-plate is-done path-museum-head" data-action="collection" aria-label="Museo completo: ${epochs}, todas terminadas. Ver tu colección"><span class="sign-seal" aria-hidden="true">${icons.laurel(16)}</span><span class="sign-name">Museo completo</span><span class="sign-meta"><span>${epochs} · Ver tu colección</span></span><span class="sign-more" aria-hidden="true">${icons.next(14)}</span></button>`
     : `<p class="sign-plate is-static path-museum-head"><span class="sign-name">Tu museo</span><span class="sign-meta"><span>${epochs}, todos los pintores</span></span></p>`;
-  return `<li class="path-museum${done ? ' is-done' : ''}" style="aspect-ratio:${MAP_W}/calc(${museum.h} * var(--k, 1))">
-    ${building}${trailSvg(museum.h, museum.trail, [], done ? museum.trail : '')}
+  return `<li class="path-museum${done ? ' is-done' : ''}" style="--era-tint:${tint};aspect-ratio:${MAP_W}/calc(${museum.h} * var(--k, 1))">
+    ${art('path-museum-art', back)}${trailSvg(museum.h, museum.trail, [], done ? museum.trail : '')}${art('path-museum-art is-front', front)}
     <div ${signBox(museum.sign, museum.h)}>${plate}</div>
   </li>`;
 }

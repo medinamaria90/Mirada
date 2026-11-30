@@ -70,13 +70,14 @@ export function renderPathMap(ctx, { lazy = false } = {}) {
     ? eraBlock(ctx, era, layout.eras[i - 1], keys)
     : `<li class="path-era is-pending" data-era="${esc(era.id)}" style="--era-tint:var(--map-tint-${esc(era.id)});aspect-ratio:${MAP_W}/calc(${era.h} * var(--k, 1))"></li>`)).join('');
   const firstTint = layout.eras.length ? `var(--map-tint-${esc(layout.eras[0].id)})` : 'transparent';
+  const lastTint = layout.eras.length ? `var(--map-tint-${esc(layout.eras[layout.eras.length - 1].id)})` : 'transparent';
   // «Museo completo»: camino dominado y todos los imprescindibles (engine/essentials.js).
   const done = isPathMastered(ctx.store.get().progress, index) && !allMissingEssentials(ctx.store.get().progress, index).length;
   // La placa y el medallón de la primera época van en la puerta de la muralla de salida.
   const first = layout.eras[0];
   const firstArch = first && !first.arch
     ? `${archHtml(ctx, first, { ...layout.start.arch, ...startPlace() }, layout.start.h)}${medallion(ctx, first, layout.start.stop, layout.start.h, keys, 'div')}` : '';
-  return `${startBlock(layout.start, firstTint, firstArch)}${html}${museumBlock(layout.museum, index.visibleMovements.length, done)}`;
+  return `${startBlock(layout.start, firstTint, firstArch)}${html}${museumBlock(layout.museum, index.visibleMovements.length, done, lastTint)}`;
 }
 
 // Rellena las épocas pendientes, la más cercana a la actual primero, una por tarea. Devuelve cómo pararlo.

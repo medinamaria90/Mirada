@@ -7,6 +7,7 @@
 
 import { addStars } from './map-sky.js';
 import { MAP_W } from './screens/path-layout.js';
+import { lampCovers, LAMP_REACH } from './lamp-cover.js';
 
 const LANDSCAPE_MARGIN = '240px 0px';   // se pide el paisaje al acercarse a este margen
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -30,12 +31,47 @@ function lampSvg(viewBox, cls, lamps) {
   sky.setAttribute('viewBox', viewBox);
   sky.setAttribute('preserveAspectRatio', 'none');
   sky.setAttribute('focusable', 'false');
-  sky.append(...lamps);
+  sky.append(...lamps.flatMap(({ lamp, mask }) => (mask ? [mask, lamp] : [lamp])));
   return sky;
 }
+
+// Cada luz, tapada por lo que tiene delante en el paisaje (lamp-cover.js): una máscara con la silueta de lo de delante
+// (en negro, el color por defecto de un trazo sin clase) recortada a la luz. Las sombras translúcidas, la niebla y las
+// demás luces no tapan.
+const SHAPES = 'path, rect, circle, ellipse, polygon';
+const CLEAR = '[data-lamp], .k-shade, .land-shade, .gate-vault, .tint, [opacity], [fill="none"]';
+let maskId = 0;
+function coverLamps(svg, lamps) {
+  const shapes = Array.from(svg.querySelectorAll(SHAPES));
+  const covers = lampCovers(shapes.map((el) => {
+    const { x, y, width: w, height: h } = el.getBBox();
+    return { box: { x, y, w, h }, lamp: el.hasAttribute('data-lamp'), clear: el.matches(CLEAR) };
+  }));
+  const masks = new Map();
+  for (const [i, over] of covers) {
+    const b = shapes[i].getBBox();
+    const mask = document.createElementNS(SVG_NS, 'mask');
+    mask.setAttribute('id', `lamp-mask-${++maskId}`);
+    mask.setAttribute('maskUnits', 'userSpaceOnUse');
+    const area = [b.x - LAMP_REACH, b.y - LAMP_REACH, b.width + 2 * LAMP_REACH, b.height + 2 * LAMP_REACH];
+    ['x', 'y', 'width', 'height'].forEach((k, n) => mask.setAttribute(k, area[n]));
+    const light = document.createElementNS(SVG_NS, 'rect');
+    ['x', 'y', 'width', 'height'].forEach((k, n) => light.setAttribute(k, area[n]));
+    light.setAttribute('fill', 'white');
+    mask.append(light, ...over.map((j) => {
+      const shape = shapes[j].cloneNode(false);
+      [...shape.attributes].filter((a) => a.name === 'class' || a.name.startsWith('data-')).forEach((a) => shape.removeAttribute(a.name));
+      return shape;
+    }));
+    masks.set(shapes[i], mask);
+  }
+  return lamps.map((lamp) => masks.get(lamp) || null);
+}
+
 export function addLamps(svg, before = null) {
   const sources = Array.from(svg.querySelectorAll('[data-lamp]'));
   if (!sources.length || svg.nextElementSibling?.classList.contains('path-lamps')) return null;
+  const masks = coverLamps(svg, sources);
   const layer = document.createElement('div');
   layer.className = `path-lamps${svg.classList.contains('is-front') ? ' is-front' : ''}`;
   layer.setAttribute('aria-hidden', 'true');
@@ -45,9 +81,11 @@ export function addLamps(svg, before = null) {
     const lamp = src.cloneNode(false);
     lamp.removeAttribute('data-lamp');
     lamp.setAttribute('class', 'lamp');
+    const mask = masks[i];
+    if (mask) lamp.setAttribute('mask', `url(#${mask.id})`);
     const group = groups[i % LAMP_GROUPS];
-    if (i % FLICKER_EVERY === FLICKER_EVERY - 1) group.flicker[(i / FLICKER_EVERY | 0) % FLICKER_PHASES].push(lamp);
-    else group.steady.push(lamp);
+    if (i % FLICKER_EVERY === FLICKER_EVERY - 1) group.flicker[(i / FLICKER_EVERY | 0) % FLICKER_PHASES].push({ lamp, mask });
+    else group.steady.push({ lamp, mask });
   });
   groups.forEach((group, g) => {
     if (!group.steady.length && !group.flicker.some((f) => f.length)) return;
@@ -99,32 +137,50 @@ export function liftMovers(svg, { front = false } = {}) {
   return box;
 }
 
+// Meter un paisaje es caro (unos 1.700 elementos que estilar y maquetar): se hace en tandas, cada una en su tarea, para
+// que el hilo principal respire entre ellas (el desplazamiento y el reloj de la música no esperan a todo de golpe).
+// Las capas de luces, piezas móviles y estrellas esperan a que el navegador haya pintado el paisaje: así getBBox ya
+// encuentra la maqueta hecha en vez de forzarla dentro de la misma tarea.
+const nextTask = () => new Promise((done) => { setTimeout(done, 0); });
+const afterPaint = () => new Promise((done) => { requestAnimationFrame(() => setTimeout(done, 0)); });
+
+function parseLandscape(text, url) {
+  const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+  const src = doc.documentElement;
+  if (src.nodeName !== 'svg') throw new Error(`${url}: no es un SVG`);
+  src.querySelectorAll('style, script').forEach((n) => n.remove());
+  const svg = document.importNode(src, true);
+  svg.setAttribute('class', 'path-land');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  svg.setAttribute('width', '100%');
+  svg.setAttribute('height', '100%');
+  prepareSway(svg);
+  return svg;
+}
+
 async function inlineLandscape(img) {
   const url = img.dataset.src;
   delete img.dataset.src;
   try {
     const res = await fetch(url);
     if (!res.ok) throw new Error(`${url}: ${res.status}`);
-    const doc = new DOMParser().parseFromString(await res.text(), 'image/svg+xml');
-    const src = doc.documentElement;
-    if (src.nodeName !== 'svg') throw new Error(`${url}: no es un SVG`);
-    src.querySelectorAll('style, script').forEach((n) => n.remove());
-    const svg = document.importNode(src, true);
-    svg.setAttribute('class', 'path-land');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
-    svg.setAttribute('width', '100%');
-    svg.setAttribute('height', '100%');
-    prepareSway(svg);
+    const svg = parseLandscape(await res.text(), url);
+    await nextTask();
     if (!img.isConnected) return;
     img.replaceWith(svg);
-    addLamps(svg, svg.parentNode.querySelector('.stages'));
+    await afterPaint();
+    if (!svg.isConnected) return;
     liftMovers(svg);
-    addStars(svg);
+    await nextTask();
+    if (!svg.isConnected) return;
+    addLamps(svg, svg.parentNode.querySelector('.stages'));
+    await nextTask();
+    if (svg.isConnected) addStars(svg);
   } catch (err) {
     // Sin red o con un archivo raro: el paisaje quieto, como imagen (con su propio tema).
     console.warn(err);
-    img.src = url;
+    if (img.isConnected) img.src = url;
   }
 }
 

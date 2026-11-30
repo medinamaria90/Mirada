@@ -39,6 +39,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mapa as M  # noqa: E402
 import mapa_agua as A  # noqa: E402
 import mapa_ramas as R  # noqa: E402  (paisajes de rama y sus piezas: olivos, iglesia de aguja, casa blanca)
+import mapa_margen as MG  # noqa: E402  (casas y edificios dentro del margen seguro)
+import mapa_piezas as PZ  # noqa: E402  (castillo y faro en su peñasco, ruina, farola)
+import mapa_rococo as RC  # noqa: E402  (jardín a la francesa, templete, columpio, pabellón chinesco y el cielo del globo)
+
+PZ.registrar(M)
+deco_rococo, cielo_globo = RC.registrar(sys.modules[__name__], M)
 
 OUT = os.path.join(ROOT, 'app', 'img', 'mapa')
 MAX_KB = 64   # en la página va comprimido (~10 KB el mayor)
@@ -136,6 +142,8 @@ def _libre(nombre):
 
     def envuelta(*a, **k):
         x, y = a[0], a[1]
+        if _corriendo['n']:
+            return pieza(*a, **k)   # parte de otro edificio: va con él
         if _bajo_rotulo(x, y):
             hueco = _hueco_hito(nombre, x, y) if nombre in HITOS else None
             if hueco is None:
@@ -157,14 +165,16 @@ ORILLA = 3           # aire entre la orilla y el edificio que se corre
 ALTO_EDIFICIO = {
     'caja': lambda a: a[3] + a[4] * .5, 'casa': lambda a: a[3] + a[2] * .6 + a[4] * .5, 'casa_larga': lambda a: a[3] + a[2] * .4 + a[4] * .5,
     'arcada': lambda a: a[3] + a[4] * .5, 'torre': lambda a: a[3] + a[2] * 1.6, 'molino': lambda a: (a[3] if len(a) > 3 else 30) + 22,
+    'cafe': lambda a: (a[3] if len(a) > 3 else 30) + 9,
 }
+_corriendo = {'n': 0}   # edificios a medio pintar: uno que pinta otro (el café, su caja) se corre y se quita entero
 
 
 def _fuera_del_agua(nombre):
     pieza = getattr(M, nombre)
 
     def envuelta(*a, **k):
-        if len(a) < 2 or (nombre != 'molino' and len(a) < 4):
+        if _corriendo['n'] > 1 or len(a) < 2 or (nombre not in ('molino', 'cafe') and len(a) < 4):
             return pieza(*a, **k)
         x, y = a[0], a[1]
         alto = ALTO_EDIFICIO[nombre](a)
@@ -182,7 +192,29 @@ def _fuera_del_agua(nombre):
 for _n in ALTO_EDIFICIO:
     setattr(M, _n, _fuera_del_agua(_n))
 
-for _n in SOBRE_ROTULO:
+
+# Edificios y farolas llevan su marca hasta que el paisaje se pone dentro del margen seguro (tools/mapa_margen.py).
+EDIFICIOS = ['caja', 'casa', 'casa_larga', 'torre', 'cupula', 'arcada', 'muralla', 'molino', 'castillo', 'faro', 'ruina', 'eiffel',
+             'noria', 'sagrada', 'pedrera', 'secesion', 'cafe', 'quiosco', 'obelisco', 'fuente', 'columna', 'escalinata', 'templete', 'pabellon']
+
+
+def _marcada(nombre, marca):
+    pieza = getattr(M, nombre)
+
+    def envuelta(*a, **k):
+        _corriendo['n'] += 1
+        try:
+            y, svg = pieza(*a, **k)
+        finally:
+            _corriendo['n'] -= 1
+        return (y, marca + svg if svg else svg)
+    return envuelta
+
+
+for _n in EDIFICIOS:
+    setattr(M, _n, _marcada(_n, f'{MG.MARCA}{_n}-->'))
+
+for _n in SOBRE_ROTULO + ['faro', 'parterre', 'templete', 'columpio', 'pabellon']:
     setattr(M, _n, _libre(_n))
 
 # ---- mapa vivo: árboles que se mecen, luces y agua -------------------------------------------------------------
@@ -209,7 +241,16 @@ for _n in ARBOLES:
     setattr(M, _n, _mece(_n))
 
 _ventanas = M.ventanas
-M.ventanas = lambda *a, **k: _ventanas(*a, **k).replace(f'fill="{M.LINO}"', f'data-lamp="" fill="{M.LINO}"')
+PUERTA = re.compile(r'(.*)(<path d="[^"]*" fill="' + re.escape(M.T3) + r'"/>)$')
+
+
+def _ventanas_vivas(*a, **k):
+    """Ventanas con data-lamp; la puerta, debajo de ellas (si la pisa una ventana, se ve la ventana, de día y de noche)."""
+    svg = _ventanas(*a, **k).replace(f'fill="{M.LINO}"', f'data-lamp="" fill="{M.LINO}"')
+    return PUERTA.sub(r'\2\1', svg)
+
+
+M.ventanas = _ventanas_vivas
 _farola = M.farola
 
 
@@ -220,6 +261,7 @@ def _farola_viva(*a, **k):
 
 
 M.farola = _farola_viva
+M.farola = _marcada('farola', MG.FAROLA)
 _rio = M.rio
 
 
@@ -262,6 +304,27 @@ def _puente_sendero_vivo(cx, y, largo, ancho=A.PUENTE_ANCHO):
 
 
 M.puente_sendero = _puente_sendero_vivo
+
+
+_barca = M.barca
+BARCA_AGUA = 2   # aire entre el casco y la orilla
+
+
+def _barca_en_agua(x, y, w=18):
+    """Una barca solo se pinta si flota en agua pintada (un lago o un río del tramo que no se haya quitado): si el lago
+    cayó bajo un rótulo, su barca tampoco. data-boat: «x y largo», para comprobarlo en las pruebas."""
+    def flota(a):
+        if a[0] == 'rio':
+            return abs(y - a[1]) < a[2] / 2 - BARCA_AGUA
+        _, cx, cy, rx, ry = a
+        return all(((px - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1 for px in (x + BARCA_AGUA, x + w - BARCA_AGUA))
+    if not any(flota(a) for a in OCUPADO['agua']):
+        return (y, '')
+    orden, svg = _barca(x, y, w)
+    return (orden, f'<g data-boat="{M.f(x)} {M.f(y)} {M.f(w)}">{svg}</g>')
+
+
+M.barca = _barca_en_agua
 
 
 def agua(alto, onda, barcas=()):
@@ -391,7 +454,7 @@ def deco_renacimiento(p, h):
     if len(p) > 2:
         x = lado(p[2])  # loggia y fuente
         out += [M.arcada(x - 30, p[2][1] + 14, 66, 24, 18, 3), M.cipres(x + 46, p[2][1] + 12, 36), M.cipres(x + 54, p[2][1] + 16, 26),
-                M.fuente(x - 2, p[2][1] + 34, 26), M.arbol(x - 46, p[2][1] + 20, 8)]
+                M.fuente(x - 2, p[2][1] + 42, 26), M.arbol(x - 46, p[2][1] + 20, 8)]
     if len(p) > 3:
         x = lado(p[3])  # palacio almenado
         out += [M.torre(x - 12, p[3][1] + 14, 18, 52, 'almenas', win=(1, 3), arco=False), M.casa(x + 14, p[3][1] + 18, 24, 16, 10),
@@ -447,7 +510,7 @@ def deco_barroco(p, h):
     out = []
     x = lado(p[0])     # plaza mayor con soportales y chapiteles, fuente
     out += [M.arcada(x - 34, p[0][1] + 10, 72, 26, 18, 4), M.torre(x - 42, p[0][1] + 10, 14, 48, 'chapitel', ar=22, win=(1, 2), arco=False),
-            M.torre(x + 36, p[0][1] + 10, 14, 48, 'chapitel', ar=22, win=(1, 2), arco=False), M.fuente(x, p[0][1] + 30, 26), M.farola(x - 24, p[0][1] + 32, 12), M.farola(x + 24, p[0][1] + 32, 12)]
+            M.torre(x + 36, p[0][1] + 10, 14, 48, 'chapitel', ar=22, win=(1, 2), arco=False), M.fuente(x, p[0][1] + 40, 26), M.farola(x - 24, p[0][1] + 40, 12), M.farola(x + 24, p[0][1] + 40, 12)]
     x = lado(p[1])     # iglesia de torres gemelas y naranjos
     out += [M.torre(x - 30, p[1][1] + 12, 14, 58, 'cupulin', win=(1, 2)), M.torre(x + 18, p[1][1] + 12, 14, 58, 'cupulin', win=(1, 2)),
             M.casa_larga(x - 15, p[1][1] + 12, 32, 36, 14, win=(1, 1), arco=True, teja=M.T3, teja2=M.T3), M.naranjo(x - 42, p[1][1] + 22), M.naranjo(x + 44, p[1][1] + 20), M.naranjo(x + 2, p[1][1] + 30, 7)]
@@ -482,29 +545,6 @@ def deco_barroco(p, h):
     return out + margenes(p, h, naranjos)
 
 
-def deco_rococo(p, h):
-    out = []
-    x = lado(p[0])     # palacio con escalinata y jardín a la francesa
-    out += [M.casa_larga(x - 40, p[0][1] + 10, 80, 26, 16, win=(5, 1), arco=True, teja=M.PIZARRA, teja2=M.PIZARRA2), M.escalinata(x - 22, p[0][1] + 12, 44),
-            M.cono(x - 48, p[0][1] + 16, 26), M.cono(x + 48, p[0][1] + 16, 26), M.podado(x - 36, p[0][1] + 30, 12, 10), M.podado(x + 24, p[0][1] + 30, 12, 10)]
-    if len(p) > 1:
-        x = lado(p[1])  # estanque con fuente y tilos recortados
-        out += [M.lago(x, p[1][1] + 14, 38, 12), M.fuente(x, p[1][1] + 2, 18), M.podado(x - 48, p[1][1] + 8), M.podado(x + 32, p[1][1] + 8),
-                M.podado(x - 48, p[1][1] + 28), M.podado(x + 32, p[1][1] + 28), M.cono(x - 24, p[1][1] + 34, 18), M.cono(x + 20, p[1][1] + 34, 18)]
-    if len(p) > 2:
-        x = lado(p[2])  # templete neoclásico
-        out += [M.arcada(x - 22, p[2][1] + 12, 44, 28, 14, 1), (p[2][1] + 13, M.R(x - 16, p[2][1] - 22, 32, 6, M.T3)), M.columna(x - 32, p[2][1] + 12, 28),
-                M.columna(x + 32, p[2][1] + 12, 28), M.cono(x - 48, p[2][1] + 14, 24), M.cono(x + 48, p[2][1] + 14, 24)]
-    out += seguidas(p, 3, [
-        lambda x, y, i: [M.casa_larga(x - 24, y + 12, 48, 20, 14, win=(3, 1), arco=True, teja=M.PIZARRA, teja2=M.PIZARRA2), M.cono(x - 38, y + 16, 22), M.cono(x + 38, y + 16, 22)],
-        lambda x, y, i: [M.casa(x - 20, y + 14, 20, 13, 10), M.campos(x - 40, y + 32, 60, 14), M.almiar(x + 20, y + 18, 13), M.arbol(x + 40, y + 8, 8)],
-        lambda x, y, i: [M.columna(x - 14, y + 10, 30), M.columna(x + 14, y + 10, 30), M.cono(x - 36, y + 14, 22), M.podado(x + 30, y + 26, 12, 10)],
-        lambda x, y, i: [M.molino(x - 8, y + 12, 18, 30), M.arbol(x + 26, y + 16, 9), M.arbol(x - 36, y + 20, 7)],
-        lambda x, y, i: [M.lago(x, y + 18, 30, 9), M.fuente(x, y + 8, 16), M.podado(x - 42, y + 16), M.podado(x + 34, y + 16)],
-    ], 'rococo')
-    return out + margenes(p, h, lambda x, y, i: conos(x, y, i) if i % 2 else M.podado(x - 6, y, 12, 10))
-
-
 def deco_romanticismo(p, h):
     out = []
     x = lado(p[0])     # montañas con nieve y niebla
@@ -522,7 +562,7 @@ def deco_romanticismo(p, h):
                 M.niebla(x, p[3][1] + 26, 72, .7), M.abeto(x + 30, p[3][1] + 30, 18)]
     if len(p) > 4:
         x = lado(p[4])  # acantilado con faro
-        out += [M.montana(x, p[4][1] + 16, 90, 40, M.T2, M.T3), M.torre(x - 8, p[4][1] - 22, 10, 28, 'plano', win=(1, 1), arco=False), M.lago(x + 10, p[4][1] + 26, 46, 9),
+        out += [M.faro(x, p[4][1] + 16), M.lago(x + 10, p[4][1] + 26, 46, 9),
                 M.barca(x + 20, p[4][1] + 24, 12), M.abeto(x - 46, p[4][1] + 16, 24)]
     out += seguidas(p, 5, [
         lambda x, y, i: [M.montana(x, y + 14, 80, 50), M.abeto(x - 36, y + 18, 24), M.abeto(x + 36, y + 18, 22)],
@@ -545,7 +585,7 @@ def deco_realismo(p, h):
     if len(p) > 2:
         x = lado(p[2])  # estación y puente de hierro
         out += [M.casa_larga(x - 32, p[2][1] + 10, 60, 22, 14, win=(3, 1), arco=True), (p[2][1] + 9, M.R(x - 40, p[2][1] + 14, 78, 3, M.T3) + M.R(x - 40, p[2][1] + 20, 78, 3, M.T3)),
-                M.torre(x + 22, p[2][1] + 10, 12, 32, 'aguja', ar=12, win=(1, 1), arco=False), M.arbol(x - 46, p[2][1] + 14, 8), M.farola(x - 44, p[2][1] + 28, 12)]
+                M.torre(x + 22, p[2][1] + 10, 12, 32, 'aguja', ar=12, win=(1, 1), arco=False), M.arbol(x - 46, p[2][1] + 14, 8)]
     if len(p) > 3:
         x = lado(p[3])  # aldea con iglesia y campos
         out += [M.campos(x - 40, p[3][1] + 30, 70, 18, surcos=5), M.casa(x - 30, p[3][1] + 14, 22, 14, 10), M.casa(x - 4, p[3][1] + 18, 20, 12, 10),
@@ -580,7 +620,7 @@ def deco_impresionismo(p, h):
                 (p[3][1] + 20, M.E(x - 8, p[3][1] + 18, 4, 1.6, M.VERDE) + M.E(x + 12, p[3][1] + 20, 3.5, 1.4, M.VERDE) + M.E(x + 2, p[3][1] + 23, 4, 1.6, M.VERDE))]
     if len(p) > 4:
         x = lado(p[4])  # ópera y café con toldo
-        out += [M.cafe(x - 26, p[4][1] + 10), M.caja(x + 20, p[4][1] + 10, 30, 26, 14, win=(2, 2), cornisa=True), M.arbol(x - 44, p[4][1] + 14, 9), M.farola(x + 50, p[4][1] + 24, 14)]
+        out += [M.cafe(x - 26, p[4][1] + 10), M.caja(x + 20, p[4][1] + 10, 30, 26, 14, win=(2, 2), cornisa=True), M.arbol(x - 44, p[4][1] + 14, 9)]
     out += seguidas(p, 5, [
         lambda x, y, i: [M.caja(x - 30, y + 12, 60, 24, 16, win=(4, 1), cornisa=True), M.arbol(x + 40, y + 14, 8), M.arbol(x - 40, y + 16, 8)],
         lambda x, y, i: [M.casa(x - 16, y + 14, 22, 14, 10), M.campos(x - 42, y + 32, 62, 14, surcos=5), M.almiar(x + 24, y + 18, 13)],
@@ -597,7 +637,7 @@ def deco_postimpresionismo(p, h):
             M.cipres(x - 40, p[0][1] + 4, 28)]
     if len(p) > 1:
         x = lado(p[1])  # café con terraza, de noche
-        out += [M.cafe(x - 26, p[1][1] + 8, 44, 32), M.farola(x + 32, p[1][1] + 18), M.arbol(x - 42, p[1][1] + 12, 9), M.farola(x - 40, p[1][1] + 28, 12)]
+        out += [M.cafe(x - 26, p[1][1] + 8, 44, 32), M.farola(x + 32, p[1][1] + 18), M.arbol(x - 42, p[1][1] + 12, 9)]
     if len(p) > 2:
         x = lado(p[2])  # pueblo provenzal con campanario
         out += [M.casa(x - 38, p[2][1] + 16, 18, 12, 10), M.casa(x - 16, p[2][1] + 12, 22, 16, 10), M.torre(x + 10, p[2][1] + 12, 12, 38, 'plano', win=(1, 2)),
@@ -624,18 +664,17 @@ def deco_modernismo(p, h):
     out += [M.sagrada(x - 32, p[0][1] + 10), M.palmera(x + 42, p[0][1] + 14, 30), M.palmera(x - 46, p[0][1] + 18, 26), M.farola(x + 10, p[0][1] + 30, 12)]
     if len(p) > 1:
         x = lado(p[1])  # la Pedrera y la Secesión vienesa
-        out += [M.pedrera(x - 30, p[1][1] + 12, 54, 36), M.secesion(x - 46, p[1][1] - 10, 26, 24), M.arbol(x + 40, p[1][1] + 14, 9), M.farola(x - 40, p[1][1] + 26, 14), M.arbol(x + 48, p[1][1] + 26, 7)]
+        out += [M.pedrera(x - 44, p[1][1] + 12, 48, 34), M.secesion(x + 18, p[1][1] + 14, 24, 22), M.arbol(x + 56, p[1][1] + 18, 8)]
     if len(p) > 2:
         x = lado(p[2])  # noria del Prater
-        out += [M.noria(x + 16, p[2][1] + 10, 26), M.secesion(x - 44, p[2][1] + 12), M.arbol(x - 4, p[2][1] + 22, 7), M.farola(x - 20, p[2][1] + 30, 12)]
+        out += [M.noria(x + 26, p[2][1] + 10, 26), M.secesion(x - 44, p[2][1] + 12), M.arbol(x - 2, p[2][1] + 26, 7)]
     if len(p) > 3:
         x = lado(p[3])  # ciudad nueva con cúpula
-        out += [M.torre(x - 22, p[3][1] + 12, 16, 52, 'cupulin', win=(1, 3)), M.caja(x + 2, p[3][1] + 12, 38, 30, 14, win=(3, 2), cornisa=True), M.arbol(x + 50, p[3][1] + 14, 8),
-                M.farola(x - 36, p[3][1] + 28, 14)]
+        out += [M.torre(x - 22, p[3][1] + 12, 16, 52, 'cupulin', win=(1, 3)), M.caja(x + 2, p[3][1] + 12, 38, 30, 14, win=(3, 2), cornisa=True), M.arbol(x + 50, p[3][1] + 14, 8)]
     out += seguidas(p, 4, [
         lambda x, y, i: [M.caja(x - 28, y + 12, 56, 28, 14, win=(4, 2), cornisa=True), M.palmera(x + 40, y + 14, 28), M.arbol(x - 40, y + 16, 8)],
         lambda x, y, i: [M.torre(x - 6, y + 12, 14, 46, 'cupulin', win=(1, 3)), M.casa(x + 14, y + 16, 20, 13, 10), M.arbol(x - 34, y + 18, 8)],
-        lambda x, y, i: [M.arbol(x - 22, y + 14, 10), M.arbol(x + 6, y + 18, 9), M.farola(x + 30, y + 26, 12), M.fuente(x - 4, y + 32, 18)],
+        lambda x, y, i: [M.arbol(x - 34, y + 12, 10), M.arbol(x + 24, y + 14, 9), M.fuente(x - 4, y + 34, 18), M.farola(x + 16, y + 36, 12)],
         lambda x, y, i: [M.casa(x - 20, y + 14, 18, 12, 10), M.casa(x + 2, y + 18, 20, 13, 10), M.palmera(x + 36, y + 12, 26)],
     ], 'modernismo')
     return out + margenes(p, h, lambda x, y, i: M.palmera(x - 4, y, 22) if i % 3 == 0 else arboles(x, y, i))
@@ -843,7 +882,8 @@ def build(era, light, dark):
     deco = era.get('deco', era['id'])
     # Las viñetas de cada parada, entre ella y la siguiente (el hueco sin rótulos), no a su altura: así no las tapa su nombre.
     vinetas = [(x, y - VINETA_SUBE) for x, y in pts]
-    pieces = [tinte(era['h'], CLASS['tint'])] + DECO[deco](vinetas, era['h']) + A.seto(M, W, era.get('gate'))
+    pieces, corridas = MG.dentro([tinte(era['h'], CLASS['tint'])] + DECO[deco](vinetas, era['h']) + A.seto(M, W, era.get('gate')), W)
+    OCUPADO['piezas'] += corridas
     ERRORES.extend(A.comprobar(era, OCUPADO['agua']))
     # Las barcas recorren cada río por su centro: ningún edificio en su banda.
     ERRORES.extend(f'{era["id"]}: {n} en el río de y={b["y"]:.0f} (barcas encima)' for n, x, top, foot in OCUPADO['edificios']
@@ -854,8 +894,10 @@ def build(era, light, dark):
     points = ' '.join(f'{M.f(x)},{M.f(y)}' for x, y in pts)
     free = ' '.join(f'{M.f(x)},{M.f(y)}' for x, y in huecos(era))
     glints = ' '.join(f'{M.f(x)},{M.f(y)}' for x, y in brillos(era))
+    # El globo de Montgolfier cruza el cielo del Rococó (map-critters.js) por franjas sin paradas ni carteles.
+    sky = f' data-sky="{" ".join(str(y) for y in cielo_globo(era))}"' if deco == 'rococo-neoclasicismo' else ''
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {era["h"]}" width="{W}" height="{era["h"]}" preserveAspectRatio="none" data-points="{points}" '
-            f'data-free="{free}" data-glints="{glints}">'
+            f'data-free="{free}" data-glints="{glints}"{sky}>'
             f'{style(light, dark, deco)}{body}</svg>')
 
 
