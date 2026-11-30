@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colores de la marca (los mismos que app/favicon.svg e app/icons/). -->
+<resources>
+    <color name="ic_launcher_background">#F7F3EC</color>
+    <color name="sf_pieza">#E27D66</color>
+</resources>

@@ -15,3 +15,6 @@ app/img/g/
 app/img/m/
 app/img/og/
 app/img/dia/
+
+# App Android: la clave de subida a Google Play nunca entra en el repo (va en los secretos de GitHub)
+*.jks

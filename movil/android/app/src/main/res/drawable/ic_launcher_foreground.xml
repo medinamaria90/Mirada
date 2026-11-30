@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Marca de Sfumato (el arco con su ventana, app/favicon.svg) centrada en la zona segura del icono adaptable. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="25.2" android:translateY="23.4" android:scaleX="1.2" android:scaleY="1.2">
+        <path android:fillColor="@color/sf_pieza" android:fillType="evenOdd" android:pathData="M10 38V23a14 14 0 0 1 28 0v15a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4ZM28.6 30.5a4.6 4.6 0 1 0-9.2 0a4.6 4.6 0 1 0 9.2 0Z" />
+    </group>
+</vector>
