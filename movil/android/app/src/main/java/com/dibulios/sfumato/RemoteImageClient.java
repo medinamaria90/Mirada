@@ -40,6 +40,8 @@ final class RemoteImageClient extends BridgeWebViewClient {
     private static final int CONNECT_TIMEOUT_MS = 10000;
     private static final int READ_TIMEOUT_MS = 30000;
     private static final int BUFFER = 64 * 1024;
+    private static final String TMP_PREFIX = "img_"; // File.createTempFile pide al menos 3 caracteres
+    private static final String TMP_SUFFIX = ".part";
 
     private final File dir;
 
@@ -53,7 +55,13 @@ final class RemoteImageClient extends BridgeWebViewClient {
         Uri url = request.getUrl();
         String path = url.getPath();
         if (LOCAL_HOST.equals(url.getHost()) && "GET".equals(request.getMethod()) && path != null && IMAGE_PATH.matcher(path).matches()) {
-            return serve(path);
+            // Un fallo con una imagen nunca puede cerrar la app: se anota y la WebView sigue con la petición por su cuenta.
+            try {
+                return serve(path);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "No se pudo servir " + path, e);
+                return null;
+            }
         }
         return super.shouldInterceptRequest(view, request);
     }
@@ -83,7 +91,7 @@ final class RemoteImageClient extends BridgeWebViewClient {
             conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
             conn.setReadTimeout(READ_TIMEOUT_MS);
             if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) return false;
-            tmp = File.createTempFile("dl", ".part", dir);
+            tmp = File.createTempFile(TMP_PREFIX, TMP_SUFFIX, dir);
             try (InputStream in = conn.getInputStream(); OutputStream out = new FileOutputStream(tmp)) {
                 byte[] buf = new byte[BUFFER];
                 int n;
@@ -92,6 +100,9 @@ final class RemoteImageClient extends BridgeWebViewClient {
             return tmp.renameTo(target);
         } catch (IOException e) {
             Log.i(TAG, "Sin red para " + remote + ": " + e.getMessage());
+            return false;
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Fallo al bajar " + remote, e);
             return false;
         } finally {
             if (conn != null) conn.disconnect();
