@@ -99,32 +99,50 @@ export function liftMovers(svg, { front = false } = {}) {
   return box;
 }
 
+// Meter un paisaje es caro (unos 1.700 elementos que estilar y maquetar): se hace en tandas, cada una en su tarea, para
+// que el hilo principal respire entre ellas (el desplazamiento y el reloj de la música no esperan a todo de golpe).
+// Las capas de luces, piezas móviles y estrellas esperan a que el navegador haya pintado el paisaje: así getBBox ya
+// encuentra la maqueta hecha en vez de forzarla dentro de la misma tarea.
+const nextTask = () => new Promise((done) => { setTimeout(done, 0); });
+const afterPaint = () => new Promise((done) => { requestAnimationFrame(() => setTimeout(done, 0)); });
+
+function parseLandscape(text, url) {
+  const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+  const src = doc.documentElement;
+  if (src.nodeName !== 'svg') throw new Error(`${url}: no es un SVG`);
+  src.querySelectorAll('style, script').forEach((n) => n.remove());
+  const svg = document.importNode(src, true);
+  svg.setAttribute('class', 'path-land');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  svg.setAttribute('width', '100%');
+  svg.setAttribute('height', '100%');
+  prepareSway(svg);
+  return svg;
+}
+
 async function inlineLandscape(img) {
   const url = img.dataset.src;
   delete img.dataset.src;
   try {
     const res = await fetch(url);
     if (!res.ok) throw new Error(`${url}: ${res.status}`);
-    const doc = new DOMParser().parseFromString(await res.text(), 'image/svg+xml');
-    const src = doc.documentElement;
-    if (src.nodeName !== 'svg') throw new Error(`${url}: no es un SVG`);
-    src.querySelectorAll('style, script').forEach((n) => n.remove());
-    const svg = document.importNode(src, true);
-    svg.setAttribute('class', 'path-land');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
-    svg.setAttribute('width', '100%');
-    svg.setAttribute('height', '100%');
-    prepareSway(svg);
+    const svg = parseLandscape(await res.text(), url);
+    await nextTask();
     if (!img.isConnected) return;
     img.replaceWith(svg);
-    addLamps(svg, svg.parentNode.querySelector('.stages'));
+    await afterPaint();
+    if (!svg.isConnected) return;
     liftMovers(svg);
-    addStars(svg);
+    await nextTask();
+    if (!svg.isConnected) return;
+    addLamps(svg, svg.parentNode.querySelector('.stages'));
+    await nextTask();
+    if (svg.isConnected) addStars(svg);
   } catch (err) {
     // Sin red o con un archivo raro: el paisaje quieto, como imagen (con su propio tema).
     console.warn(err);
-    img.src = url;
+    if (img.isConnected) img.src = url;
   }
 }
 
