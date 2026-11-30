@@ -129,6 +129,8 @@
 /* ---------- Logros: casillas ---------- */
 .pf-medals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem .2rem; }
 .pf-medals > li { display: grid; min-width: 0; }
+/* Con la pantalla muy estrecha (zoom del 200 %, ~195 px) cuatro casillas no caben con su sello: de dos en dos. */
+@media (max-width: 260px) { .pf-medals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .pf-medal {
   display: grid; justify-items: center; align-content: start; gap: .35rem; width: 100%; min-height: 48px; padding: .3rem .1rem;
   border: 0; border-radius: var(--radius-sm); background: none; color: inherit; font: inherit; text-align: center; cursor: pointer;
