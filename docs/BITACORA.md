@@ -712,3 +712,12 @@ general en `tests/itinerario.test.js`.
 - Prueba en emulador: `.github/workflows/android-emulador.yml` (a mano o al tocar `.github/emulador/`), Android 14, 15
   y 16 en un Pixel 7: instala el APK de la release, recorre bienvenida → mapa → una ronda → un cuadro grande → reinicio
   → caída del proceso de la WebView, y guarda logcat y capturas como artefacto. Falla con cualquier `FATAL EXCEPTION`.
+
+### Abrir la app lleva al camino (30/11)
+
+- Decisión de María: al volver a entrar (carga nueva, app reabierta, PWA o APK, y también F5) la app abre en el camino,
+  con la píldora en el paso pendiente, nunca a media ronda, historia o preguntas. Solo se respetan las pantallas
+  enlazables (`COLD_START_KEEP` en `ui/router.js`): fichas de pintor y de época, época e historia compartidas, Cuadro del
+  día, Perfil (vuelta de Google y de la privacidad), Fuentes y Acerca. La ronda interrumpida no cuenta ni penaliza:
+  queda guardada y se retoma si se vuelve a entrar en ella. La recarga automática tras un fallo de carga vuelve a la
+  pantalla que falló. Volver del segundo plano en Android sin que se cierre el proceso no cambia nada (no recarga).
