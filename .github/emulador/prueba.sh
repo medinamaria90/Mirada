@@ -56,5 +56,7 @@ fi
 kill "$LOGCAT" 2>/dev/null
 adb logcat -d -b crash > "$OUT/crash.txt"
 grep -n -A40 "FATAL EXCEPTION" "$OUT/logcat.txt" | head -80
-cat "$OUT/crash.txt" | head -80
+head -80 "$OUT/crash.txt"
+# Cualquier cierre de la app (aunque el sistema la vuelva a abrir) es un fallo.
+if grep -q "FATAL EXCEPTION" "$OUT/crash.txt"; then echo "::error::La app ha tenido un cierre (FATAL EXCEPTION)"; status=1; fi
 exit "$status"
