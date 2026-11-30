@@ -4,6 +4,8 @@
 // Qué pieza suena en cada sitio lo decide el motor (principal y secundarios, audio/playlists.js);
 // aquí solo se avisa a quien quiera saber qué suena (modo «afinar música»).
 
+import { playHaptic } from '../native/haptics.js';
+
 const NOOP = {
   unlock() {}, setEra() {}, startMusic() {}, stopMusic() {}, sfx() {},
   setMusicEnabled() {}, setSfxEnabled() {}, setVolume() {},
@@ -94,7 +96,10 @@ export const audio = {
     pending.music = false;
     return call('stopMusic');
   },
-  sfx: (name) => call('sfx', name),
+  sfx: (name) => {
+    playHaptic(name, pending.settings); // en la app Android, acierto y fallo también vibran (native/haptics.js)
+    return call('sfx', name);
+  },
   setMusicEnabled: (v) => call('setMusicEnabled', v),
   setSfxEnabled: (v) => call('setSfxEnabled', v),
   setVolume: (v) => call('setVolume', v),

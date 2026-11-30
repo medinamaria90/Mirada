@@ -6,7 +6,7 @@ import { defaultState } from './schema.js';
 import { STORAGE_KEY, BACKUP_KEY, RESCUE_KEY } from './store.js';
 
 // Ajustes que se conservan; la meta del día, el nombre y el avatar se van con el progreso.
-export const KEEP_SETTINGS = ['theme', 'music', 'sfx', 'volume', 'reducedMotion'];
+export const KEEP_SETTINGS = ['theme', 'music', 'sfx', 'volume', 'reducedMotion', 'reminder', 'reminderTime'];
 const PROGRESS_PREFIX = 'sfumato.';
 // Claves sfumato.* que no son progreso: modo superusuario, barra de música, reloj del mapa y recarga de la sesión.
 const KEEP_KEYS = new Set(['sfumato.su', 'sfumato.dj', 'sfumato.clock', 'sfumato.recarga']);

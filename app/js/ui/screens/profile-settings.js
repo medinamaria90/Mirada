@@ -1,5 +1,5 @@
 // Ajustes del perfil, en una hoja aparte (botón ⚙ de la cabecera): meta del día, tema, tamaño de letra, música,
-// sonidos, volumen, reducir animaciones, la sección «Superusuario» y
+// sonidos, volumen, reducir animaciones, el recordatorio de la racha (solo en la app Android, ui/reminder-section.js), la sección «Superusuario» y
 // «Tu cuenta» (ui/account-section.js) y, al final, «Cómo se juega», los enlaces a «Acerca de Sfumato» y «Fuentes y créditos»
 // y «Borrar progreso» (ui/wipe-section.js).
 
@@ -14,6 +14,7 @@ import { bindSheet } from './profile-sheet.js';
 import { bindDjTaps } from '../dj-sheet.js';
 import { superHtml, wireSuper } from '../su-section.js';
 import { accountHtml, wireAccount } from '../account-section.js';
+import { reminderHtml, wireReminder } from '../reminder-section.js';
 import { wipeButtonHtml, wipeDialogHtml, wireWipe } from '../wipe-section.js';
 
 const GOAL_NAMES = { 50: 'Tranquila', 100: 'Constante', 200: 'Intensa' };
@@ -43,6 +44,7 @@ export function settingsHtml(ctx) {
         <input type="range" min="0" max="100" step="5" value="${Math.round(s.volume * 100)}" data-setting="volume" aria-label="Volumen">
       </label>
       ${toggle('reducedMotion', 'Reducir animaciones', s.reducedMotion)}
+      ${reminderHtml(s)}
       ${accountHtml()}
       ${superHtml()}
       <button type="button" class="settings-credits" data-action="how" aria-haspopup="dialog">Cómo se juega</button>
@@ -78,6 +80,7 @@ export function wireSettings(ctx, el) {
   el.addEventListener('change', (ev) => onSettingChange(ctx, ev));
   bindDjTaps($('#settings-title', dialog));
   wireSuper(dialog, ctx, () => sheet.close());
+  wireReminder(ctx, dialog);
   return {
     ...wireAccount(ctx, dialog),
     ...wireWipe(ctx, dialog),

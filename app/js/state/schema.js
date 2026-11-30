@@ -32,6 +32,15 @@ export function normalizeTextSize(value) {
   return TEXT_SIZES.includes(value) ? value : DEFAULT_TEXT_SIZE;
 }
 
+// Recordatorio de la racha (settings.reminder, settings.reminderTime; solo en la app Android, native/reminder.js):
+// apagado hasta que se enciende en Ajustes; la hora, «HH:MM».
+export const DEFAULT_REMINDER_TIME = '20:00';
+export const REMINDER_TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+export function normalizeReminderTime(value) {
+  return typeof value === 'string' && REMINDER_TIME.test(value) ? value : DEFAULT_REMINDER_TIME;
+}
+
 // Nombre del perfil (settings.name): opcional, solo en este navegador. Texto corto sin saltos ni
 // caracteres de control; si no hay nombre, cadena vacía.
 export const NAME_MAX = 24;
@@ -65,7 +74,7 @@ export function defaultState() {
     // levelOrder: niveles «a fondo» ya numerados por importancia (state/level-order.js). passRule: aprobar abre el siguiente
     // nivel (state/pass-rule.js). rankScale: escala de los rangos con la que se guardó el rango (state/rank-scale.js).
     progress: { ...emptyProgress(), roster: emptyRoster('new'), levelOrder: LEVEL_ORDER, passRule: PASS_RULE, rankScale: RANK_SCALE },
-    settings: { music: true, sfx: true, volume: 0.6, reducedMotion: false, dailyGoal: DEFAULT_GOAL, theme: DEFAULT_THEME, textSize: DEFAULT_TEXT_SIZE, name: '', avatar: '' },
+    settings: { music: true, sfx: true, volume: 0.6, reducedMotion: false, dailyGoal: DEFAULT_GOAL, theme: DEFAULT_THEME, textSize: DEFAULT_TEXT_SIZE, reminder: false, reminderTime: DEFAULT_REMINDER_TIME, name: '', avatar: '' },
     // Ronda en curso para retomarla al volver ({} = ninguna). Ver state/session.js.
     session: {},
   };
@@ -237,6 +246,8 @@ export function migrate(raw, migrations = MIGRATIONS, target = SCHEMA_VERSION, d
     // Tamaño de letra (29/11): un estado anterior lo recibe de los valores por defecto, sin versión nueva (por lo mismo
     // que la portada); un valor desconocido vuelve a «normal».
     out.settings.textSize = normalizeTextSize(out.settings.textSize);
+    // Recordatorio de la racha (30/11): igual, sin versión nueva.
+    out.settings.reminderTime = normalizeReminderTime(out.settings.reminderTime);
   }
   return out;
 }
