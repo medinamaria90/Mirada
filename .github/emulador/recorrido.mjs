@@ -13,7 +13,7 @@ const MODE = process.argv[3] || 'recorrido';
 const CDP = 'http://127.0.0.1:9222';
 const STEP_MS = 30000;
 const POLL_MS = 250;
-const MAX_ROUND_STEPS = 80;
+const MAX_ROUND_STEPS = 150;
 const BIG_IMAGE = /\/img\/(hd\/|m\/|g\/)?w\d+\.jpg/;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -69,8 +69,14 @@ async function playRound() {
   for (let step = 0; step < MAX_ROUND_STEPS; step++) {
     await sleep(POLL_MS);
     if (await exists('.res')) return true;
+    if (await click('[data-coach="skip"]')) continue; // guía del primer día
+    if (await click('dialog[open] .lc-play')) continue; // tarjeta del pintor: «Empezar»
     if (await exists('.story[open]')) {
-      if (!(await click('.story[open] [data-deck="play"]'))) await key('ArrowRight');
+      if (!(await click('.story[open] [data-deck="play"]'))) await click('.story[open] .deck-primary');
+      continue;
+    }
+    if (await exists('.intro')) {
+      if (!(await click('.intro [data-action="enter"]'))) await click('.intro .deck-primary');
       continue;
     }
     if (await click('.guest-card [data-action="guest-continue"]')) continue;
@@ -83,7 +89,7 @@ async function playRound() {
       await click('.viewer [data-v="pick"]');
       continue;
     }
-    await click('.lesson-stage .option');
+    if (!(await click('.lesson-stage .option'))) await click('.stage-spot.is-current .stage');
   }
   return false;
 }
