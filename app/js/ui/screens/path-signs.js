@@ -73,14 +73,12 @@ export function eraArch({ movement, status, sealed, arch, h, tone = '' }) {
 
 // Salida: la puerta de la muralla, que es también la entrada de la primera época (archHtml: su placa, encima, y su
 // medallón en el arco).
-// Alto de la franja bajo el mapa (.path-foot en main.css): el sendero sigue por ella hasta el borde.
+// Alto del suelo bajo una rama (.path-foot en main.css): su sendero sigue por él hasta el borde.
 export const FOOT_H = 84;
 export function startBlock(start, tint, archHtml = '') {
   const art = (cls, body) => `<svg class="${cls}" viewBox="0 0 ${MAP_W} ${start.h}" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true" focusable="false">${body}</svg>`;
-  // path-foot: el suelo sigue bajo la barra de abajo (sin franja oscura al llegar al final del mapa).
-  const x = start.segs[0].a.x;
-  const foot = `M${f(x)} 0V${FOOT_H}`;
-  return `<li class="path-foot" style="--era-tint:${tint}" aria-hidden="true">${trailSvg(FOOT_H, foot, [], foot)}</li><li class="path-start" style="--era-tint:${tint};aspect-ratio:${MAP_W}/calc(${start.h} * var(--k, 1))">
+  // path-foot: bajo la puerta, solo prado (el camino empieza en ella) hasta la barra de abajo, con sitio para la píldora.
+  return `<li class="path-foot" style="--era-tint:${tint}" aria-hidden="true"></li><li class="path-start" style="--era-tint:${tint};aspect-ratio:${MAP_W}/calc(${start.h} * var(--k, 1))">
     ${art('path-start-art', startArt().back)}${trailSvg(start.h, start.trail, [], start.trail)}${art('path-start-art is-front', startArt().front)}
     ${archHtml}
   </li>`;

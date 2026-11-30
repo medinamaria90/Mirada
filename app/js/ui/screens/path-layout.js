@@ -256,8 +256,8 @@ function museumLayout(xIn) {
 
 // Salida: la puerta de la muralla es también la entrada de la primera época; su rótulo va sobre ella.
 function startLayout() {
-  // El sendero llega desde abajo (sigue bajo la barra de abajo, en la franja path-foot): sin arranque en punta.
-  const segs = spline([{ x: START_GATE_X, y: START_H, v: true, line: true }, { x: START_GATE_X, y: 0, v: true }]);
+  // El camino empieza en la puerta: nada de sendero por debajo de ella (el suelo de abajo es solo prado).
+  const segs = spline([{ x: START_GATE_X, y: START_GATE_Y, v: true, line: true }, { x: START_GATE_X, y: 0, v: true }]);
   return { h: START_H, segs, arch: archAt(START_ARCH.x, START_ARCH.y), stop: START_STOP, trail: segmentsD(segs) };
 }
 
