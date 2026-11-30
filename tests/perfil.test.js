@@ -59,7 +59,7 @@ test('migración 7 → 8: nombre, portada y avatar vacíos, conserva el resto; y
   const v7 = { version: 7, onboarded: true, progress: { xp: 500 }, settings: { music: false, sfx: true, volume: 0.2, reducedMotion: true, dailyGoal: 100, theme: 'dark' }, session: {} };
   const out = migrate(v7);
   assert.equal(out.version, SCHEMA_VERSION);
-  assert.deepEqual(out.settings, { ...v7.settings, textSize: 'normal', name: '', avatar: '' });
+  assert.deepEqual(out.settings, { ...v7.settings, textSize: 'normal', reminder: false, reminderTime: '20:00', name: '', avatar: '' });
   assert.equal(out.progress.xp, 500);
   assert.equal(migrate({ version: 8, settings: { name: 'Ana' } }).settings.name, 'Ana');
   const dirty = migrate({ version: 8, settings: { name: `  ${'x'.repeat(50)}\n`, cover: '<script>', avatar: 'w9' } });
