@@ -343,7 +343,9 @@ button.sign-plate:active { transform: translateY(2px); box-shadow: 0 0 0 var(--m
 /* El tramo y el botón, algo apartados del nodo: el sendero sale de él en diagonal por ese lado. */
 .stage-text > .stage-meta { margin-inline-start: var(--map-indent); max-width: calc(100% - var(--map-indent)); }
 .stage-spot.is-right .stage-text > .stage-meta { margin-inline: 0 var(--map-indent); }
-.stage-meta { font-size: calc(.76 * var(--map-fs)); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
+.stage-meta { font-size: calc(.76 * var(--map-fs)); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums;
+  /* En su placa, como el nombre: suelto sobre el paisaje (de noche, más oscuro) no llegaba a 3:1. */
+  padding: calc(.16 * var(--map-fs)) calc(.5 * var(--map-fs)) calc(.2 * var(--map-fs)); border-radius: var(--map-r); background: var(--map-label); }
 /* Cerrado: más pequeño, sin relieve ni cuadro; nombre corto y etiqueta más transparente. */
 .stage.is-locked .stage-dot { background: var(--map-locked); color: var(--ink-2); box-shadow: 0 0 0 2px var(--map-sign-line); }
 .stage.is-locked:active .stage-dot { transform: translateY(1px); box-shadow: 0 0 0 2px var(--map-sign-line); }
@@ -378,8 +380,6 @@ button.sign-plate:active { transform: translateY(2px); box-shadow: 0 0 0 var(--m
 .stage-review.is-available .stage-dot::after { display: none; }
 .stage-review.is-mastered .stage-dot { color: var(--gold-text); }
 .stage-review.is-locked .stage-dot { color: var(--ink-2); }
-/* «Mejor: 90 %», en su placa como el nombre. */
-.stage-review .stage-meta { padding: calc(.16 * var(--map-fs)) calc(.5 * var(--map-fs)) calc(.2 * var(--map-fs)); border-radius: var(--map-r); background: var(--map-label); }
 .stage-lock {
   position: absolute; right: -5px; bottom: -4px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 999px;
   background: var(--map-tag); color: var(--ink-2); box-shadow: 0 0 0 1.5px var(--map-sign-line);
@@ -981,6 +981,8 @@ dialog { overscroll-behavior: contain; }
 
 /* Mapa: final del camino */
 .finale { display: grid; justify-items: center; gap: .7rem; margin-top: 2.6rem; padding: 1.4rem 1.1rem; border-radius: var(--radius); background: var(--surface); box-shadow: var(--lift-sm); text-align: center; }
+/* Último de la página: la barra de abajo y la píldora fija del itinerario no tapan sus botones (la página no lleva otro relleno, ver .page-home:has(.path-foot)). */
+.finale { margin-bottom: calc(var(--map-pill-clear) + var(--safe-b)); }
 .finale-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 999px; background: var(--surface-2); color: var(--ink); }
 .finale-title { font: 500 1.45rem/1.1 var(--font); }
 .finale-actions { display: grid; gap: .6rem; width: 100%; max-width: 360px; }
@@ -1256,7 +1258,7 @@ button.art:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 3px;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 .viewer-more {
-  justify-self: center; display: inline-flex; align-items: center; gap: .2rem; min-height: 44px; margin-top: .15rem; padding: 0 .6rem 0 .9rem;
+  justify-self: center; display: inline-flex; align-items: center; gap: .2rem; min-height: 48px; margin-top: .15rem; padding: 0 .6rem 0 .9rem;
   border: 0; border-radius: 999px; background: none; color: var(--viewer-ink); font: 600 .95rem/1 var(--font); cursor: pointer;
 }
 .viewer-more:hover { background: color-mix(in srgb, var(--viewer-ink) 12%, transparent); }
@@ -1326,7 +1328,7 @@ button.art:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 3px;
   .viewer-name { font-size: 1rem; }
   .viewer-meta { font-size: var(--fs-min); }
   .viewer-curio { display: none; }
-  .viewer-more { pointer-events: auto; justify-self: start; min-height: 40px; padding-left: 0; }
+  .viewer-more { pointer-events: auto; justify-self: start; min-height: 48px; padding-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .viewer, .viewer-lens.is-on, .viewer-zoom { animation: none; } .viewer-img, .viewer-frame.is-settling { transition: none; } }
 .reduce-motion .viewer, .reduce-motion .viewer-lens.is-on, .reduce-motion .viewer-zoom { animation: none; }

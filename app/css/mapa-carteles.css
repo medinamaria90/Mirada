@@ -81,7 +81,7 @@ html.reduce-motion .is-guided { outline: 3px solid var(--brand); outline-offset:
 .path-map.is-rec-back .lore-spot.is-here .lore-face { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--brand); }
 /* Repaso cerrado: etiqueta apagada como la de una parada cerrada y, debajo, lo que falta en texto sencillo. */
 .stage-review.is-locked .stage-name { color: var(--ink-2); font-size: calc(.78 * var(--map-fs)); background: var(--map-label-soft); }
-.stage-review.is-locked .stage-meta { padding: 0 calc(.3 * var(--map-fs)); background: none; }
+.stage-review.is-locked .stage-meta { padding: 0 calc(.3 * var(--map-fs)); background: var(--map-label-soft); }
 
 /* Camino en línea (letra muy grande): la placa pasa a ser un rótulo más, a todo el ancho y en el flujo. */
 .path-map.is-linear .era-arch { position: static; display: block; }
