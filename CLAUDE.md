@@ -38,7 +38,7 @@ empezar: tiene el estado, las decisiones tomadas y la lista de pendientes en ord
 - `movil/`: proyecto de Capacitor (appId `com.dibulios.sfumato`, «Sfumato»). Empaqueta `app/` tal cual (`webDir:
   "../app"`, sin paso de build web) con el atlas de miniaturas; las imágenes grandes (`img/w*.jpg`, `img/hd/`) no
   entran: `RemoteImageClient.java` las pide a https://sfumato.dibulios.com/img/… y las guarda en la caché del móvil.
-  APK de prueba ~23 MB. Decisión de María, 30/11 (Google no contó la actividad de los testers de una web envuelta).
+  APK de prueba ~37 MB. Decisión de María, 30/11 (Google no contó la actividad de los testers de una web envuelta).
 - Un solo código: `app/js/native/` (`isNative()` en `bridge.js`). En la web no cambia nada; en la app no hay service
   worker ni nube, los enlaces compartidos llevan la dirección pública y hay vibración al acertar y fallar (con
   «Sonidos»), recordatorio de la racha (Ajustes, opcional, pide permiso al encenderlo), hoja de compartir nativa y

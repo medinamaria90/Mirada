@@ -69,17 +69,17 @@ Documento para el agente que continúa el proyecto en Claude Code. Las reglas pe
 ## 1 ter. App Android (desde el 30/11)
 
 - **Qué:** app Android real con Capacitor en `movil/` (appId `com.dibulios.sfumato`), con el código, los datos, las
-  letras y el atlas dentro del APK; las imágenes grandes se bajan de la web al verlas y quedan en el móvil. Motivo
+  letras, el atlas, las miniaturas y los detalles del Cuadro del día dentro del APK; las imágenes grandes y las de 800 y 320 px se bajan de la web al verlas y quedan en el móvil. Motivo
   (María, 30/11): en el intento anterior Google rechazó la prueba cerrada porque no contaba la actividad de los
   testers, medida como uso web. Sin nube en esta fase.
-- **APK de prueba:** https://github.com/medinamaria90/Mirada/releases/download/android-debug/sfumato-debug.apk (~23 MB),
+- **APK de prueba:** https://github.com/medinamaria90/Mirada/releases/download/android-debug/sfumato-debug.apk (~37 MB),
   se rehace en cada push a `main` que toque `app/` o `movil/`. Clave de depuración fija en el repo: cada APK instala
   encima sin perder el progreso.
 - **Toques nativos** (`app/js/native/`): vibración al acertar y fallar (si «Sonidos» está encendido), recordatorio de la
   racha en Ajustes (apagado de serie; pide permiso al encenderlo; avisos de 7 días que se rehacen al jugar o abrir la
   app; sin alarma exacta para no tocar la política de Play), compartir nativo (navigator.share con @capacitor/share),
   botón «atrás» (cierra la hoja abierta, si no history.back; en la portada, a segundo plano).
-- **Play:** AAB firmado a mano o con etiqueta `android-v*` en la release `android-release`; pasos en `docs/PLAY.md`.
+- **Play:** AAB firmado a mano o con etiqueta `android-v*` en la release `android-release`, en cuanto existan los cuatro secretos de firma (pendientes: el proxy de Claude no deja crearlos); pasos en `docs/PLAY.md`.
 - **Sin probar aún en un móvil real**: lo comprobado es la construcción, el APK (permisos, versión) y el JS nativo en
   Chrome con un Capacitor simulado. Lo primero que hay que mirar con María: imágenes sin conexión, avisos y «atrás».
 

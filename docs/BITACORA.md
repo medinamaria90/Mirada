@@ -686,9 +686,12 @@ general en `tests/itinerario.test.js`.
 - `movil/`: Capacitor 8.6 (`webDir: "../app"`, sin paso de build), plugins oficiales app, haptics,
   local-notifications, share, filesystem y splash-screen. Iconos y arranque con la marca (el arco de `favicon.svg`,
   vectorial). Sin permiso de alarma exacta.
-- Imágenes: el atlas va dentro (~17 MB); las grandes, no: `RemoteImageClient.java` intercepta `/img/(hd/)?w*.jpg`, las
-  baja de sfumato.dibulios.com a la caché del móvil (renueva las de más de 30 días si hay red) y sin red sirve la
-  copia. APK de prueba: ~23 MB.
+- Imágenes: dentro van el atlas (`img/s`, ~17 MB), las miniaturas sueltas (`img/t`, ~12 MB) y los detalles del Cuadro
+  del día (`img/dia`); las grandes, las HD y las de 800 y 320 px (`img/m`, `img/g`), no: `RemoteImageClient.java`
+  intercepta `/img/(hd/|m/|g/)?w*.jpg`, las baja de sfumato.dibulios.com a la caché del móvil (renueva las de más de 30
+  días si hay red) y sin red sirve la copia. APK de prueba: ~37 MB (el primero, con `img/m` dentro, pesaba 168 MB).
+- Firma para Play: el flujo ya construye el AAB si existen los secretos, pero crearlos desde la sesión de Claude falló
+  (el proxy no deja tocar `actions/secrets`): pendiente, ver `docs/PLAY.md`.
 - Código único con `isNative()` (`app/js/native/`): sin service worker ni nube en la app, enlaces compartidos con la
   dirección pública, vibración con los efectos, recordatorio de la racha (`settings.reminder`/`reminderTime`, sin
   versión nueva del estado), compartir nativo y botón «atrás».

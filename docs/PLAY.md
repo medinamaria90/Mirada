@@ -16,6 +16,11 @@ dentro del paquete (no es una web envuelta ni una TWA), así que Play cuenta el 
 
 ## Firma
 
+- **Pendiente (30/11):** los secretos aún no existen. Desde la sesión de Claude no se pueden crear (el proxy bloquea la
+  API de secretos de GitHub Actions). Hay que generar la clave de subida (`keytool -genkeypair -keystore subida.jks
+  -alias sfumato -keyalg RSA -keysize 4096 -validity 10000`) y guardar los cuatro secretos en
+  https://github.com/medinamaria90/Mirada/settings/secrets/actions (el .jks en base64 en `ANDROID_KEYSTORE_B64`),
+  y borrar las copias locales. Hasta entonces, el paso del AAB se salta con un aviso.
 - La clave de subida (upload key) vive solo en los secretos del repositorio: `ANDROID_KEYSTORE_B64`,
   `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`. No hay copia en el repo ni en ningún PC.
 - Se usa **Play App Signing**: Google guarda la clave con la que se firma la app que llega a los móviles; nosotros solo
