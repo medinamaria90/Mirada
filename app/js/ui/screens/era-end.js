@@ -18,6 +18,7 @@ import { missingEssentials, allMissingEssentials, essentialStepLabel } from '../
 import { essentialRoute } from '../../engine/next-step.js';
 import { seenOf, avatarWork, avatarCrop } from '../../engine/painters.js';
 import {
+import { shareBase } from '../../native/bridge.js';
   parseClosureKey, isClosed, markClosureSeen, closureTitle, closurePainters, eraAfter, crossRoute, eraShort, ERA,
 } from '../../engine/era-end.js';
 
@@ -123,7 +124,7 @@ export async function renderEraEnd(ctx, el, key) {
     painter: (b) => { ctx.audio.sfx('tap'); ctx.go(`pintor-${b.dataset.id}`); },
     share: async () => {
       ctx.audio.sfx('tap');
-      const url = closure.type === ERA ? eraUrl(closure.id) : new URL('./', location.href).href;
+      const url = closure.type === ERA ? eraUrl(closure.id) : new URL('./', shareBase()).href;
       const result = await shareLink({ url, title: movement?.name || title, text: shareTextOf(title) });
       const note = NOTES[result];
       const status = $('.copy-status', el);

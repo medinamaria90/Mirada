@@ -29,6 +29,7 @@ import { stageReturnTo, isGoalScreen, stageRoute, tramoSlug, eraPageRoute } from
 import { eraPageOpen } from '../../engine/era-page.js';
 import { takePlayContext } from '../play-context.js';
 import { makeSession, withSession, clearSession } from '../../state/session.js';
+import { shareBase } from '../../native/bridge.js';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 
@@ -585,7 +586,7 @@ function renderWeeklyDone(ctx, el, plan, done) {
     home: () => { ctx.audio.sfx('tap'); ctx.go('inicio'); },
     share: () => {
       ctx.audio.sfx('tap');
-      const url = location.href.split('#')[0];
+      const url = shareBase();
       copyText(el, shareText({ title: gridTitle(plan), score: done.score, total: done.total, grid: dailyGrid(firstTry), url }));
     },
   });

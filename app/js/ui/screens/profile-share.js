@@ -6,6 +6,7 @@
 import { cssVar } from '../dom.js';
 import { logoMark } from '../icons.js';
 import { shareText, GRID_OK, GRID_HALF } from '../../test/resultado.js';
+import { shareBase } from '../../native/bridge.js';
 
 const CARD_W = 1080;
 const CARD_H = 1350;
@@ -29,8 +30,8 @@ export function cardLines(last) {
   };
 }
 
-const testUrl = () => new URL('test/', location.href).href;
-const hostText = () => `${location.host}${new URL('test/', location.href).pathname.replace(/\/$/, '')}`;
+const testUrl = () => new URL('test/', shareBase()).href;
+const hostText = () => { const u = new URL(testUrl()); return `${u.host}${u.pathname.replace(/\/$/, '')}`; };
 
 function loadImage(src) {
   return new Promise((resolve) => {

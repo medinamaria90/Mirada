@@ -17,6 +17,7 @@ import { applyTheme } from './ui/theme.js';
 import { applyTextSize } from './ui/text-size.js';
 import { shouldAutoReload } from './ui/load-recovery.js';
 import { ensureBootCss } from './ui/lazy-css.js';
+import { isNative } from './native/bridge.js';
 
 const root = document.getElementById('app');
 // Mudanza de dirección: fragmento con el progreso y dirección antigua, iguales que MOVE_PREFIX y OLD_HOST de
@@ -413,6 +414,8 @@ async function boot() {
   else if (signedIn === 'error') toast(SIGN_IN_FAILED, { carry: true });
   else if (!storage) toast(NO_SAVE_TOAST);
   render();
+  // App Android (movil/): compartir nativo, botón «atrás» y recordatorio de la racha (native/boot.js).
+  if (isNative()) import('./native/boot.js').then((m) => m.startNative(store)).catch((err) => console.error(err));
   // Después de pintar: textos del catálogo, audio y las pantallas que vendrán.
   whenIdle(() => {
     ensureText();
@@ -452,8 +455,9 @@ function startCloudWhenReady(store, storage, refresh) {
 }
 
 // Instalable como app (sin barra de direcciones) y abre sin red lo ya visto. Solo en https o en local.
+// En la app Android no: el código ya va dentro y las imágenes tienen su propia caché (movil/).
 function registerServiceWorker() {
-  if (!('serviceWorker' in navigator)) return;
+  if (isNative() || !('serviceWorker' in navigator)) return;
   whenIdle(() => navigator.serviceWorker.register(new URL('../sw.js', import.meta.url)).catch((err) => console.info('Sin service worker:', err.message)));
 }
 

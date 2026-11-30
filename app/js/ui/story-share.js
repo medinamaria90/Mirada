@@ -4,6 +4,8 @@
 // Con la hoja de compartir del móvil (Web Share API) si la hay; si no, copia el enlace y lo avisa (en la historia, dentro de ella:
 // el aviso general quedaría debajo).
 
+import { shareBase } from '../native/bridge.js';
+
 const APP_NAME = 'Sfumato';
 const NOTE_MS = 2600; // lo que se ve el aviso «Enlace copiado»
 
@@ -13,11 +15,11 @@ export const SHARE_RESULT = Object.freeze({ SHARED: 'shared', COPIED: 'copied', 
 
 export const noteHtml = () => '<p class="story-note" role="status" aria-live="polite"></p>';
 
-// Enlace a la página de la historia en esta misma dirección de la app (sin nada de quien comparte).
-export const storyUrl = (artistId, level, href = location.href) => new URL(`h/${artistId}-${level}.html`, href).href;
+// Enlace a la página de la historia en esta misma dirección de la app (en la app Android, la pública; sin nada de quien comparte).
+export const storyUrl = (artistId, level, href = shareBase()) => new URL(`h/${artistId}-${level}.html`, href).href;
 
 // Enlace a la página de las tarjetas de una época, igual que el de las historias.
-export const eraUrl = (movementId, href = location.href) => new URL(`h/epoca-${movementId}.html`, href).href;
+export const eraUrl = (movementId, href = shareBase()) => new URL(`h/epoca-${movementId}.html`, href).href;
 
 // title: lo que se comparte («Quién fue Velázquez», «Barroco»); text: la frase, si no es «<title>, en Sfumato» (el cierre de
 // una época: «He terminado el Barroco en Sfumato»). Sin hoja de compartir se copia la frase con el enlace. Devuelve SHARE_RESULT.

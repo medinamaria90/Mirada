@@ -28,6 +28,7 @@ import { lastStep, rememberStep } from '../last-step.js';
 import { noteOffer, skipOffer } from '../../engine/deepen.js';
 import { levelsTourDue, markLevelsTourDone } from '../../engine/levels-tour.js';
 import { levelsNoteHtml, levelsNoteActions } from './result-levels.js';
+import { shareBase } from '../../native/bridge.js';
 
 export { extraRounds } from './result-actions.js';
 
@@ -260,7 +261,7 @@ export function renderResult(ctx, el, opts) {
     },
     share: () => {
       ctx.audio.sfx('tap');
-      const url = location.href.split('#')[0];
+      const url = shareBase();
       copyText(el, shareText({ title: `Sfumato · Reto semanal ${plan.week.slice(6)}`, score: outcome.score, total: outcome.total, grid: dailyGrid(opts.firstTry), url }));
     },
   };
