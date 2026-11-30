@@ -20,3 +20,16 @@ export function shouldAutoReload(storage, route, now) {
     return false;
   }
 }
+
+// ¿Esta carga es la recarga automática de arriba (misma ruta, hace nada)? Entonces no es un arranque en frío y se
+// vuelve a la pantalla que falló en vez de al camino.
+export function isRecoveryReload(storage, route, now) {
+  if (!storage) return false;
+  try {
+    const last = JSON.parse(storage.getItem(RELOAD_KEY) || 'null');
+    return Boolean(last && last.route === route && now - last.at >= 0 && now - last.at < RELOAD_WINDOW_MS);
+  } catch (err) {
+    console.info('Sin datos de la recarga automática:', err.message);
+    return false;
+  }
+}

@@ -5,6 +5,7 @@
 // aquí solo se avisa a quien quiera saber qué suena (modo «afinar música»).
 
 import { playHaptic } from '../native/haptics.js';
+import { wakeContext, getContext, isRunning } from '../audio/context.js';
 
 const NOOP = {
   unlock() {}, setEra() {}, startMusic() {}, stopMusic() {}, sfx() {},
@@ -41,9 +42,10 @@ export function loadAudio() {
 // Con la música y los efectos apagados no hace falta: se deja para cuando se enciendan (applyAudioSettings).
 let deferred = false;
 const wanted = () => !pending.settings || Boolean(pending.settings.music || pending.settings.sfx);
-export function loadAudioWhenIdle(delay = 2500) {
+// `then`, si se da, se llama cuando el motor ha llegado (la app Android lo usa para sonar sin esperar al toque).
+export function loadAudioWhenIdle(delay = 2500, then = null) {
   const start = () => {
-    if (wanted()) loadAudio();
+    if (wanted()) loadAudio().then(() => then?.());
     else deferred = true;
   };
   setTimeout(() => {
@@ -80,6 +82,7 @@ function call(name, ...args) {
 
 export const audio = {
   unlock: () => {
+    wakeContext(); // dentro del gesto, aunque el motor aún no haya llegado (audio/context.js)
     pending.unlocked = true;
     if (!available) loadAudio();
     return call('unlock');
@@ -142,6 +145,35 @@ export function applyAudioSettings(settings) {
 export function playEra(era) {
   audio.setEra(era || 'menu');
   if (audio.getState().unlocked) audio.startMusic();
+}
+
+// Desbloqueo en cada toque o tecla mientras el audio no suene: las políticas del navegador lo exigen y la WebView de
+// Android puede volver a suspender el contexto (otra app que suena, vuelta del segundo plano). Si ya suena, no hace
+// nada. `wantsMusic()` dice si la música está encendida en Ajustes; `unlock` y `startMusic`, cambiables en las pruebas.
+const GESTURES = ['pointerup', 'touchend', 'keydown'];
+export function bindGestureUnlock(wantsMusic, { win = globalThis.window, unlock = audio.unlock, startMusic = audio.startMusic } = {}) {
+  if (!win || typeof win.addEventListener !== 'function') return;
+  const onGesture = () => {
+    if (isRunning()) return;
+    unlock();
+    if (wantsMusic()) startMusic();
+  };
+  for (const type of GESTURES) win.addEventListener(type, onGesture, true);
+}
+
+// Sin esperar al primer toque, donde se permite (la app Android, con la reproducción sin gesto activada en
+// MainActivity): si el contexto arranca solo, suena ya la música de la pantalla. Si no, espera al primer toque.
+export function startWithoutGesture(wantsMusic, { unlock = audio.unlock, startMusic = audio.startMusic } = {}) {
+  const c = getContext();
+  if (!c) return Promise.resolve(false);
+  return Promise.resolve(c.state === 'running' || c.resume())
+    .then(() => {
+      if (!isRunning()) return false;
+      unlock();
+      if (wantsMusic()) startMusic();
+      return true;
+    })
+    .catch(() => false);
 }
 
 // En segundo plano la música se calla. El motor ya atiende `visibilitychange`, pero algunos

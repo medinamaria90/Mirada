@@ -128,3 +128,19 @@ export function go(hashName, { replace = false } = {}) {
   else if (replace) location.replace(target);
   else location.hash = target;
 }
+
+// Abrir la app en frío (carga nueva, app reabierta, F5) lleva al camino, con la píldora en el paso pendiente: nunca a
+// media ronda, historia o preguntas (decisión de María, 30/11). Solo se respetan las pantallas que tienen sentido
+// desde un enlace de fuera, porque se comparten o se enlazan:
+// - home: ya es el camino;
+// - artist y eraPage: las fichas de un pintor y de una época (se comparten);
+// - era y story: la época y la historia compartidas (se ven sin tocar el progreso; la historia, encima del camino);
+// - cuadro: el Cuadro del día (se comparte cada día);
+// - profile: la vuelta del acceso con Google y el «Volver» de la página de privacidad;
+// - credits y about: páginas fijas, enlazables;
+// - invalid: un enlace roto, para avisar de que no vale (y luego al camino).
+// La ronda interrumpida no se pierde ni penaliza: queda guardada y se retoma si se vuelve a entrar en ella.
+export const COLD_START_KEEP = new Set(['home', 'artist', 'eraPage', 'era', 'story', 'cuadro', 'profile', 'credits', 'about', 'invalid']);
+
+// ¿Hay que cambiar la ruta de arranque por el camino? route: lo que devuelve parseRoute.
+export const coldStartToMap = (route) => !COLD_START_KEEP.has(route && route.name);

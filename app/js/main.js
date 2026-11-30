@@ -7,15 +7,15 @@ import { buildIndex, mergeCatalogText } from './engine/catalog.js';
 import { dayKey, madridDayKey } from './engine/dates.js';
 import { createStore, safeStorage, STORAGE_KEY } from './state/store.js';
 import { reconcileRoster, markRosterSeen } from './engine/roster.js';
-import { parseRoute, go, ROUTES } from './ui/router.js';
-import { audio, loadAudioWhenIdle, applyAudioSettings, bindBackgroundPause } from './ui/audio-bridge.js';
+import { parseRoute, go, ROUTES, coldStartToMap } from './ui/router.js';
+import { audio, loadAudioWhenIdle, applyAudioSettings, bindBackgroundPause, bindGestureUnlock, startWithoutGesture } from './ui/audio-bridge.js';
 import { installArtListeners } from './ui/art.js';
 import { esc, onAction, focusHeading, clearAnnounce } from './ui/dom.js';
 import { toast, replayToast, routeChanged } from './ui/toast.js';
 import { readSession } from './state/session.js';
 import { applyTheme } from './ui/theme.js';
 import { applyTextSize } from './ui/text-size.js';
-import { shouldAutoReload } from './ui/load-recovery.js';
+import { shouldAutoReload, isRecoveryReload } from './ui/load-recovery.js';
 import { ensureBootCss } from './ui/lazy-css.js';
 import { isNative } from './native/bridge.js';
 
@@ -191,6 +191,12 @@ async function boot() {
     signedIn = await import('./cloud/cloud.js').then((m) => m.finishSignIn(storage, STORAGE_KEY)).catch(() => 'error');
     if (signedIn) history.replaceState(null, '', `${location.pathname}#perfil`);
   }
+  // Arranque en frío (también F5 o la app reabierta): al camino, salvo las pantallas enlazables (router.js
+  // COLD_START_KEEP). La recarga automática tras un fallo de carga vuelve a donde estaba (ui/load-recovery.js).
+  if (coldStartToMap(parseRoute(location.hash))
+    && !isRecoveryReload(safeStorage(() => window.sessionStorage), location.hash, Date.now())) {
+    history.replaceState(null, '', `${location.pathname}${location.search}#${ROUTES.home}`);
+  }
   const store = createStore({ storage, onSaveError: () => toast(NO_SAVE_TOAST) });
   document.documentElement.classList.toggle('reduce-motion', Boolean(store.get().settings.reducedMotion));
   applyTheme(store.get().settings.theme);
@@ -269,18 +275,12 @@ async function boot() {
     },
   };
 
-  // Desbloqueo del audio en la primera interacción (las políticas del navegador lo exigen).
-  const unlockOnce = () => {
-    audio.unlock();
-    if (store.get().settings.music) audio.startMusic();
-    window.removeEventListener('pointerup', unlockOnce, true);
-    window.removeEventListener('keydown', unlockOnce, true);
-  };
-  window.addEventListener('pointerup', unlockOnce, true);
-  window.addEventListener('keydown', unlockOnce, true);
+  // Desbloqueo del audio con el primer toque (las políticas del navegador lo exigen) y en los siguientes mientras
+  // no suene: la música de la pantalla arranca ahí mismo, sin tener que cambiar de pantalla (audio-bridge.js).
+  const wantsMusic = () => Boolean(store.get().settings.music);
+  bindGestureUnlock(wantsMusic);
 
   const FLOW_ROUTES = new Set(['stage', 'deep', 'sala', 'review', 'srs', 'weekly', 'free', 'recall', 'concepts']);
-  let firstRender = true;
   let renderToken = 0;
 
   // Atrás devuelve a la pantalla anterior donde estaba (con su desplazamiento). Cada entrada del historial lleva
@@ -336,7 +336,6 @@ async function boot() {
       const { artistId, level } = route;
       history.replaceState(null, '', `${location.pathname}${location.search}#${ROUTES.home}`);
       route = { name: 'home' };
-      firstRender = false;
       loadStoryLink().then((m) => m.playSharedStory(ctx, artistId, level)).catch((err) => console.error(err));
     }
     const routeName = String(location.hash || '').replace(/^#/, '') || 'inicio';
@@ -360,16 +359,11 @@ async function boot() {
     // Un reto, una época o el Cuadro del día compartidos se pueden ver sin pasar por la bienvenida.
     if (!onboarded && route.name !== 'cuadro' && route.name !== 'era') return welcome();
 
-    // Ronda a medias: se retoma en su ruta y, al abrir la app en el inicio, se vuelve a ella.
+    // Ronda a medias: se retoma si se vuelve a entrar en ella (al abrir la app se va al camino, ver boot()).
     const session = readSession(store.get(), index, Date.now());
     const hashName = String(location.hash || '').replace(/^#/, '');
-    const isBoot = firstRender;
-    firstRender = false;
-    if (session) {
-      if (FLOW_ROUTES.has(route.name) && hashName === session.route) {
-        return lazy(token, screen, loadFlows, (m) => m.resumeSession(ctx, screen, session), true);
-      }
-      if (isBoot && route.name === 'home') return go(session.route, { replace: true });
+    if (session && FLOW_ROUTES.has(route.name) && hashName === session.route) {
+      return lazy(token, screen, loadFlows, (m) => m.resumeSession(ctx, screen, session), true);
     }
     const flow = (fn) => lazy(token, screen, loadFlows, (m) => fn(m), true);
     // Abrir la ficha de un pintor nuevo le quita la etiqueta «Nuevo».
@@ -439,7 +433,8 @@ async function boot() {
       toast(MOVE_TOAST);
     });
   });
-  loadAudioWhenIdle();
+  // En la app Android la música suena al abrir, sin esperar al primer toque (MainActivity permite el audio sin gesto).
+  loadAudioWhenIdle(undefined, isNative() ? () => startWithoutGesture(wantsMusic) : null);
   bindBackgroundPause();
   registerServiceWorker();
   // Contador de visitas propio, sin cookies ni datos personales (stats.js). En reposo, como el audio.

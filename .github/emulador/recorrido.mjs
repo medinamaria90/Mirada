@@ -107,6 +107,27 @@ async function checkBigImage(where) {
   check(info?.some((i) => BIG_IMAGE.test(i.src) && i.w > 0), `${where}: el visor pinta el cuadro grande bajado de la web (${JSON.stringify(info?.slice(0, 2))})`);
 }
 
+// La música del mapa: la app la arranca sin esperar a un toque (MainActivity); como mucho, con el primer toque el
+// AudioContext queda «running» y suena la lista de la pantalla, sin cambiar de pantalla.
+const audioState = () => evaluate(`Promise.all([import('/js/audio/context.js'), import('/js/ui/audio-bridge.js')])
+  .then(([c, b]) => ({ ctx: c.contextState(), playing: Boolean(b.audio.getState().playing), list: b.audio.list() }))`);
+async function waitMusic(ms) {
+  const end = Date.now() + ms;
+  let st = await audioState();
+  while (Date.now() < end && !(st.ctx === 'running' && st.playing)) { await sleep(POLL_MS); st = await audioState(); }
+  return st;
+}
+async function checkMusic() {
+  const before = await waitMusic(8000);
+  console.log(`audio sin tocar nada: ${JSON.stringify(before)}`);
+  // Un toque neutro en la esquina de arriba (cabecera), como el primer toque de María en el mapa.
+  for (const type of ['touchStart', 'touchEnd']) {
+    await send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 4, y: 4 }] });
+  }
+  const after = await waitMusic(10000);
+  check(after.ctx === 'running' && after.playing && after.list === 'menu', `tras el primer toque suena la música del mapa (${JSON.stringify(after)})`);
+}
+
 await send('Runtime.enable');
 await send('Page.enable');
 
@@ -142,6 +163,7 @@ if (MODE === 'renderizador') {
   check(await exists('.path') && !(await exists('.welcome')), 'tras reiniciar, abre en el mapa (con el progreso de antes)');
   await sleep(1500);
   await shot('06-reinicio-mapa');
+  await checkMusic();
 }
 
 ws.close();
