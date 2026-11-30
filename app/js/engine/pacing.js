@@ -3,7 +3,9 @@
 //   1. lo que la guía ya proponía antes que el nuevo (un repaso, «Repasar a X» con fallos…): eso ya gana en next-step.js;
 //   2. si no, el siguiente nivel abierto de un pintor aprendido hace tiempo (el que lleva más sin jugarse), nunca el recién
 //      jugado ni uno de las últimas rondas (así tampoco hay tres seguidas del mismo pintor, engine/alternate.js);
-//   3. si no queda ninguno, «Repasar» (next-step.js, con sus reglas: nunca tras otro repaso).
+//   3. si no queda ninguno, «Repasar» (next-step.js, con sus reglas: nunca tras otro repaso), pero solo si trae al menos
+//      SPACER_OTHER_PAINTERS pintores distintos del recién jugado: si no, sería «Repasar a X» justo después de X
+//      (bug del 30/11: partida nueva, Botticelli → «Repasar» solo con Botticelli).
 // Si nada de eso se puede, se queda el nuevo: nunca sin guía. «Ahora no» sobre el nivel propuesto lo deja pasar (deepen.js
 // `waived`). Puro.
 
@@ -12,6 +14,8 @@ import { deepenCandidates, deepenState } from './deepen.js';
 
 // Rondas de otra cosa entre dos pintores nuevos (progress.recent guarda las RECENT_ROUNDS últimas: como mucho, esas).
 export const NEW_PAINTER_GAP = 1;
+// Pintores distintos del recién jugado que debe traer «Repasar» para valer de pausa entre dos nuevos.
+export const SPACER_OTHER_PAINTERS = 2;
 // Pasos que nunca son un pintor nuevo: niveles «a fondo», lo que pide el rango y los repasos de un pintor.
 const NOT_NEW_KINDS = new Set(['deep', 'deepen', 'rank', 'recall', 'retry', 'closure', 'origin']);
 
@@ -68,3 +72,8 @@ export function needsSpacer(progress, index, step) {
   return isNewPainterStep(progress, index, step) && Boolean(recentNewPainter(progress)) && !deepenState(progress).waived;
 }
 
+
+// ¿Vale de pausa un «Repasar» con estos pintores (uno por cuadro)? Solo si hay SPACER_OTHER_PAINTERS distintos de `lastId`.
+export function reviewSpaces(artistIds, lastId) {
+  return new Set(artistIds.filter((id) => id && id !== lastId)).size >= SPACER_OTHER_PAINTERS;
+}

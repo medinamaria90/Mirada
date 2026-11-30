@@ -83,7 +83,7 @@ test('mapa: cada tramo tiene su paisaje aparte (sin src hasta acercarse), el sen
     assert.ok(html.includes(`--era-tint:var(--map-tint-${m.id})`), `${m.id}: sin tinte de terreno`);
   }
   assert.ok(!/<img class="path-land"[^>]* src=/.test(html), 'un paisaje se pide antes de tiempo');
-  assert.equal((html.match(/<svg class="path-trail"/g) || []).length, real.visibleMovements.length + 3, 'un sendero por tramo, el de la franja de abajo, el de la salida y el del museo');
+  assert.equal((html.match(/<svg class="path-trail"/g) || []).length, real.visibleMovements.length + 2, 'un sendero por tramo, el de la salida y el del museo (bajo la salida, ninguno)');
   const firstEra = real.steps[0].movementId;
   const total = real.stepsOf(firstEra).length;
   assert.ok(html.includes(`2 de ${total} pintores: ver la época`), 'la puerta no dice al lector cuántas van');

@@ -2,7 +2,7 @@
 // de una rama (sign-cards.js) y la historia de un pintor (story-core.js). El aspecto cambia (época y tramo en claro, pintor
 // en oscuro sobre su cuadro), pero avanzar, volver y salir es igual en los tres: arriba, barras de progreso, la etiqueta de
 // tipo y, a la derecha, compartir (si aplica) y la X; tocar a la derecha avanza y a la izquierda vuelve, y deslizar también;
-// abajo, «Seguir» (destacado) y, si hay un atajo, «Saltar» o «Ir a las preguntas». En la última tarjeta, el botón principal
+// abajo, «Seguir» (destacado) y, si hay un atajo, «Saltar» o, con preguntas, «Ir a las preguntas». En la última tarjeta, el botón principal
 // pasa a ser lo que toca («Empezar», «Ir a las preguntas», «Volver al camino»…). Estilos en css/deck.css.
 
 import { esc } from './dom.js';
@@ -69,7 +69,8 @@ export function actionsHtml({ secondary = null, primary }) {
 }
 
 // Pie de los carruseles (época y cartel): anterior/siguiente para el teclado y los dos botones; wireDeck pone sus textos.
-// Con preguntas (época y tramo), en la última el principal es «Ir a las preguntas» y otro botón hace lo de siempre (deck-end).
+// Con preguntas (época y tramo), en la última el principal es «Ir a las preguntas» y, si no son obligatorias, otro botón hace
+// lo de siempre (deck-end).
 export const deckFootHtml = () =>
   `${stepButtonsHtml()}${actionsHtml({ secondary: { label: '', action: 'skip' }, primary: { label: DECK_LABEL.next, action: 'primary' } })
     .replace('<button type="button" class="btn btn-primary', '<button type="button" class="btn deck-secondary deck-end" data-deck="end" hidden></button>\n      <button type="button" class="btn btn-primary')}`;
@@ -78,9 +79,11 @@ export const deckFootHtml = () =>
 // derecha, se vuelve tocando a la izquierda y con los botones del pie. scope: donde están la cabecera, el carrusel y el pie
 // (deckFootHtml). endLabel: el principal en la última tarjeta; onEnd, lo que hace. onSkip: «Saltar» mientras quedan tarjetas
 // (si lo hay). more: { label, go } el secundario «Más sobre…» de la última (si lo hay). onClose: la X (si no la cierra otro,
-// como mountSheet); onShare: compartir. questions: { ready, go } (preguntas de concepto, ui/concept-quiz.js): con ready, en la
-// última tarjeta el principal es «Ir a las preguntas» (go) y el botón deck-end lleva endLabel (onEnd); como ready llega
-// tarde (se mira si hay preguntas), wireDeck le pone questions.refresh para repintar los botones.
+// como mountSheet); onShare: compartir. questions: { ready, required, go } (preguntas de concepto, ui/concept-quiz.js): con
+// ready, el atajo deja de saltarlas y lleva a ellas («Ir a las preguntas» en vez de «Saltar»; decisión de María, 30/11) y en
+// la última tarjeta el principal es «Ir a las preguntas» (go); si no son obligatorias (required: una época o un tramo ya
+// terminados), el botón deck-end ofrece además endLabel (onEnd). Como ready llega tarde (se mira si hay preguntas), wireDeck
+// le pone questions.refresh para repintar los botones.
 export function wireDeck(ctx, { scope, track, endLabel, onEnd, onSkip = null, more = null, onClose = null, onShare = null, questions = null }) {
   const slides = [...track.children];
   const total = slides.length;
@@ -99,13 +102,15 @@ export function wireDeck(ctx, { scope, track, endLabel, onEnd, onSkip = null, mo
   const sync = () => {
     pos = Math.max(0, Math.min(total - 1, Math.round(track.scrollLeft / Math.max(1, track.clientWidth))));
     const last = pos === total - 1;
-    const ask = last && Boolean(questions?.ready) && Boolean(end);
+    const toQuestions = Boolean(questions?.ready) && Boolean(end);
+    const ask = last && toQuestions;
+    const optional = ask && !questions.required;
     setBars(scope, pos);
     primary.textContent = ask ? DECK_LABEL.questions : last ? endLabel : DECK_LABEL.next;
-    if (end) { end.hidden = !ask; end.textContent = endLabel; }
-    primary.parentElement.classList.toggle('has-questions', ask);
+    if (end) { end.hidden = !optional; end.textContent = endLabel; }
+    primary.parentElement.classList.toggle('has-questions', optional);
     secondary.dataset.deck = last ? 'more' : 'skip';
-    secondary.textContent = last ? more?.label || '' : DECK_LABEL.skip;
+    secondary.textContent = last ? more?.label || '' : toQuestions ? DECK_LABEL.questions : DECK_LABEL.skip;
     secondary.hidden = last ? !more : !onSkip;
     back.hidden = pos === 0;
     fwd.hidden = last;
@@ -120,7 +125,7 @@ export function wireDeck(ctx, { scope, track, endLabel, onEnd, onSkip = null, mo
       if (what === 'share') { onShare?.(); return; }
       ctx.audio.sfx('tap');
       if (what === 'close') onClose?.();
-      else if (what === 'skip') onSkip?.();
+      else if (what === 'skip') { if (questions?.ready && end) questions.go(); else onSkip?.(); }
       else if (what === 'more') more?.go();
       else if (what === 'end') onEnd();
       else if (what === 'primary') {

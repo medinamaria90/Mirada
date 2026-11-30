@@ -1,5 +1,6 @@
 // Nunca dos pintores nuevos seguidos (decisión de María, 29/11; engine/pacing.js): tras uno nuevo, el siguiente nivel de un
-// pintor aprendido hace tiempo («Profundiza en…») o, si no hay, «Repasar»; si nada se puede, el nuevo (nunca sin guía).
+// pintor aprendido hace tiempo («Profundiza en…») o, si no hay, «Repasar» (si trae otros pintores además del último); si
+// nada se puede, el nuevo (nunca sin guía).
 // Siguen valiendo: no más de dos seguidas del mismo pintor, nada cerrado, y «Ahora no» deja pasar al nuevo.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +12,7 @@ import { seenWorks, deepStatus } from '../app/js/engine/levels.js';
 import { nextStep } from '../app/js/engine/next-step.js';
 import { markClosureSeen } from '../app/js/engine/era-end.js';
 import { noteOffer, skipOffer, settleOffer, deepenState } from '../app/js/engine/deepen.js';
-import { isNewPainterStep, recentNewPainter, spacerLevel, needsSpacer, NEW_PAINTER_GAP } from '../app/js/engine/pacing.js';
+import { isNewPainterStep, recentNewPainter, spacerLevel, needsSpacer, reviewSpaces, NEW_PAINTER_GAP, SPACER_OTHER_PAINTERS } from '../app/js/engine/pacing.js';
 import { reviewSession } from '../app/js/engine/review.js';
 import { streakArtist } from '../app/js/engine/alternate.js';
 
@@ -74,18 +75,23 @@ test('tras un pintor nuevo, el nivel de un pintor aprendido hace tiempo (nunca e
   assert.equal(next.artistId, 'miguel-angel');
 });
 
-test('sin niveles que proponer, «Repasar»; y si tampoco, el nuevo (nunca sin guía)', () => {
-  const { p, out } = playAll(['botticelli']);
-  assert.equal(spacerLevel(p, real), null, 'Botticelli es el recién jugado');
-  const step = nextStep(p, real, TODAY, after('botticelli', out));
-  const canReview = reviewSession(p, real, TODAY).works.length >= 3;
-  if (canReview) assert.equal(step.kind, 'review');
-  else assert.equal(step.artistId, 'masaccio');
+test('sin niveles que proponer, «Repasar» si trae otros pintores; si no, o tras un repaso, el nuevo (nunca sin guía)', () => {
+  // Solo Botticelli: «Repasar» sería solo de él (repasar a X justo después de X), así que va el nuevo.
+  const solo = playAll(['botticelli']);
+  assert.equal(spacerLevel(solo.p, real), null, 'Botticelli es el recién jugado');
+  assert.equal(nextStep(solo.p, real, TODAY, after('botticelli', solo.out)).artistId, 'masaccio');
+  // Con tres y los niveles de los dos primeros hechos: «Repasar» trae a Botticelli y Masaccio, y vale de pausa.
+  const { p: base, out } = playAll(['botticelli', 'masaccio', 'piero']);
+  const deep = {};
+  for (const id of ['botticelli', 'masaccio']) for (const l of real.deepLevels(id)) deep[`${id}:${l.id}`] = { plays: 1, best: 1, mastered: true, last: OLD_DAY };
+  const p = { ...base, deep };
+  assert.equal(spacerLevel(p, real), null);
+  const others = new Set(reviewSession(p, real, TODAY).works.map((id) => real.artwork(id).artistId).filter((id) => id !== 'piero'));
+  assert.ok(others.size >= SPACER_OTHER_PAINTERS, [...others].join());
+  assert.equal(nextStep(p, real, TODAY, after('piero', out)).kind, 'review');
   // Tras un repaso no se propone otro: el nuevo.
-  const again = nextStep(p, real, TODAY, { plan: { kind: 'srs' }, prevKind: 'srs' });
-  assert.ok(again.kind === 'stop' || again.kind === 'review', again.kind);
-  const noReview = nextStep(p, real, TODAY, { ...after('botticelli', out), prevKind: 'srs' });
-  assert.equal(noReview.artistId, 'masaccio', `sin repaso posible, el nuevo: ${noReview.label}`);
+  const noReview = nextStep(p, real, TODAY, { ...after('piero', out), prevKind: 'srs' });
+  assert.equal(noReview.artistId, 'berruguete', `sin repaso posible, el nuevo: ${noReview.label}`);
 });
 
 test('«Ahora no» al nivel intercalado deja pasar al nuevo hasta la siguiente ronda', () => {
@@ -112,7 +118,9 @@ test('30 rondas siguiendo la guía: nunca dos nuevos seguidos, ni tres del mismo
     if (step.kind === 'closure') { p = markClosureSeen(p, real, step.closure, TODAY); opts = {}; r--; continue; }
     assert.ok(step.to && step.kind !== 'path', `ronda ${r}: sin guía (${step.kind})`);
     const isNew = isNewPainterStep(p, real, step);
-    assert.ok(!(isNew && lastNew), `ronda ${r}: dos nuevos seguidos (${step.label})`);
+    // Sin base (menos de SPACER_OTHER_PAINTERS pintores además del último) no hay pausa que valga: puede ir otro nuevo.
+    const known = Object.values(p.artists || {}).filter((a) => (a?.plays || 0) > 0).length;
+    assert.ok(!(isNew && lastNew && known > SPACER_OTHER_PAINTERS), `ronda ${r}: dos nuevos seguidos (${step.label})`);
     if (step.artistId) assert.notEqual(step.artistId, streakArtist(p), `ronda ${r}: tercera seguida de ${step.artistId}`);
     lastNew = isNew;
     news += isNew ? 1 : 0;
@@ -134,4 +142,18 @@ test('30 rondas siguiendo la guía: nunca dos nuevos seguidos, ni tres del mismo
     p = out.progress;
   }
   assert.ok(news >= 8, `el camino sigue avanzando: ${news} nuevos`);
+});
+
+test('partida nueva, se salta la época, Botticelli: lo siguiente no es repasar a Botticelli (bug del 30/11)', () => {
+  assert.equal(SPACER_OTHER_PAINTERS, 2);
+  const p0 = seenClosures(emptyProgress());
+  const first = nextStep(p0, real, TODAY);
+  assert.equal(first.artistId, 'botticelli', first.label);
+  const out = play(p0, 'botticelli');
+  const step = nextStep(out.progress, real, TODAY, { ...after('botticelli', out), prevKind: 'stage', prevStep: first.kind });
+  assert.ok(step.kind !== 'review' && step.kind !== 'recall', `no es un repaso: ${step.label}`);
+  assert.notEqual(step.artistId, 'botticelli', step.label);
+  // «Repasar» solo vale de pausa si trae otros dos pintores además del recién jugado.
+  assert.equal(reviewSpaces(['botticelli', 'botticelli', 'masaccio'], 'botticelli'), false);
+  assert.equal(reviewSpaces(['botticelli', 'masaccio', 'piero'], 'botticelli'), true);
 });

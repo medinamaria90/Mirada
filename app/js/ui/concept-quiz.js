@@ -1,6 +1,8 @@
 // La tanda de preguntas tras las tarjetas de una época (medallón) o de un tramo (rombo): «Ir a las preguntas», el principal
-// de la última tarjeta (ui/deck-nav.js), la abre en la pantalla y al terminar (o al salir con la X) se sigue a lo que tocaba. Se puede saltar, no da puntos ni desbloquea nada;
-// sus respuestas cuentan para «Repasar…» (engine/concepts.js finishConcepts). El banco se carga al primer uso.
+// de la última tarjeta (o «Saltar», ui/deck-nav.js), la abre en la pantalla y al terminar se sigue a lo que tocaba. No se
+// puede saltar (decisión de María, 30/11): «No lo sé» deja pasar cada pregunta, y salir con la X deja la época o el tramo
+// sin terminar (onQuit). No da puntos ni desbloquea nada; sus respuestas cuentan para «Repasar…» (engine/concepts.js
+// finishConcepts). El banco se carga al primer uso.
 
 import { runLesson } from './screens/lesson.js';
 import { randomSeed, createRng } from '../engine/rng.js';
@@ -42,8 +44,9 @@ function afterGuard(then) {
 }
 
 // scope: 'epoca' o 'tramo'; id: el movimiento o la clave del tramo; movement: la época (acento y recall); cardWorks: los
-// cuadros de las tarjetas recién vistas; onEnd(): sigue (tras la última respuesta o al salir).
-export async function runConceptQuiz(ctx, el, { scope, id, movement, cardWorks = new Set(), onEnd }) {
+// cuadros de las tarjetas recién vistas; onEnd(): sigue tras la última respuesta (o si no hay preguntas); onQuit(): al salir
+// con la X a medias (si no se da, onEnd).
+export async function runConceptQuiz(ctx, el, { scope, id, movement, cardWorks = new Set(), onEnd, onQuit = onEnd }) {
   const bank = await loadConceptBank();
   if (!el.isConnected) return;
   const rng = createRng(`concepts:${randomSeed()}`);
@@ -58,7 +61,7 @@ export async function runConceptQuiz(ctx, el, { scope, id, movement, cardWorks =
       const total = summary.firstTry.length;
       ctx.toast(right === total ? '¡Todas acertadas!' : `${right} de ${total} acertadas`);
     }
-    afterGuard(() => { if (el.isConnected) onEnd(); });
+    afterGuard(() => { if (el.isConnected) (summary ? onEnd : onQuit)(); });
   };
   dispose = runLesson(ctx, el, {
     questions,
@@ -68,7 +71,6 @@ export async function runConceptQuiz(ctx, el, { scope, id, movement, cardWorks =
     dunno: true,
     noRetry: true,
     noPoints: true,
-    skippable: true,
     onDone: (summary) => end(summary),
     onQuit: () => end(null),
     onBackAfterDone: () => {},

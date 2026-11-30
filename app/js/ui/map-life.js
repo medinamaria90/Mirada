@@ -142,7 +142,7 @@ export function startMapLife(map, { clock = clockMinute } = {}) {
   let io = null;
   const watchEras = () => {
     if (!io) return;
-    map.querySelectorAll(`:is(${LIVE_PARTS}):not([data-life])`).forEach((li) => { li.dataset.life = '1'; io.observe(li); });
+    map.querySelectorAll(`:is(${LIGHT_PARTS}):not([data-life])`).forEach((li) => { li.dataset.life = '1'; io.observe(li); });
   };
   if (typeof IntersectionObserver === 'function') {
     io = new IntersectionObserver((entries) => entries.forEach((e) => {

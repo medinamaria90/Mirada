@@ -14,7 +14,7 @@ import { PLAYLISTS } from '../../audio/playlists.js';
 import { branchStatus, branchLockReason, branchProgress } from '../../engine/branches.js';
 import { MAP_W, GATE_Y, branchLayout, branchLand, walkedD } from './path-layout.js';
 import { eraPlace } from './path-art.js';
-import { trailSvg, branchEntrySign, backSpot, branchShort, stepName, pct, FOOT_H } from './path-signs.js';
+import { trailSvg, branchEntrySign, backSpot, branchShort, stepName, pct } from './path-signs.js';
 import { tramoLore, branchLore, doorLock } from './path-lore.js';
 import { STATE_LABEL, startedLabel, dotFor, nodeHtml } from './path-nodes.js';
 import { placeMap } from './map-scroll.js';
@@ -89,9 +89,8 @@ function mapHtml(ctx, branch) {
   const walked = at >= 0 ? walkedD(layout, at) : done ? walkedD(layout) : '';
   const land = branchLand(branch);
   const tint = `var(--map-tint-${esc(land)})`;
-  // Bajo la barra de abajo, el sendero sigue hasta el borde (no empieza cortado en seco).
-  const foot = `M${layout.start.x} 0V${FOOT_H}`;
-  return `<li class="path-foot" style="--era-tint:${tint}" aria-hidden="true">${trailSvg(FOOT_H, foot, [], walked ? foot : '')}</li>
+  // Bajo la puerta, solo prado hasta la barra de abajo: el camino de la rama empieza en ella.
+  return `<li class="path-foot" style="--era-tint:${tint}" aria-hidden="true"></li>
     <li class="path-era has-gate" data-era="${esc(branch.id)}" style="--gate-y:${GATE_Y};--era-tint:${tint};--era-prev:${tint};--era-h:${layout.h};aspect-ratio:${MAP_W}/calc(${layout.h} * var(--k, 1))">
       <img class="path-land" alt="" width="${MAP_W}" height="${layout.h}" decoding="async" data-src="img/mapa/rama-${esc(branch.id)}.svg">
       ${trailSvg(layout.h, layout.trail, [{ spur: layout.back.spur, open: true }], walked)}
