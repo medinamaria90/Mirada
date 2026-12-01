@@ -164,6 +164,8 @@
   --gate-vault-mix: 30%;        /* fondo del pasadizo del arco, en penumbra */
   --gate-dark-mix: 40%;         /* hierro y agujas del reloj, hacia la noche */
   --gate-grain-mix: 22%;        /* junta y herrajes del portón */
+  --gate-plinth-mix: 62%;       /* zócalo, más oscuro que el muro */
+  --gate-ring-mix: 45%;         /* rosca de dovelas del arco: enmarca el medallón */
   --gate-quoin-mix: 35%;        /* sillares de esquina, apenas más claros que el muro */
   --gate-rubble-mix: 32%;       /* tapia de mampuesto (Realismo), algo más oscura que el prado */
   --gate-lime-mix: 55%;         /* tapia encalada (Provenza), más clara que la torre */

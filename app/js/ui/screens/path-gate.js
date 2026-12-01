@@ -20,6 +20,17 @@ const LANTERN = { dx: 8, y: 34 };
 const WINDOWS = [{ y: 82, h: 7.5 }, { y: 63, h: 7 }];
 const SLIT = { y: 38, h: 7 };
 const PORTAL_BANDS = [5, 15];   // herrajes del portón, sobre el pie
+// La muralla va algo por detrás de la puerta (WALL_BACK de fondo): la puerta se adelanta, con su zócalo más alto y su
+// sombra más honda, y la cara lateral de la torre derecha baja hasta el suelo.
+export const WALL_BACK = 8;
+const GATE_PLINTH_H = 9;
+const GATE_SHADE = [3, 5.5];
+const NICHE = { at: 62, w: 7, y: 22, h: 18 };   // hornacinas ciegas en los machones, a los lados del arco
+// Guiños: matas de hiedra que trepan por los lienzos (desde la torre: dx, ancho, alto) y por la torre izquierda; grupos
+// de girasoles al pie (dx desde la torre de su lado).
+const IVY_WALL = [[-1, 30, 20, 22], [1, 44, 26, 26], [1, 124, 16, 15]];
+const IVY_TOWER = { dx: 6, w: 12, h: 44 };
+const SUNFLOWERS = [[-1, 22], [-1, 84], [1, 30], [1, 96]];
 const QUOIN = { h: 4.4, gap: 8.8, w: [4.4, 2.8] };
 
 // Nombre de la placa del ático: el de la época sin paréntesis, en una o dos líneas de capitales. Si no cabe, uno corto
@@ -83,10 +94,16 @@ function gatehouse(x, y, st, locked) {
   const key = archTop(st.arch, x, y, a + ring);
   return piece('land-side', inner) + piece('gate-vault', far) + doors
     + piece('land-front', [rectD(x - half, top, half * 2, body + attic), inner], ' fill-rule="evenodd"')
-    + piece('gate-quoin', [outer, inner], ' fill-rule="evenodd"') + piece('land-top', rectD(x - 2.6, key - 1, 5.2, ring + 2.2)) + piece('land-side', rectD(x + 2.6, key - 0.4, 0.9, ring + 1.6))
+    + piece('gate-ring', [outer, inner], ' fill-rule="evenodd"') + niches(x, y) + piece('land-top', rectD(x - 2.6, key - 1, 5.2, ring + 2.2)) + piece('land-side', rectD(x + 2.6, key - 0.4, 0.9, ring + 1.6))
     + piece('land-top', rectD(x - half - 1, y - body, half * 2 + 2, 1.6)) + piece('gate-eave', rectD(x - half, y - body + 1.6, half * 2, 1.3))
     + box(x - half - 2, top, half * 2 + 4, slab, d + 2) + piece('gate-eave', rectD(x - half, top, half * 2, 1.3))
     + crest(st.crest, x, top - slab, half);
+}
+// Hornacinas ciegas en los machones (dan escala a la fachada entre el arco y las torres), con su repisa con luz.
+function niches(x, y) {
+  const { at, w, y: up, h } = NICHE;
+  const ds = [x - at, x + at].map((nx) => `M${f(nx - w / 2)} ${f(y - up)}V${f(y - up - h + w / 2)}a${f(w / 2)} ${f(w / 2)} 0 0 1 ${f(w)} 0V${f(y - up)}Z`);
+  return piece('land-side', ds) + piece('land-top', [x - at, x + at].map((nx) => rectD(nx - w / 2 - 1, y - up, w + 2, 1.4)));
 }
 // Portón cerrado al fondo del arco: dos hojas de madera con su junta y dos bandas de herraje.
 function portal(x, y, a, kind) {
@@ -107,33 +124,40 @@ function moon(x, y) {
     const yTop = y - towerH;
     const fl = [tx - 1.5, yTop];
     const apex = [tx + w / 2 + dx / 2, yTop - dy / 2 - roofH];
-    return [rectD(tx, yTop, MOON_W, towerH - PLINTH.h), polyD([fl, apex, [apex[0] + MOON_W, apex[1]], [fl[0] + MOON_W, fl[1]]])];
+    return [rectD(tx, yTop, MOON_W, towerH - GATE_PLINTH_H), polyD([fl, apex, [apex[0] + MOON_W, apex[1]], [fl[0] + MOON_W, fl[1]]])];
   });
   return piece('gate-moon', [...edges, rectD(x - half - 2, y - body - attic - slab, half * 2 + 4, MOON_W * 0.8)]);
 }
 
-// Guiños al pie y en los lienzos (hiedra del Romanticismo, girasoles de la Provenza), en sitios fijos de cada lienzo.
-function extras(st, x, y) {
-  const x0 = x - CITY.half - CITY.tower;
-  const x1 = x + CITY.half + CITY.tower;
-  if (st.extra === 'hiedra') return ivy([[x0 - 30, y + 1, 20, 22], [x1 + 44, y + 1, 26, 26], [x1 + 124, y + 1, 16, 15], [x0 + 6, y + 1, 12, 44]]);
-  if (st.extra === 'girasoles') return sunflowers([[x0 - 22, y], [x0 - 84, y], [x1 + 30, y], [x1 + 96, y]]);
+// Guiños al pie de los lienzos (hiedra del Romanticismo, girasoles de la Provenza); yw: el pie de la muralla.
+function extras(st, x, yw) {
+  const edge = (side) => (side < 0 ? x - CITY.half - CITY.tower : x + CITY.half + CITY.tower + WALL_BACK);
+  if (st.extra === 'hiedra') {
+    const tower = [x - CITY.half - CITY.tower + IVY_TOWER.dx, yw + 3, IVY_TOWER.w, IVY_TOWER.h];
+    return ivy([...IVY_WALL.map(([side, dx, w, h]) => [edge(side) + side * dx, yw + 1, w, h]), tower]);
+  }
+  if (st.extra === 'girasoles') return sunflowers(SUNFLOWERS.map(([side, dx]) => [edge(side) + side * dx, yw]));
   return '';
 }
 
-// La puerta entera: sombra y lienzos, torre izquierda, cuerpo, torre derecha (que tapa lo que queda detrás), un zócalo
-// corrido de borde a borde (sin juntas entre lienzo y torre) con sus matas, faroles y guiños. style: id de la época o del paisaje de la rama.
+// La puerta entera, de atrás hacia delante: la muralla (algo retranqueada) con su sombra, zócalo y matas; la sombra
+// honda de la puerta; torre izquierda, cuerpo y torre derecha; el lienzo derecho (tapa lo que queda detrás de la cara
+// lateral de la torre); el zócalo de la puerta, más alto, con su canto; faroles, guiños y filo de luna.
+// style: id de la época o del paisaje de la rama.
 export function eraGate(x, y, { locked = false, style = '' } = {}) {
   const st = gateStyle(style);
   const { half, tower: w, arch: a } = CITY;
+  const [bx, by] = depth(WALL_BACK);
+  const yw = y - by;
   const xl = x - half - w;
   const xr = x + half;
-  const left = wallRun(st.wall, EDGE.left, xl, y, st);
-  const right = wallRun(st.wall, xr + w, EDGE.right, y, st);
-  const ground = shadeBand(EDGE.left, EDGE.right, y);
+  const wallFoot = (x0, x1) => plinth(x0, x1, yw) + tufts(x0, x1, yw);
+  const left = wallRun(st.wall, EDGE.left, xl + bx, yw, st) + wallFoot(EDGE.left, xl);
+  const right = wallRun(st.wall, xr + w + bx, EDGE.right, yw, st) + wallFoot(xr + w + bx, EDGE.right);
+  const ground = shadeBand(EDGE.left, EDGE.right, yw) + shadeBand(xl, xr + w, y, GATE_SHADE);
   const towers = { left: tower(xl, y, { ...st, side: 'left' }), right: tower(xr, y, { ...st, side: 'right' }) };
-  const base = plinth(EDGE.left, x - a, y) + plinth(x + a, EDGE.right, y) + tufts(EDGE.left, EDGE.right, y, [[x - a - 4, x + a + 4]]);
-  const details = lanterns(x, y) + extras(st, x, y) + moon(x, y);
+  const base = plinth(xl, x - a, y, GATE_PLINTH_H) + plinth(x + a, xr + w, y, GATE_PLINTH_H) + piece('gate-plinth', faceSide(xr + w, y + PLINTH.sink, PLINTH.out, GATE_PLINTH_H + PLINTH.sink, WALL_BACK))
+    + tufts(xl, xr + w, y, [[x - a - 4, x + a + 4]]);
+  const details = lanterns(x, y) + extras(st, x, yw) + moon(x, y);
   return ground + left + towers.left + gatehouse(x, y, st, locked) + towers.right + right + base + details;
 }
-

@@ -35,7 +35,7 @@ export const gateStyle = (id) => ({ ...BASE, ...(STYLES[id] || {}) });
 const SPRING = 10;          // arranque del arco: a la altura del centro del medallón
 const POINT_H = 38;
 const CATENARY_H = 48;
-const CATENARY_W = 1.15;   // el catenario, algo más ancho al pie (sube estrechándose)
+const CATENARY_W = 1;      // el catenario, del ancho del medallón al pie (sube estrechándose)
 const pointR = (a, h) => (a * a + h * h) / (2 * a);
 export function archD(kind, x, y, a, up = 0) {
   if (kind === 'catenaria') return `M${f(x - a * CATENARY_W)} ${f(y)}Q${f(x)} ${f(y - 2 * (CATENARY_H + up))} ${f(x + a * CATENARY_W)} ${f(y)}Z`;

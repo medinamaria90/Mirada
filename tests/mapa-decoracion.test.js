@@ -95,7 +95,7 @@ test('decoración: la sombra de las puertas y de la muralla es la de las casas (
   const gate = shapesOf(`<svg>${eraGate(200, 300)}</svg>`);
   assert.ok(!gate.some((s) => /gate-shadow/.test(s.attrs.class || '')), 'queda la sombra en paralelogramo');
   const shade = gate.filter((s) => /land-shade/.test(s.attrs.class || '')).map(boxOf);
-  assert.ok(shade.length && shade.every((b) => b.y1 - b.y0 <= 8 && Math.abs(b.y0 - 299) <= 1.5), 'la sombra no está al pie');
+  assert.ok(shade.length && shade.every((b) => b.y1 - b.y0 <= 8 && Math.abs(b.y0 - 299) <= 3.5), 'la sombra no está al pie');
   // La muralla de salida va con su puerta, delante del sendero (startArt().front), no detrás.
   const back = shapesOf(`<svg>${startArt().back}</svg>`);
   assert.ok(!back.some((s) => /land-shade/.test(s.attrs.class || '') && boxOf(s).x1 - boxOf(s).x0 > 100), 'la muralla de salida sigue detrás del sendero');

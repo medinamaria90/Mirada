@@ -1,26 +1,27 @@
 // Lienzos de muralla a cada lado de la puerta de una época (path-gate.js), de borde a borde del mapa: marcan la frontera
-// entre dos épocas. Mismo volumen que la puerta (path-volume.js): techo, frente, zócalo que entra en la tierra, sombra de
-// contacto y la sombra suave al pie (el zócalo corrido lo pone la puerta), corrida a la derecha como la de las casas. Cada época remata el suyo a su manera
-// (almenas, tapia, balaustrada, verja de hierro u ondas modernistas); algunas añaden un guiño (hiedra, girasoles).
+// entre dos épocas. Mismo volumen que la puerta (path-volume.js): paseo de ronda (techo), frente y remate; la sombra
+// suave al pie (corrida a la derecha como la de las casas) y la de contacto. El zócalo y las matas los pone la puerta.
+// Cada época remata el suyo a su manera (almenas, tapia, balaustrada, verja de hierro u ondas modernistas); algunas
+// añaden un guiño (hiedra, girasoles).
 
 import { f } from './path-layout.js';
 import { depth, piece, polyD, rectD, faceFront, faceTop, box, pyramid, contactD, merlons, SHADE } from './path-volume.js';
 
-export const WALL_D = 10;                       // fondo del lienzo
+export const WALL_D = 18;                       // fondo del lienzo: su paseo de ronda se ve detrás del remate
 export const WALL_H = { almenas: 30, tapia: 24, balaustrada: 12, verja: 9, ondas: 26 };
 // Lo más alto de cada remate sobre el pie (el paisaje deja libre esa franja: tools/mapa-layout.mjs).
-export const WALL_TOP = 36;
+export const WALL_TOP = 42;
 const BALUSTER = { step: 5, w: 2.2, h: 7 };
 const PEDESTAL = { step: 46, w: 6, h: 12 };
 const IRON = { step: 4.5, h: 18, rails: [3.5, 15], pillar: 52, pillarW: 8, pillarH: 31 };
-const WAVE = { amp: 2.6, len: 9, rise: 3 };
+const WAVE = { amp: 2.6, len: 9, rise: 3, eave: 1.8 };
 const SHADE_BANDS = [3, 6.5];
 const BUTTRESS = { step: 44, w: 5, k: 0.72 };   // contrafuertes de la tapia de campo
 const TILE_STEP = 4;                            // canales del tejadillo de teja
 
 // Sombra al pie de un tramo largo: dos bandas translúcidas (más oscura junto al muro, que se desvanece), con el mismo
 // color y desplazamiento que la de las casas, y la línea de contacto.
-export const shadeBand = (x0, x1, y) => SHADE_BANDS.map((h) => `<rect class="land-shade" x="${f(x0 + SHADE.dx)}" y="${f(y - 1)}" width="${f(x1 - x0)}" height="${f(h)}" rx="${f(h / 2)}"/>`).join('')
+export const shadeBand = (x0, x1, y, bands = SHADE_BANDS) => bands.map((h) => `<rect class="land-shade" x="${f(x0 + SHADE.dx)}" y="${f(y - 1)}" width="${f(x1 - x0)}" height="${f(h)}" rx="${f(h / 2)}"/>`).join('')
   + piece('gate-contact', contactD(x0, x1 + SHADE.dx, y));
 
 const body = (x0, x1, y, h, front = 'land-front') => piece('land-top', faceTop(x0, y, x1 - x0, h, WALL_D)) + piece(front, faceFront(x0, y, x1 - x0, h));
@@ -46,8 +47,9 @@ const CROWN = {
     const tile = polyD([[x0 - 1.5, y - h + 1], [x1 + 1.5, y - h + 1], [x1 + 1.5 + dx / 2, top], [x0 - 1.5 + dx / 2, top]]);
     const ridges = [];
     for (let x = x0; x < x1; x += TILE_STEP) ridges.push(polyD([[x, y - h + 1], [x + 1.1, y - h + 1], [x + 1.1 + dx / 2, top], [x + dx / 2, top]]));
-    return body(x0, x1, y, h, 'gate-lime') + piece('land-tile', tile) + piece('land-tile-2', [...ridges, rectD(x0 - 1.5 + dx / 2, top - 0.6, x1 - x0 + 3, 1.1)])
-      + piece('gate-eave', rectD(x0, y - h + 1, x1 - x0, 2));
+    return body(x0, x1, y, h, 'gate-lime') + piece('land-tile', tile)
+      + piece('land-tile-2', [...ridges, rectD(x0 - 1.5 + dx / 2, top - 0.6, x1 - x0 + 3, 1.1), rectD(x0 - 1.5, y - h + 0.2, x1 - x0 + 3, 1.3)])
+      + piece('gate-eave', rectD(x0, y - h + 1.5, x1 - x0, 2));
   },
   // Balaustrada de jardín (Rococó): murete, balaustres, pasamanos y pedestales con su remate de bola.
   balaustrada(x0, x1, y) {
@@ -90,7 +92,8 @@ const CROWN = {
     xs.push(x1);
     const front = polyD([[x0, y], ...xs.map((x) => [x, top(x)]), [x1, y]]);
     const band = polyD([...xs.map((x) => [x, top(x)]), ...xs.slice().reverse().map((x) => [x + dx, top(x) - dy])]);
-    return piece('land-top', band) + piece('land-front', front) + trencadis(xs.filter((_, i) => i % 2).map((x) => [x + dx / 2, top(x) - dy / 2]));
+    const eave = polyD([...xs.map((x) => [x, top(x)]), ...xs.slice().reverse().map((x) => [x, top(x) + WAVE.eave])]);
+    return piece('land-top', band) + piece('land-front', front) + piece('gate-eave', eave) + trencadis(xs.filter((_, i) => i % 2).map((x) => [x + dx / 2, top(x) - dy / 2]));
   },
 };
 
@@ -98,7 +101,7 @@ const CROWN = {
 const TESSERA = ['land-bloom', 'land-gold', 'land-leaf', 'land-slate'];
 export function trencadis(points, r = 1.05) {
   const by = TESSERA.map(() => []);
-  points.forEach(([x, y], i) => by[(i * 3 + Math.round(x)) % TESSERA.length].push(`M${f(x - r)} ${f(y)}a${r} ${r} 0 1 0 ${f(2 * r)} 0a${r} ${r} 0 1 0 ${f(-2 * r)} 0Z`));
+  points.forEach(([x, y], i) => by[(((i * 3 + Math.round(x)) % TESSERA.length) + TESSERA.length) % TESSERA.length].push(`M${f(x - r)} ${f(y)}a${r} ${r} 0 1 0 ${f(2 * r)} 0a${r} ${r} 0 1 0 ${f(-2 * r)} 0Z`));
   return TESSERA.map((cls, i) => piece(cls, by[i])).join('');
 }
 

@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { shapesOf, boxOf } from './lib/svg-cajas.js';
-import { eraGate, eraPlace, CITY } from '../app/js/ui/screens/path-gate.js';
+import { eraGate, eraPlace, CITY, WALL_BACK } from '../app/js/ui/screens/path-gate.js';
 import { GATE_STYLES, gateStyle } from '../app/js/ui/screens/path-gate-styles.js';
 import { WALL_TOP } from '../app/js/ui/screens/path-wall.js';
 import { depth } from '../app/js/ui/screens/path-volume.js';
@@ -64,37 +64,44 @@ test('puertas: los tejados de las torres son pirámides (cara con luz y cara en 
   }
 });
 
-test('puertas: asentadas en el suelo (zócalo corrido que entra en la tierra, sombra de contacto y sombra suave al pie)', () => {
+test('puertas: asentadas en el suelo (zócalo que entra en la tierra, más alto en la puerta, contacto y sombra al pie)', () => {
+  const [bx, by] = depth(WALL_BACK);
+  const yw = Y - by;
   for (const style of STYLES) {
     const shapes = shapesOf(eraGate(X, Y, { style }));
     const plinths = shapes.filter((s) => cls(s) === 'gate-plinth').map(boxOf);
-    assert.equal(plinths.length, 2, `${style}: el zócalo no va a los dos lados del paso`);
-    const [l, r] = plinths.sort((a, b) => a.x0 - b.x0);
-    assert.ok(l.x0 < 0 && r.x1 > MAP_W, `${style}: el zócalo no corre de borde a borde`);
-    assert.ok(l.x1 <= X - CITY.arch + 1.5 && r.x0 >= X + CITY.arch - 1.5, `${style}: el zócalo tapa el paso del arco`);
-    assert.ok(l.y1 > Y && l.y0 < Y - 4, `${style}: el zócalo no entra en la tierra o es una raya`);
+    assert.ok(plinths.some((b) => b.x0 < 0) && plinths.some((b) => b.x1 > MAP_W), `${style}: el zócalo de la muralla no corre de borde a borde`);
+    const gate = plinths.filter((b) => near(b.y1, Y + 1, 0.6) && b.x0 >= X - CITY.half - CITY.tower - 2);
+    assert.ok(gate.length >= 2, `${style}: la puerta no lleva su zócalo propio`);
+    assert.ok(gate.every((b) => b.x1 <= X - CITY.arch + 1.5 || b.x0 >= X + CITY.arch - 1.5 || b.x1 - b.x0 < 6), `${style}: el zócalo tapa el paso del arco`);
+    const tall = (b) => b.y1 - b.y0;
+    assert.ok(Math.max(...gate.map(tall)) > Math.max(...plinths.filter((b) => b.x0 < 0).map(tall)) + 2, `${style}: el zócalo de la puerta no es más alto que el de la muralla`);
+    assert.ok(plinths.every((b) => b.y1 > b.y0 + 4), `${style}: el zócalo es una raya`);
     const contact = shapes.filter((s) => cls(s) === 'gate-contact').map(boxOf);
-    assert.ok(contact.some((b) => b.x0 < 0 && b.x1 > MAP_W && b.y0 <= Y && b.y1 >= Y), `${style}: sin sombra de contacto al pie`);
+    assert.ok(contact.some((b) => b.x0 < 0 && b.x1 > MAP_W && b.y0 <= yw && b.y1 >= yw), `${style}: la muralla sin sombra de contacto al pie`);
+    assert.ok(contact.some((b) => b.y0 <= Y && b.y1 >= Y && b.x1 - b.x0 < MAP_W), `${style}: la puerta sin sombra de contacto al pie`);
     const shade = shapes.filter((s) => cls(s) === 'land-shade').map(boxOf);
-    assert.ok(shade.length && shade.every((b) => b.y0 >= Y - 1.5 && b.y1 <= Y + 8 && b.x0 > -20), `${style}: la sombra no está al pie`);
+    assert.ok(shade.length && shade.every((b) => b.y0 >= yw - 1.5 && b.y1 <= Y + 8), `${style}: la sombra no está al pie`);
     assert.ok(shade.every((b) => b.x0 >= -14 + 2), `${style}: la sombra no va corrida a la derecha como la de las casas`);
+    assert.ok(bx > 0, 'la muralla no va retranqueada');
   }
 });
 
-test('murallas: de borde a borde, con volumen, por debajo de su franja y empalmadas con las torres', () => {
+test('murallas: de borde a borde, con paseo de ronda, retranqueadas tras la puerta y por debajo de su franja', () => {
+  const [bx, by] = depth(WALL_BACK);
   for (const style of STYLES) {
     const shapes = shapesOf(eraGate(X, Y, { style }));
     const xl = X - CITY.half - CITY.tower;
     const xr = X + CITY.half + CITY.tower;
     const fronts = shapes.filter((s) => /^(land-front|gate-rubble|gate-lime)$/.test(cls(s))).map(boxOf);
-    const leftWall = fronts.find((b) => b.x0 < 0 && near(b.y1, Y, 0.6));
-    const rightWall = fronts.find((b) => b.x1 > MAP_W && near(b.y1, Y, 0.6));
+    const leftWall = fronts.find((b) => b.x0 < 0 && near(b.y1, Y - by, 0.6));
+    const rightWall = fronts.find((b) => b.x1 > MAP_W && near(b.y1, Y - by, 0.6));
     assert.ok(leftWall && rightWall, `${style || 'por defecto'}: la muralla acaba de golpe dentro del mapa`);
-    assert.ok(near(leftWall.x1, xl, 0.6) && near(rightWall.x0, xr, 0.6), `${style}: la muralla no empalma con las torres`);
-    // Volumen: el lienzo lleva su techo (land-top) que se va hacia atrás, a la derecha.
+    assert.ok(near(leftWall.x1, xl + bx, 0.6) && near(rightWall.x0, xr + bx, 0.6), `${style}: la muralla no empalma con las torres`);
+    // Paseo de ronda: un techo (land-top) de verdad, que se va hacia atrás, a la derecha.
+    const [, dyw] = depth(18);
     const tops = shapes.filter((s) => cls(s) === 'land-top').map(boxOf);
-    assert.ok(tops.some((b) => b.x0 < 0 && b.y0 < leftWall.y0 - 2 && b.y1 - b.y0 >= 2), `${style}: la muralla es una banda plana`);
-    // Nada de la muralla ni de su remate sube por encima de su franja (el paisaje la deja libre).
+    assert.ok(tops.some((b) => b.x0 < 0 && b.y0 < leftWall.y0 - 2 && b.y1 - b.y0 >= dyw - 0.5), `${style}: la muralla es una banda plana`);
     const wallShapes = shapes.map(boxOf).filter((b) => b.x1 < xl - 1 || b.x0 > xr + depth(CITY.towerD)[0] + 1);
     assert.ok(wallShapes.every((b) => b.y0 >= Y - WALL_TOP - 0.5), `${style}: la muralla sube por encima de su franja`);
   }
