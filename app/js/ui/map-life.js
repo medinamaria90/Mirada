@@ -105,7 +105,15 @@ export function startMapLife(map, { clock = clockMinute } = {}) {
     applyDaylight(map, clock(), litNow());
     map.classList.toggle('is-alive', alive());
   };
+  // Mientras se desplaza el mapa, ni racha ni escena nueva: el viento dobla los árboles dentro del SVG del paisaje (cada
+  // fotograma, en el hilo principal) y una escena mide el tramo; esperan a que el mapa esté quieto.
+  const busy = (fn) => {
+    if (quiet()) return false;
+    later(fn, INPUT_QUIET_MS);
+    return true;
+  };
   const gust = () => {
+    if (alive() && busy(gust)) return;
     if (alive()) {
       map.classList.add('is-gust');
       later(() => map.classList.remove('is-gust'), GUST_MS);
@@ -121,6 +129,7 @@ export function startMapLife(map, { clock = clockMinute } = {}) {
     return true;
   };
   const scene = () => {
+    if (alive() && busy(scene)) return;
     if (alive() && playing < MAX_SCENES) {
       const light = mapLight(clock(), forcedTheme());
       // Se prueba en los tramos a la vista, al azar, hasta que algo encaja.

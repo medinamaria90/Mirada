@@ -30,6 +30,7 @@ export function watchReturn(el, launch) {
   let step = null;
   let dot = null;
   let away = false;
+  let dotY = null;       // altura de la parada en la página (la da el vigilante al entrar o salir de la vista)
   let frame = 0;
   let stopTravel = () => {};
   // Mientras está la tarjeta de pintores nuevos (abajo, en el mismo sitio), la píldora se esconde.
@@ -38,15 +39,23 @@ export function watchReturn(el, launch) {
     const shown = Boolean(step) && !(dot && !away) && !el.querySelector('.news-card:not(.is-leaving)');
     pill.classList.toggle(SHOWN, shown);
     arrow.hidden = !dot;
-    if (dot) pill.classList.toggle('is-up', pointsUp(dot.getBoundingClientRect().top, window.innerHeight));
+    // Sin medir la parada a cada desplazamiento (obligaba a recalcular la maqueta en cada fotograma): su altura en la
+    // página no cambia al desplazarse, así que basta con restarle lo desplazado.
+    if (dot && dotY === null) dotY = dot.getBoundingClientRect().top + window.scrollY;
+    if (dot) pill.classList.toggle('is-up', pointsUp(dotY - window.scrollY, window.innerHeight));
   };
   const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
-  const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver(([entry]) => { away = !entry.isIntersecting; update(); }, { rootMargin: VIEW_MARGIN }) : null;
+  const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver(([entry]) => {
+    away = !entry.isIntersecting;
+    dotY = entry.boundingClientRect.top + window.scrollY;
+    update();
+  }, { rootMargin: VIEW_MARGIN }) : null;
   const set = (nextStep, nextDot) => {
     step = nextStep;
     if (nextDot !== dot) {
       if (dot) io?.unobserve(dot);
       dot = nextDot;
+      dotY = null;
       away = !io;
       if (dot) io?.observe(dot);
     }
@@ -61,8 +70,11 @@ export function watchReturn(el, launch) {
     stopTravel();
     stopTravel = travelTo(dot);
   });
+  // Si cambia la maqueta (letra, giro de pantalla), la altura de la parada se vuelve a medir.
+  const onResize = () => { dotY = null; onScroll(); };
   const news = new MutationObserver(onScroll);
   news.observe(el, { childList: true, subtree: false });
   window.addEventListener('scroll', onScroll, { passive: true });
-  return { set, stop: () => { stopTravel(); io?.disconnect(); news.disconnect(); window.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); pill.remove(); } };
+  window.addEventListener('resize', onResize, { passive: true });
+  return { set, stop: () => { stopTravel(); io?.disconnect(); news.disconnect(); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize); cancelAnimationFrame(frame); pill.remove(); } };
 }

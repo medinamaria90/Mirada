@@ -20,6 +20,7 @@ import { STATE_LABEL, startedLabel, dotFor, nodeHtml } from './path-nodes.js';
 import { placeMap } from './map-scroll.js';
 import { rememberMap, recallMap, forgetMap } from './map-memory.js';
 import { setMapFocus, takeBranchFocus, showLockNote, watchMapMode, watchLandscapes, levelCard, pathActions, frontSvg } from './path-map.js';
+import { markMapPage } from './map-page.js';
 import { startMapLife } from '../map-life.js';
 import { addLevelRings } from '../deep-badges.js';
 import { watchStoryPrefetch } from '../story-prefetch.js';
@@ -137,7 +138,7 @@ export async function renderBranch(ctx, el, branchId) {
   const memo = `rama-${branch.id}`;
   if (ctx.prevRoute() === 'inicio') forgetMap(memo);
   const back = recallMap(memo);
-  const stops = [() => rememberMap(memo, map), watchMapMode(map), life.stop];
+  const stops = [() => rememberMap(memo, map), watchMapMode(map), markMapPage(map), life.stop];
   addLevelRings(ctx, el);
   stops.push(watchStoryPrefetch(el).stop);
   if (ctx.store.get().progress.roster?.fresh?.length) import('../new-painters.js').then((m) => m.tagNewStops(ctx, el)).catch((err) => console.error(err));

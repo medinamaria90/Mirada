@@ -5,6 +5,7 @@ import { icons } from '../icons.js';
 import { page } from '../shell.js';
 import { artFrame } from '../art.js';
 import { renderPathMap, pathActions, watchLandscapes, scrollToCurrent, fillPendingEras, watchMapMode, HOME_MAP } from './path-map.js';
+import { markMapPage } from './map-page.js';
 import { rememberMap } from './map-memory.js';
 import { liveArt } from '../map-land.js';
 import { watchReturn } from './map-return.js';
@@ -106,7 +107,7 @@ export function renderHome(ctx, el) {
     // «Profundiza en…» a la vista: cuenta para la rotación (jugar otra cosa la salta: engine/deepen.js).
     if (recommended.kind === 'deepen') ctx.store.update((s) => ({ ...s, progress: deepen.noteOffer(s.progress, ctx.index, recommended.offer) }));
   }).catch((err) => console.error(err));
-  const stops = [() => rememberMap(HOME_MAP, map), fillPendingEras(ctx, el, () => { watchLandscapes(el); addLevelRings(ctx, el); tagNew(); life.refresh(); stories?.refresh(); showCue(); }), watchMapMode(map), life.stop, () => returnBtn.stop(), () => stories?.stop()];
+  const stops = [() => rememberMap(HOME_MAP, map), fillPendingEras(ctx, el, () => { watchLandscapes(el); addLevelRings(ctx, el); tagNew(); life.refresh(); stories?.refresh(); showCue(); }), watchMapMode(map), markMapPage(map), life.stop, () => returnBtn.stop(), () => stories?.stop()];
   addLevelRings(ctx, el);
   stories = watchStoryPrefetch(el);
   // Desplazamiento rápido por épocas (map-scrubber.js), cargado después de pintar: no pesa en el arranque.
