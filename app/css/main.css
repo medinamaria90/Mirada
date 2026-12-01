@@ -199,7 +199,7 @@ ol, ul { list-style: none; margin: 0; padding: 0; }
    pequeñas (radio 8) para nombres y tramos. Jerarquía: actual > hechos > siguiente > cerrados.
    Con letra grande o pantalla muy estrecha (el mapa mide menos de 20em) pasa a camino en línea: ver abajo. */
 .home-main { position: relative; }
-html:has(.path-map) { scroll-padding-top: calc(var(--topbar-h) + 16px); scroll-padding-bottom: calc(var(--map-pill-clear) + var(--safe-b)); }
+html.is-map { scroll-padding-top: calc(var(--topbar-h) + 16px); scroll-padding-bottom: calc(var(--map-pill-clear) + var(--safe-b)); }
 .path-map { --map-fs: 1rem; position: relative; display: flex; flex-direction: column-reverse; margin: 1.2rem -1.1rem 0; padding: 0; list-style: none; overflow: hidden; container-type: inline-size; }
 .path-map.is-linear { --map-fs: 1rem; }
 .map-probe { position: absolute; width: 1rem; height: 1px; visibility: hidden; pointer-events: none; }
@@ -209,7 +209,7 @@ html:has(.path-map) { scroll-padding-top: calc(var(--topbar-h) + 16px); scroll-p
    itinerario: la salida siempre puede quedar por encima de ella. Es el mismo suelo, con la misma luz que la salida
    (mapa-vivo.css y map-life.js), nunca una franja de otro tono. */
 .page-home:not(.page-branch) .path-foot { height: calc(var(--map-pill-clear) + var(--safe-b)); }
-.page-home:has(.path-foot) { padding-bottom: 0; }
+.page-home.page-map { padding-bottom: 0; }   /* .page-map: screens/map-page.js */
 .path-era, .path-museum, .path-start { position: relative; width: 100%; min-width: 0; background: var(--era-tint); }
 .path-era, .path-museum { margin-bottom: -1px; }
 /* Cada época se pinta solo cerca de la pantalla (56 nodos y 9 paisajes no hacen falta a la vez). */
@@ -983,7 +983,7 @@ dialog { overscroll-behavior: contain; }
 
 /* Mapa: final del camino */
 .finale { display: grid; justify-items: center; gap: .7rem; margin-top: 2.6rem; padding: 1.4rem 1.1rem; border-radius: var(--radius); background: var(--surface); box-shadow: var(--lift-sm); text-align: center; }
-/* Último de la página: la barra de abajo y la píldora fija del itinerario no tapan sus botones (la página no lleva otro relleno, ver .page-home:has(.path-foot)). */
+/* Último de la página: la barra de abajo y la píldora fija del itinerario no tapan sus botones (la página no lleva otro relleno, ver .page-home.page-map). */
 .finale { margin-bottom: calc(var(--map-pill-clear) + var(--safe-b)); }
 .finale-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 999px; background: var(--surface-2); color: var(--ink); }
 .finale-title { font: 500 1.45rem/1.1 var(--font); }
@@ -1014,7 +1014,7 @@ dialog { overscroll-behavior: contain; }
   .home-main { grid-column: 2; grid-row: 1; min-width: 0; width: 100%; }
   .path-map { max-width: 480px; margin: 1.2rem auto 2.5rem; border-radius: var(--radius); }
   .path-foot { display: none; }
-  .page-home:has(.path-foot) { padding-bottom: calc(84px + var(--safe-b)); }
+  .page-home.page-map { padding-bottom: calc(84px + var(--safe-b)); }
   .home-main { padding-bottom: calc(96px + var(--safe-b)); }
   /* Ronda: cuadro a la izquierda, pregunta y opciones a la derecha */
   .lesson-stage:not([data-type="which"]) {
