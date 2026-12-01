@@ -15,17 +15,20 @@ HUECO = {'xs': (64, 100, 136, 254, 290, 326), 'paso': 15, 'arriba': 50, 'abajo':
 CIELO = {'aire': 34, 'paso': 6}   # el globo, a esta distancia de paradas y carteles
 
 
-def parterre(x, y, w=72, d=20):
-    """Jardín a la francesa: grava, cuatro cuadros de seto recortado con su bordado y un pilón redondo en el centro."""
-    cx, cy = x + w / 2, y - d / 2
-    bw, bh = w / 2 - 7, d / 2 - 4
-    out = [M.sombra(cx + 2, y + 1, w * .52, 3), M.R(x, y - d, w, d, HENO, rx=2)]
-    for qx in (x + 4, cx + 3):
-        for qy in (y - d + 2.5, cy + 1.5):
-            out += [M.R(qx, qy, bw, bh, M.VERDE2, rx=2), M.R(qx + 3, qy + 1.6, bw - 6, bh - 3.2, M.VERDE, rx=1.5)]
-    out += [M.E(cx, cy, 7, 3.6, M.VERDE2), M.E(cx, cy, 4.4, 2.2, M.AGUA)]
-    out += [M.poly([(px - 2.4, py), (px, py - 7), (px + 2.4, py)], M.VERDE2) for px, py in ((x + 2, y - d + 1), (x + w - 2, y - d + 1), (x + 2, y), (x + w - 2, y))]
-    return (y, ''.join(out))
+def parterre(x, y, w=72, d=24):
+    """Jardín a la francesa sobre el suelo, en la proyección del mapa: el paseo del eje hacia el palacio, que se abre hacia
+    quien mira, cuatro parterres en trapecio de seto bajo (con su lateral a la vista) y el pilón elíptico en el centro.
+    Sin fondo ni borde: es suelo. x, y: esquina de abajo a la izquierda (lo más cercano)."""
+    cx, mid = x + w / 2, y - d / 2
+    seto = lambda pts: M.poly([(px, py + 1.6) for px, py in pts], M.VERDE2) + M.poly(pts, M.VERDE)
+    out = [M.poly([(cx - 3.5, y - d), (cx + 3.5, y - d), (cx + 7, y), (cx - 7, y)], HENO)]
+    for lado in (-1, 1):
+        cerca = lambda f: cx + lado * f
+        out += [seto([(cerca(6), y - d + 1), (cerca(w * .34), y - d + 1), (cerca(w * .38), mid - 2), (cerca(8), mid - 2)]),
+                seto([(cerca(9), mid + 2.5), (cerca(w * .4), mid + 2.5), (cerca(w * .46), y - 1.6), (cerca(11), y - 1.6)]),
+                M.poly([(cerca(w * .14), mid - 6), (cerca(w * .26), mid - 6), (cerca(w * .27), mid - 4.4), (cerca(w * .15), mid - 4.4)], HENO)]
+    out += [M.E(cx, mid, 8, 3.4, M.T2), M.E(cx, mid - .3, 6.4, 2.5, M.AGUA), M.R(cx - .6, mid - 5, 1.2, 4.6, M.T2)]
+    return (y - d, ''.join(out))
 
 
 def templete(cx, y, r=15):
@@ -66,22 +69,27 @@ def pabellon(x, y, w=18, h=12, d=10):
 
 
 def palacio(x, y):
-    """Palacio con su jardín a la francesa delante."""
-    return [M.casa_larga(x - 30, y - 16, 60, 20, 14, win=(4, 1), arco=True, teja=M.PIZARRA, teja2=M.PIZARRA2), M.cono(x - 40, y - 12, 20),
-            M.cono(x + 42, y - 14, 20), M.parterre(x - 36, y + 12)]
+    """Palacio de recreo con su jardín a la francesa delante (un guiño a Versalles, sin copiarlo): cuerpo central más
+    alto con frontón y dos alas más bajas y algo retrasadas, en la misma perspectiva que las casas; el jardín, en el suelo."""
+    techo = dict(teja=M.PIZARRA, teja2=M.PIZARRA2)
+    frontis = (y - 15.5, M.poly([(x - 8, y - 38), (x, y - 44), (x + 8, y - 38)], M.T2) + M.R(x - 8.5, y - 38.6, 17, 1.4, M.T3))
+    return [M.casa_larga(x - 40, y - 18, 28, 15, 12, win=(3, 1), arco=True, **techo), M.casa_larga(x + 12, y - 18, 28, 15, 12, win=(3, 1), arco=True, **techo),
+            M.casa_larga(x - 13, y - 16, 26, 22, 14, win=(3, 2), arco=True, **techo), frontis,
+            M.cono(x - 48, y - 14, 18), M.cono(x + 50, y - 16, 18), M.parterre(x - 36, y + 12)]
 
 
 def estanque(x, y):
     return [M.lago(x, y + 10, 30, 9), M.fuente(x, y + 2, 16), M.podado(x - 42, y + 6), M.podado(x + 34, y + 6)]
 
 
-# Viñetas que se colocan en huecos, cada una una función (x, y) → piezas: palacio, templete, columpio, pabellón chinesco,
-# estanque, jardín a la francesa, invernadero de naranjos (orangerie) y un templete pequeño.
+# Viñetas que se colocan en huecos, cada una una función (x, y) → piezas: palacio con su jardín, templete, columpio,
+# pabellón chinesco, estanque, invernadero de naranjos (orangerie) con su jardín delante y un templete pequeño. Los
+# jardines a la francesa van siempre delante de un edificio, en el suelo.
 NUEVAS = [lambda x, y: palacio(x, y), lambda x, y: [M.templete(x, y + 8), M.cono(x - 30, y + 6, 22), M.cono(x + 30, y + 4, 20)],
           lambda x, y: [M.arbol(x - 15, y + 8, 9), M.arbol(x + 15, y + 8, 9), M.columpio(x - 15, y + 8), M.podado(x + 32, y + 10, 12, 10)],
           lambda x, y: [M.pabellon(x - 9, y + 8), M.cono(x - 24, y + 8, 18)], lambda x, y: estanque(x, y),
-          lambda x, y: [M.cono(x - 44, y + 4, 22), M.parterre(x - 36, y + 12), M.cono(x + 44, y + 4, 22)],
-          lambda x, y: [M.casa_larga(x - 26, y + 8, 52, 14, 12, win=(5, 1), arco=True), M.naranjo(x - 36, y + 14, 8), M.naranjo(x + 38, y + 12, 8)],
+          lambda x, y: [M.casa_larga(x - 26, y - 8, 52, 14, 12, win=(5, 1), arco=True), M.naranjo(x - 36, y - 4, 8), M.naranjo(x + 38, y - 6, 8),
+                        M.parterre(x - 34, y + 18, 68, 22)],
           lambda x, y: [M.templete(x, y + 8, 12), M.podado(x - 30, y + 10, 12, 10), M.podado(x + 22, y + 10, 12, 10)]]
 
 
@@ -132,7 +140,7 @@ def colocar(out, puntos, h):
 def deco_rococo(p, h):
     out = []
     x = S.lado(p[0])     # palacio con escalinata y jardín a la francesa
-    out += [M.casa_larga(x - 40, p[0][1] + 10, 80, 26, 16, win=(5, 1), arco=True, teja=M.PIZARRA, teja2=M.PIZARRA2), M.escalinata(x - 22, p[0][1] + 12, 44),
+    out += [M.casa_larga(x - 40, p[0][1] + 10, 80, 26, 16, win=(5, 1), arco=True, teja=M.PIZARRA, teja2=M.PIZARRA2), M.escalinata(x - 22, p[0][1] + 13, 44),
             M.cono(x - 48, p[0][1] + 16, 26), M.cono(x + 48, p[0][1] + 16, 26), M.podado(x - 36, p[0][1] + 30, 12, 10), M.podado(x + 24, p[0][1] + 30, 12, 10)]
     if len(p) > 1:
         x = S.lado(p[1])  # estanque con fuente y tilos recortados
