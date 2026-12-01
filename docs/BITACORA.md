@@ -754,3 +754,14 @@ general en `tests/itinerario.test.js`.
   día, Perfil (vuelta de Google y de la privacidad), Fuentes y Acerca. La ronda interrumpida no cuenta ni penaliza:
   queda guardada y se retoma si se vuelve a entrar en ella. La recarga automática tras un fallo de carga vuelve a la
   pantalla que falló. Volver del segundo plano en Android sin que se cierre el proceso no cambia nada (no recarga).
+### Puertas de época y murallas, rehechas (01/12)
+
+- Encargo de María: la muralla y la perspectiva de las puertas, «una vuelta integral». Torres con tejado en pirámide (cara
+  con luz y cara en sombra, con el mismo fondo que la lateral), arco concéntrico con el medallón, zócalo que entra en la
+  tierra, sombra de contacto y sombra suave al pie; la puerta se adelanta a una muralla con paseo de ronda que va de borde a
+  borde en todas las épocas (antes las épocas tenían un seto de bolitas y solo la salida tenía muralla). Guiño por época:
+  hastial flamenco, frontón curvo, balaustrada y frontón clásico, hiedra, reloj y tapia de campo, mansarda y verja, tejadillo
+  y girasoles, ondas con trencadís y arco catenario. Placa con el mismo interletrado en todas y 8 px de aire.
+- Código: `ui/screens/path-gate.js`, `path-gate-styles.js`, `path-wall.js`, `path-volume.js`; el seto sale de
+  `tools/mapa_agua.py` y el paisaje deja libre la franja de la muralla (`tools/mapa-layout.mjs`). Puerta de calidad en tres
+  rondas (`docs/eval/puertas-epoca.md`); pruebas en `tests/mapa-puertas.test.js`.
