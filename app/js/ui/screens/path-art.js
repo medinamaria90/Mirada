@@ -34,8 +34,8 @@ const turret = (x, y, w, h) => piece('land-side', faceSide(x, y, w, h, w)) + pie
 const PY = START_PLAZA.y;
 // Detrás de la muralla de salida (su pie, en START_GATE_Y): tejados de la ciudad, una torrecilla y cipreses; delante,
 // en el prado, árboles y flores. La muralla y la puerta van delante del sendero (startArt().front).
-const START_BACK = `${cypress(28, 82, 32)}${house(44, 80, 22, 26, 14, 10)}${house(86, 80, 18, 24, 12, 9)}${cypress(132, 84, 26)}
-      ${turret(326, 82, 12, 42)}
+const START_BACK = `${cypress(28, 82, 32)}${house(44, 80, 22, 26, 14, 10)}${house(86, 80, 18, 24, 12, 9)}${cypress(118, 84, 26)}
+      ${turret(334, 82, 9, 42)}
       ${tree(30, PY + 6, 8)}${tree(134, PY + 4, 7)}${cypress(122, PY + 22, 22)}
       ${flowers(232, PY + 28)}${flowers(340, PY + 24)}${flowers(176, PY + 26)}${flowers(136, PY + 26)}`;
 // La primera época entra por la misma puerta de ciudad que las demás, con su muralla (delante del sendero); el

@@ -15,26 +15,39 @@ const PEDESTAL = { step: 46, w: 6, h: 12 };
 const IRON = { step: 4.5, h: 18, rails: [3.5, 15], pillar: 52, pillarW: 8, pillarH: 31 };
 const WAVE = { amp: 2.6, len: 9, rise: 3 };
 const SHADE_BANDS = [3, 6.5];
+const BUTTRESS = { step: 44, w: 5, k: 0.72 };   // contrafuertes de la tapia de campo
+const TILE_STEP = 4;                            // canales del tejadillo de teja
 
 // Sombra al pie de un tramo largo: dos bandas translúcidas (más oscura junto al muro, que se desvanece), con el mismo
 // color y desplazamiento que la de las casas, y la línea de contacto.
 export const shadeBand = (x0, x1, y) => SHADE_BANDS.map((h) => `<rect class="land-shade" x="${f(x0 + SHADE.dx)}" y="${f(y - 1)}" width="${f(x1 - x0)}" height="${f(h)}" rx="${f(h / 2)}"/>`).join('')
   + piece('gate-contact', contactD(x0, x1 + SHADE.dx, y));
 
-const body = (x0, x1, y, h, d = WALL_D) => piece('land-top', faceTop(x0, y, x1 - x0, h, d)) + piece('land-front', faceFront(x0, y, x1 - x0, h));
+const body = (x0, x1, y, h, front = 'land-front') => piece('land-top', faceTop(x0, y, x1 - x0, h, WALL_D)) + piece(front, faceFront(x0, y, x1 - x0, h));
 
 const CROWN = {
   almenas(x0, x1, y) {
     const h = WALL_H.almenas;
     return body(x0, x1, y, h) + merlons(x0 + 1, x1 - 1, y - h);
   },
-  // Tapia de campo: albardilla de piedra (Realismo) o tejadillo de teja árabe (la Provenza de Van Gogh y Cézanne).
+  // Tapia de campo: de mampuesto con albardilla volada y contrafuertes (Realismo), o encalada con tejadillo de teja árabe
+  // de canal (la Provenza de Van Gogh y Cézanne).
   tapia(x0, x1, y, { coping = 'piedra' } = {}) {
     const h = WALL_H.tapia;
-    if (coping === 'piedra') return body(x0, x1, y, h) + box(x0 - 1, y - h, x1 - x0 + 2, 2.6, WALL_D + 2);
+    if (coping === 'piedra') {
+      let buttresses = '';
+      for (let x = x0 + BUTTRESS.step / 2; x < x1 - BUTTRESS.w; x += BUTTRESS.step) {
+        buttresses += box(x, y, BUTTRESS.w, h * BUTTRESS.k, BUTTRESS.w) + pyramid(x, y - h * BUTTRESS.k, BUTTRESS.w, BUTTRESS.w, 2.6, { mat: 'top', eave: 0.4 }).svg;
+      }
+      return body(x0, x1, y, h, 'gate-rubble') + box(x0 - 1.5, y - h, x1 - x0 + 3, 3, WALL_D + 3) + piece('gate-eave', rectD(x0, y - h, x1 - x0, 1.8)) + buttresses;
+    }
     const [dx, dy] = depth(WALL_D);
-    const tile = polyD([[x0 - 1, y - h + 0.8], [x1 + 1, y - h + 0.8], [x1 + 1 + dx / 2, y - h - dy / 2 - 3], [x0 - 1 + dx / 2, y - h - dy / 2 - 3]]);
-    return body(x0, x1, y, h) + piece('land-tile', tile) + piece('land-tile-2', rectD(x0 - 1 + dx / 2, y - h - dy / 2 - 3.6, x1 - x0 + 2, 1)) + piece('gate-eave', rectD(x0, y - h + 0.8, x1 - x0, 1.6));
+    const top = y - h - dy / 2 - 3.4;
+    const tile = polyD([[x0 - 1.5, y - h + 1], [x1 + 1.5, y - h + 1], [x1 + 1.5 + dx / 2, top], [x0 - 1.5 + dx / 2, top]]);
+    const ridges = [];
+    for (let x = x0; x < x1; x += TILE_STEP) ridges.push(polyD([[x, y - h + 1], [x + 1.1, y - h + 1], [x + 1.1 + dx / 2, top], [x + dx / 2, top]]));
+    return body(x0, x1, y, h, 'gate-lime') + piece('land-tile', tile) + piece('land-tile-2', [...ridges, rectD(x0 - 1.5 + dx / 2, top - 0.6, x1 - x0 + 3, 1.1)])
+      + piece('gate-eave', rectD(x0, y - h + 1, x1 - x0, 2));
   },
   // Balaustrada de jardín (Rococó): murete, balaustres, pasamanos y pedestales con su remate de bola.
   balaustrada(x0, x1, y) {

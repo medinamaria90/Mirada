@@ -256,7 +256,7 @@ html:has(.path-map) { scroll-padding-top: calc(var(--topbar-h) + 16px); scroll-p
 .land-shade { fill: var(--map-shade); }
 /* Fondo del pasadizo del arco de la puerta de ciudad, en penumbra (path-gate.js; la sombra del suelo es land-shade, como la de las casas); el filo de luna solo se ve de noche. */
 .gate-vault { fill: var(--map-stone-side); }
-.gate-moon { fill: none; stroke: var(--map-moon); stroke-width: var(--gate-moon-w); stroke-linecap: round; opacity: 0; }
+.gate-moon { fill: var(--map-moon); opacity: 0; }
 .land-leaf { fill: var(--map-leaf); }
 .land-leaf-2 { fill: var(--map-leaf-2); }
 

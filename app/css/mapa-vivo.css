@@ -176,6 +176,8 @@
 .land-slate-2 { fill: var(--lit-slate-2); }
 .gate-eave, .gate-contact { fill: var(--map-shade); }
 .gate-plinth { fill: color-mix(in oklab, var(--lit-stone-front), var(--lit-stone-side) 62%); }
+.gate-rubble { fill: color-mix(in oklab, var(--lit-stone-front), var(--lit-stone-side) var(--gate-rubble-mix)); }
+.gate-lime { fill: color-mix(in oklab, var(--lit-stone-front), var(--lit-stone-top) var(--gate-lime-mix)); }
 .gate-quoin { fill: color-mix(in oklab, var(--lit-stone-front), var(--lit-stone-top) var(--gate-quoin-mix)); }
 .gate-wood { fill: var(--lit-post); }
 .gate-wood-2 { fill: color-mix(in oklab, var(--lit-post), var(--map-night) var(--gate-grain-mix)); }

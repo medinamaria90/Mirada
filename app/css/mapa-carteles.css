@@ -22,8 +22,8 @@
   --stone-lit: color-mix(in oklab, var(--map-stone-top), var(--map-night) var(--plate-recess));
   --stone-lit-2: color-mix(in oklab, var(--map-stone-front), var(--map-night) var(--plate-recess));
   position: absolute; left: 50%; bottom: var(--attic-at); translate: -50% 0; width: var(--attic-w); height: var(--attic-h);
-  display: flex; align-items: center; justify-content: center; overflow: hidden; padding-inline: 3%; text-align: center; text-wrap: balance; hyphens: none; word-break: keep-all;
-  font: var(--inscr-weight) max(var(--inscr-min), calc(var(--inscr-fs) * var(--fit, 1)))/var(--inscr-line) var(--font); letter-spacing: calc(var(--inscr-track) * var(--track-on, 1)); text-transform: uppercase;
+  display: flex; align-items: center; justify-content: center; overflow: hidden; padding-inline: var(--inscr-pad); text-align: center; text-wrap: balance; hyphens: none; word-break: keep-all;
+  font: var(--inscr-weight) max(var(--inscr-min), calc(var(--inscr-fs) * var(--fit, 1)))/var(--inscr-line) var(--font); letter-spacing: var(--inscr-track); text-transform: uppercase;
   background: linear-gradient(var(--stone-lit), color-mix(in oklab, var(--stone-lit), var(--stone-lit-2) 45%));
   border: 1px solid color-mix(in oklab, var(--map-stone-side), var(--map-night) calc(var(--plate-night) * 40%));
   border-radius: var(--plaque-r);

@@ -62,7 +62,7 @@ const INSCR_MIN = 0.88;   // 10,5 px de 12
 export const inscriptionHtml = (word) => {
   const longest = Math.max(...word.split(' ').map((w) => w.length));
   const fit = Math.max(INSCR_MIN, Math.min(1, INSCR_CHARS / longest));
-  return `<span class="arch-name" style="--fit:${f(fit)}${fit < 1 ? ';--track-on:0' : ''}">${esc(word)}</span>`;
+  return `<span class="arch-name" style="--fit:${f(fit)}">${esc(word)}</span>`;
 };
 
 // Puerta de una época: el nombre, en la placa de piedra del ático (un rótulo, no un botón: lo que se pulsa es el medallón

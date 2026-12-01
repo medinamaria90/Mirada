@@ -159,13 +159,14 @@
   --map-pill-clear: calc(var(--map-return-b) + var(--map-return-size) + var(--map-pill-gap));   /* alto que la píldora tapa abajo */
   --map-pill-fade: 240ms;          /* fundido al aparecer o irse la píldora (sin moverse) */
   --map-moon: #dfe6fb;             /* luz de luna sobre la piedra de las puertas */
-  --gate-moon-w: 1.1;
-  --gate-moon-o: .8;
+  --gate-moon-o: .4;
   --gate-moon-lift: 22%;
   --gate-vault-mix: 30%;        /* fondo del pasadizo del arco, en penumbra */
   --gate-dark-mix: 40%;         /* hierro y agujas del reloj, hacia la noche */
   --gate-grain-mix: 22%;        /* junta y herrajes del portón */
   --gate-quoin-mix: 35%;        /* sillares de esquina, apenas más claros que el muro */
+  --gate-rubble-mix: 32%;       /* tapia de mampuesto (Realismo), algo más oscura que el prado */
+  --gate-lime-mix: 55%;         /* tapia encalada (Provenza), más clara que la torre */
   --map-r: 8px;
   --map-seam: 80px;
   /* Sistema de carteles (mapa-carteles.css): arco de época, tablillas de tramo y rama, tarjeta de la parada actual. */
@@ -186,8 +187,9 @@
   --inscr-recess-r: 3px;
   --inscr-recess-blur: 2px;        /* bordes difuminados del hueco: grabado, no placa */
   --inscr-weight: 600;
-  --inscr-line: 1.12;
-  --inscr-track: .06em;
+  --inscr-line: 1.04;
+  --inscr-track: .03em;          /* el mismo en todas las placas: solo cambia el tamaño */
+  --inscr-pad: 8px;               /* aire a cada lado del nombre en la placa */
   --lore-dot: 60px;                /* medallón de la época (en su puerta) */
   --lore-gem: 42px;                /* lado del rombo del tramo (en diagonal, unos 59 px) */
   --lore-hit: 56px;                /* zona táctil de las dos (nunca menos de 48 px) */

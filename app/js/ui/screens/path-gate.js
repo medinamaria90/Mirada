@@ -4,16 +4,18 @@
 // y asentado: zócalo, sombra de contacto y sombra suave al pie. Mismo tamaño en todas; cada época, con su guiño
 // (path-gate-styles.js). x, y: centro del paso, al pie.
 
-import { f } from './path-layout.js';
-import { depth, piece, rectD, faceFront, faceSide, box, pyramid, plinth, tufts, KY } from './path-volume.js';
+import { f, MAP_W } from './path-layout.js';
+import { depth, piece, polyD, rectD, faceFront, faceSide, box, pyramid, plinth, tufts, KY, PLINTH } from './path-volume.js';
 import { wallRun, shadeBand, ivy, sunflowers, trencadis } from './path-wall.js';
 import { gateStyle, crest, archD, archTop } from './path-gate-styles.js';
 
 // El arco es concéntrico con el medallón (que va LORE_UP por encima del pie, path-layout.js): lo enmarca a cualquier
 // ancho de pantalla, con su rosca de dovelas alrededor.
-export const CITY = { half: 66, tower: 20, towerD: 14, towerH: 94, roofH: 15, depth: 12, body: 54, attic: 28, arch: 33, ring: 5, slab: 2.5 };
+export const CITY = { half: 74, tower: 20, towerD: 14, towerH: 94, roofH: 15, depth: 12, body: 52, attic: 30, arch: 33, ring: 5, slab: 2.5 };
 const CITY_W = (CITY.half + CITY.tower) * 2;
-const EDGE = { left: -14, right: 404 };   // los lienzos salen del mapa por los dos lados (nunca acaban de golpe)
+const OUT = 14;
+const EDGE = { left: -OUT, right: MAP_W + OUT };   // los lienzos salen del mapa por los dos lados (nunca acaban de golpe)
+const MOON_W = 0.9;   // filo de luna: una tira estrecha en las aristas con luz
 const LANTERN = { dx: 8, y: 34 };
 const WINDOWS = [{ y: 82, h: 7.5 }, { y: 63, h: 7 }];
 const SLIT = { y: 38, h: 7 };
@@ -31,7 +33,7 @@ export function eraPlace(x, y) {
   const top = y - CITY.towerH - (CITY.towerD * KY) / 2 - CITY.roofH;
   const hh = y - top;
   return {
-    box: { x0: x - CITY.half - CITY.tower, x1: x + CITY.half + CITY.tower, y, top, atticAt: CITY.body / hh, atticH: CITY.attic / hh, atticW: (CITY.half * 2 - 6) / CITY_W },
+    box: { x0: x - CITY.half - CITY.tower, x1: x + CITY.half + CITY.tower, y, top, atticAt: CITY.body / hh, atticH: CITY.attic / hh, atticW: (CITY.half * 2 - 4) / CITY_W },
   };
 }
 
@@ -82,7 +84,7 @@ function gatehouse(x, y, st, locked) {
   return piece('land-side', inner) + piece('gate-vault', far) + doors
     + piece('land-front', [rectD(x - half, top, half * 2, body + attic), inner], ' fill-rule="evenodd"')
     + piece('gate-quoin', [outer, inner], ' fill-rule="evenodd"') + piece('land-top', rectD(x - 2.6, key - 1, 5.2, ring + 2.2)) + piece('land-side', rectD(x + 2.6, key - 0.4, 0.9, ring + 1.6))
-    + piece('land-top', rectD(x - half - 1, y - body - 1.6, half * 2 + 2, 1.6)) + piece('gate-eave', rectD(x - half, y - body, half * 2, 1.3))
+    + piece('land-top', rectD(x - half - 1, y - body, half * 2 + 2, 1.6)) + piece('gate-eave', rectD(x - half, y - body + 1.6, half * 2, 1.3))
     + box(x - half - 2, top, half * 2 + 4, slab, d + 2) + piece('gate-eave', rectD(x - half, top, half * 2, 1.3))
     + crest(st.crest, x, top - slab, half);
 }
@@ -99,8 +101,15 @@ function lanterns(x, y) {
   return [x - off, x + off].map((lx) => `<rect class="land-side" x="${f(lx - 0.4)}" y="${f(y - LANTERN.y - 4)}" width=".8" height="4"/><rect class="land-window" data-lamp x="${f(lx - 1.7)}" y="${f(y - LANTERN.y)}" width="3.4" height="4.6" rx="1"/>`).join('');
 }
 function moon(x, y) {
-  const { half, tower, towerH, body, attic } = CITY;
-  return `<path class="gate-moon" d="M${f(x - half - tower)} ${f(y)}V${f(y - towerH)}M${f(x - half)} ${f(y - body - attic)}H${f(x + half)}M${f(x + half)} ${f(y - towerH)}V${f(y)}"/>`;
+  const { half, tower: w, towerH, towerD, roofH, body, attic, slab } = CITY;
+  const [dx, dy] = depth(towerD);
+  const edges = [x - half - w, x + half].flatMap((tx) => {
+    const yTop = y - towerH;
+    const fl = [tx - 1.5, yTop];
+    const apex = [tx + w / 2 + dx / 2, yTop - dy / 2 - roofH];
+    return [rectD(tx, yTop, MOON_W, towerH - PLINTH.h), polyD([fl, apex, [apex[0] + MOON_W, apex[1]], [fl[0] + MOON_W, fl[1]]])];
+  });
+  return piece('gate-moon', [...edges, rectD(x - half - 2, y - body - attic - slab, half * 2 + 4, MOON_W * 0.8)]);
 }
 
 // Guiños al pie y en los lienzos (hiedra del Romanticismo, girasoles de la Provenza), en sitios fijos de cada lienzo.
@@ -121,7 +130,10 @@ export function eraGate(x, y, { locked = false, style = '' } = {}) {
   const xr = x + half;
   const left = wallRun(st.wall, EDGE.left, xl, y, st);
   const right = wallRun(st.wall, xr + w, EDGE.right, y, st);
+  const ground = shadeBand(EDGE.left, EDGE.right, y);
+  const towers = { left: tower(xl, y, { ...st, side: 'left' }), right: tower(xr, y, { ...st, side: 'right' }) };
   const base = plinth(EDGE.left, x - a, y) + plinth(x + a, EDGE.right, y) + tufts(EDGE.left, EDGE.right, y, [[x - a - 4, x + a + 4]]);
-  return `${shadeBand(EDGE.left, EDGE.right, y)}${left}${tower(xl, y, { ...st, side: 'left' })}${gatehouse(x, y, st, locked)}${tower(xr, y, { ...st, side: 'right' })}${right}${base}${lanterns(x, y)}${extras(st, x, y)}${moon(x, y)}`;
+  const details = lanterns(x, y) + extras(st, x, y) + moon(x, y);
+  return ground + left + towers.left + gatehouse(x, y, st, locked) + towers.right + right + base + details;
 }
 

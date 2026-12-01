@@ -86,7 +86,7 @@ test('murallas: de borde a borde, con volumen, por debajo de su franja y empalma
     const shapes = shapesOf(eraGate(X, Y, { style }));
     const xl = X - CITY.half - CITY.tower;
     const xr = X + CITY.half + CITY.tower;
-    const fronts = shapes.filter((s) => cls(s) === 'land-front').map(boxOf);
+    const fronts = shapes.filter((s) => /^(land-front|gate-rubble|gate-lime)$/.test(cls(s))).map(boxOf);
     const leftWall = fronts.find((b) => b.x0 < 0 && near(b.y1, Y, 0.6));
     const rightWall = fronts.find((b) => b.x1 > MAP_W && near(b.y1, Y, 0.6));
     assert.ok(leftWall && rightWall, `${style || 'por defecto'}: la muralla acaba de golpe dentro del mapa`);
