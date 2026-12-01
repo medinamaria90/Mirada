@@ -21,9 +21,50 @@ export function riverCenter(river, x) {
   return river.y + 2 * t * (1 - t) * river.wave * (i % 2 ? -1 : 1);
 }
 
-// Muestras del sendero (en unidades del SVG) con su longitud acumulada.
+// Muestras del sendero (en unidades del SVG) con su longitud acumulada. El sendero es «M x y» y curvas «C» absolutas
+// (path-curve.js segmentsD): se calculan aquí, aplanando cada curva en trocitos rectos. Preguntárselo al navegador punto
+// a punto (getPointAtLength) costaba de 30 a 100 ms por tramo en un ordenador y varias veces más en un móvil.
+const CURVE_PIECES = 48;           // trocitos rectos por curva (a este paso, el error es de centésimas de unidad)
+const PATH_RE = /^M\s*(-?[\d.]+)[\s,]+(-?[\d.]+)((?:\s*C(?:[\s,]*-?[\d.]+){6})*)\s*$/;
+const bez = (a, b, c, d, t) => {
+  const u = 1 - t;
+  return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d;
+};
+export function samplePath(d, step = TRAIL_STEP) {
+  const m = PATH_RE.exec(String(d || '').trim());
+  if (!m) return null;
+  const n = (m[3].match(/-?[\d.]+/g) || []).map(Number);
+  let x = Number(m[1]);
+  let y = Number(m[2]);
+  const out = [{ x, y, l: 0 }];
+  let len = 0;
+  let next = step;
+  for (let i = 0; i + 5 < n.length; i += 6) {
+    const [x1, y1, x2, y2, x3, y3] = n.slice(i, i + 6);
+    const [x0, y0] = [x, y];
+    for (let k = 1; k <= CURVE_PIECES; k++) {
+      const t = k / CURVE_PIECES;
+      const nx = bez(x0, x1, x2, x3, t);
+      const ny = bez(y0, y1, y2, y3, t);
+      const piece = Math.hypot(nx - x, ny - y);
+      while (piece > 0 && next <= len + piece) {
+        const f = (next - len) / piece;
+        out.push({ x: x + (nx - x) * f, y: y + (ny - y) * f, l: next });
+        next += step;
+      }
+      len += piece;
+      x = nx;
+      y = ny;
+    }
+  }
+  return out;
+}
+
 function trailSamples(path) {
-  if (!path || typeof path.getTotalLength !== 'function') return [];
+  if (!path) return [];
+  const fast = samplePath(path.getAttribute?.('d'));
+  if (fast) return fast;
+  if (typeof path.getTotalLength !== 'function') return [];
   const total = path.getTotalLength();
   const out = [];
   for (let l = 0; l <= total; l += TRAIL_STEP) {

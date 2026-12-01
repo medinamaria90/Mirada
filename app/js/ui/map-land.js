@@ -161,6 +161,7 @@ function parseLandscape(text, url) {
 
 async function inlineLandscape(img) {
   const url = img.dataset.src;
+  if (!url) return;
   delete img.dataset.src;
   try {
     const res = await fetch(url);
@@ -223,9 +224,43 @@ export function watchLandscapes(root) {
       }
     }, { rootMargin: LANDSCAPE_MARGIN });
   }
-  requestAnimationFrame(() => requestAnimationFrame(() => imgs.forEach((img) => {
-    if (!img.isConnected) return;
-    watched.add(img);
-    landObserver.observe(img);
-  })));
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    imgs.forEach((img) => {
+      if (!img.isConnected) return;
+      watched.add(img);
+      landObserver.observe(img);
+    });
+    preloadWhenQuiet();
+  }));
+}
+
+// Con el mapa quieto, los paisajes que faltan se van metiendo de antemano, de uno en uno y el más cercano primero: así,
+// al desplazarse, ya están (meter uno cuesta una tarea larga que, en pleno desplazamiento, se notaba como un tirón).
+// Si se toca o se desplaza el mapa, se espera a que vuelva a estar quieto.
+const QUIET_MS = 1500;
+const QUIET_EVENTS = ['pointerdown', 'touchstart', 'wheel', 'scroll', 'keydown'];
+let lastInput = -Infinity;
+let preloading = false;
+const onInput = () => { lastInput = performance.now(); };
+const whenIdle = (fn) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn) : setTimeout(fn, QUIET_MS));
+const distance = (img) => Math.abs(img.getBoundingClientRect().top - window.innerHeight / 2);
+export function preloadWhenQuiet() {
+  if (preloading || typeof window === 'undefined') return;
+  preloading = true;
+  QUIET_EVENTS.forEach((t) => window.addEventListener(t, onInput, { capture: true, passive: true }));
+  const next = () => {
+    const wait = lastInput + QUIET_MS - performance.now();
+    if (wait > 0) { setTimeout(() => whenIdle(next), wait); return; }
+    unwatchGone();
+    const [img] = [...watched].sort((a, b) => distance(a) - distance(b));
+    if (!img) {
+      preloading = false;
+      QUIET_EVENTS.forEach((t) => window.removeEventListener(t, onInput, true));
+      return;
+    }
+    landObserver?.unobserve(img);
+    watched.delete(img);
+    inlineLandscape(img).then(() => whenIdle(next));
+  };
+  whenIdle(next);
 }
