@@ -5,9 +5,9 @@
 
 import { along, between, pick, play, spawn } from './map-actor.js';
 import { riverCenter, visibleParts } from './map-scene.js';
+import { CART_SPEED, CART_SVG } from './map-cart.js';
 
 const WALK_SPEED = 4.5;            // unidades del SVG por segundo (el mapa mide 390 de ancho)
-const CART_SPEED = 10;
 const SAIL_SPEED = 8;
 const ROW_SPEED = 2.2;
 const SWIM_SPEED = 2.4;
@@ -24,16 +24,6 @@ const BALLOON_SPEED = 3;           // el globo, despacio
 const BALLOON_EDGE = 24;           // entra y sale por fuera del mapa
 const BALLOON_RISE = 5;            // sube un poco a media travesía (y vuelve a bajar): nunca sale de su franja
 const BALLOON_PAD = 30;            // su franja, dentro de lo que se ve
-
-// Carruaje visto desde arriba, mirando hacia +x (el caballo delante); simétrico, para ir en cualquier sentido.
-export const CART_SVG = `<svg viewBox="0 0 30 12" aria-hidden="true" focusable="false">
-  <ellipse class="cart-shade" cx="14" cy="6.8" rx="14" ry="5"/>
-  <rect class="cart-wheel" x="1.5" y=".6" width="5" height="2" rx="1"/><rect class="cart-wheel" x="1.5" y="9.4" width="5" height="2" rx="1"/>
-  <rect class="cart-wheel" x="9.5" y=".6" width="4" height="2" rx="1"/><rect class="cart-wheel" x="9.5" y="9.4" width="4" height="2" rx="1"/>
-  <rect class="cart-body" x="0" y="2" width="14" height="8" rx="2"/><rect class="cart-roof" x="1.6" y="3.2" width="9" height="5.6" rx="1.4"/>
-  <path class="cart-shaft" d="M14 4.4H19M14 7.6H19"/>
-  <ellipse class="cart-horse" cx="23" cy="6" rx="4.6" ry="2.2"/><circle class="cart-horse" cx="28" cy="6" r="1.5"/>
-</svg>`;
 
 // Dos paseantes vistos desde arriba, mirando hacia +x: hombros, cabeza y su sombra; cada uno con su paso.
 const WALKERS_SVG = `<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
@@ -166,23 +156,5 @@ export function balloon(scene) {
   const pts = [{ x: a, y }, { x: (a + b) / 2, y: y - BALLOON_RISE }, { x: b, y }];
   const el = spawn(scene, 'balloon', BALLOON_SVG);
   const { frames, duration } = along(scene, pts, { speed: BALLOON_SPEED, edge: 0.1 });
-  return play(el, frames, duration);
-}
-
-// Carruaje por un tramo del sendero (lo de siempre del mapa vivo).
-const CART_RUN = 150;
-const CART_PATH = [0.12, 0.8];     // ni la entrada ni el final del tramo
-export function cartRide(scene) {
-  const { trail } = scene;
-  if (trail.length < 2 || scene.li.querySelector('.map-cart')) return null;
-  const total = trail[trail.length - 1].l;
-  const span = total * (CART_PATH[1] - CART_PATH[0]);
-  const run = Math.min(CART_RUN, span);
-  const from = total * CART_PATH[0] + Math.random() * (span - run);
-  let pts = trail.filter((s) => s.l >= from && s.l <= from + run);
-  if (pts.length < 2) return null;
-  if (Math.random() < 0.5) pts = pts.reverse();
-  const el = spawn(scene, 'cart', CART_SVG);
-  const { frames, duration } = along(scene, pts, { speed: CART_SPEED, edge: 0.1, turn: true });
   return play(el, frames, duration);
 }

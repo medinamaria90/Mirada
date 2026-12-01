@@ -10,7 +10,8 @@
 import { mapLight, glowWarmth } from '../engine/daylight.js';
 import { clockMinute } from '../state/game-clock.js';
 import { prefersReducedMotion } from './dom.js';
-import { balloon, cartRide, crossBridge, driftLake, rowAcross, sailRiver, swim } from './map-critters.js';
+import { cartRide } from './map-cart.js';
+import { balloon, crossBridge, driftLake, rowAcross, sailRiver, swim } from './map-critters.js';
 import { sceneOf, visibleParts } from './map-scene.js';
 import { birdVisit, butterfly, cloudShadow, shootingStar } from './map-sky.js';
 import { between, pick } from './map-actor.js';
