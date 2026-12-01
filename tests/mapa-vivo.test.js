@@ -183,7 +183,7 @@ test('vida de paso: CSS solo de transform y opacity con el mapa vivo, colores de
 });
 
 test('vida de paso: sin bucles por fotograma, pocas cosas a la vez y nada con «Reducir animaciones»', () => {
-  for (const f of ['map-life.js', 'map-critters.js', 'map-sky.js', 'map-actor.js', 'map-scene.js']) {
+  for (const f of ['map-life.js', 'map-critters.js', 'map-cart.js', 'map-cart-route.js', 'map-sky.js', 'map-actor.js', 'map-scene.js']) {
     const js = readFileSync(join(app, 'js', 'ui', f), 'utf8');
     assert.ok(!/requestAnimationFrame|setInterval\([^,]+,\s*\d{1,3}\)/.test(js), `bucle por fotograma en ${f}`);
     assert.ok(!/#[0-9a-f]{6}\b|rgba?\(/i.test(js), `colores en ${f}`);

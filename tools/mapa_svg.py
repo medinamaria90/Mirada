@@ -43,7 +43,10 @@ import mapa_margen as MG  # noqa: E402  (casas y edificios dentro del margen seg
 import mapa_piezas as PZ  # noqa: E402  (castillo y faro en su peñasco, ruina, farola)
 import mapa_rococo as RC  # noqa: E402  (jardín a la francesa, templete, columpio, pabellón chinesco y el cielo del globo)
 
+import mapa_modernismo as MO  # noqa: E402  (Sagrada Familia, Pedrera, Secesión y noria que se entienden)
+
 PZ.registrar(M)
+MO.registrar(M)
 deco_rococo, cielo_globo = RC.registrar(sys.modules[__name__], M)
 
 OUT = os.path.join(ROOT, 'app', 'img', 'mapa')
@@ -195,7 +198,7 @@ for _n in ALTO_EDIFICIO:
 
 # Edificios y farolas llevan su marca hasta que el paisaje se pone dentro del margen seguro (tools/mapa_margen.py).
 EDIFICIOS = ['caja', 'casa', 'casa_larga', 'torre', 'cupula', 'arcada', 'muralla', 'molino', 'castillo', 'faro', 'ruina', 'eiffel',
-             'noria', 'sagrada', 'pedrera', 'secesion', 'cafe', 'quiosco', 'obelisco', 'fuente', 'columna', 'escalinata', 'templete', 'pabellon']
+             'noria', 'sagrada', 'pedrera', 'secesion', 'cafe', 'quiosco', 'obelisco', 'fuente', 'columna', 'escalinata', 'templete', 'pabellon', 'parterre', 'almiar']
 
 
 def _marcada(nombre, marca):
@@ -661,13 +664,13 @@ def deco_postimpresionismo(p, h):
 def deco_modernismo(p, h):
     out = []
     x = lado(p[0])     # la Sagrada Familia en obras, palmeras
-    out += [M.sagrada(x - 32, p[0][1] + 10), M.palmera(x + 42, p[0][1] + 14, 30), M.palmera(x - 46, p[0][1] + 18, 26), M.farola(x + 10, p[0][1] + 30, 12)]
+    out += [M.sagrada(x - 32, p[0][1] + 10), M.palmera(x + 60 if x < W / 2 else x - 92, p[0][1] + 14, 30)]
     if len(p) > 1:
         x = lado(p[1])  # la Pedrera y la Secesión vienesa
         out += [M.pedrera(x - 44, p[1][1] + 12, 48, 34), M.secesion(x + 18, p[1][1] + 14, 24, 22), M.arbol(x + 56, p[1][1] + 18, 8)]
     if len(p) > 2:
-        x = lado(p[2])  # noria del Prater
-        out += [M.noria(x + 26, p[2][1] + 10, 26), M.secesion(x - 44, p[2][1] + 12), M.arbol(x - 2, p[2][1] + 26, 7)]
+        x = lado(p[2])  # noria del Prater y café vienés
+        out += [M.noria(x + 26, p[2][1] + 10, 26), M.cafe(x - 50, p[2][1] + 14, 34, 24), M.arbol(x - 4, p[2][1] + 28, 7)]
     if len(p) > 3:
         x = lado(p[3])  # ciudad nueva con cúpula
         out += [M.torre(x - 22, p[3][1] + 12, 16, 52, 'cupulin', win=(1, 3)), M.caja(x + 2, p[3][1] + 12, 38, 30, 14, win=(3, 2), cornisa=True), M.arbol(x + 50, p[3][1] + 14, 8)]
@@ -882,13 +885,13 @@ def build(era, light, dark):
     deco = era.get('deco', era['id'])
     # Las viñetas de cada parada, entre ella y la siguiente (el hueco sin rótulos), no a su altura: así no las tapa su nombre.
     vinetas = [(x, y - VINETA_SUBE) for x, y in pts]
-    pieces, corridas = MG.dentro([tinte(era['h'], CLASS['tint'])] + DECO[deco](vinetas, era['h']) + A.seto(M, W, era.get('gate')), W)
+    pieces, corridas = MG.dentro([tinte(era['h'], CLASS['tint'])] + DECO[deco](vinetas, era['h']) + A.seto(M, W, era.get('gate')), W, era['h'])
     OCUPADO['piezas'] += corridas
     ERRORES.extend(A.comprobar(era, OCUPADO['agua']))
     # Las barcas recorren cada río por su centro: ningún edificio en su banda.
     ERRORES.extend(f'{era["id"]}: {n} en el río de y={b["y"]:.0f} (barcas encima)' for n, x, top, foot in OCUPADO['edificios']
                    for b in PUENTES if top < b['y'] + RIO_MEDIO and foot > b['y'] - RIO_MEDIO)
-    pieces += esparcir(era)
+    pieces += MG.sin_montar(esparcir(era), pieces)
     pieces.sort(key=lambda t: t[0])
     body = classify(''.join(t[1] for t in pieces))
     points = ' '.join(f'{M.f(x)},{M.f(y)}' for x, y in pts)

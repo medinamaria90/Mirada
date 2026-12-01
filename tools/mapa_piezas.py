@@ -73,6 +73,68 @@ def cupula(cx, y, r, tambor=18, alto=1.05, linterna=True, nervios=False, color=N
     return (y, ''.join(out))
 
 
+def montana(cx, y, w, h, c=None, c2=None, nieve=False):
+    """Montaña de cordillera (no una pirámide): cresta con picos y hombros, la ladera derecha en sombra con su arista, una
+    arista en la de luz y, si lleva nieve, el casquete de borde dentado en las cumbres. La base, con su sombra suave."""
+    c, c2 = c or M.T1, c2 or M.T2
+    pt = lambda fx, fy: (cx + w * fx, y - h * fy)
+    luz = [pt(-.5, 0), pt(-.34, .42), pt(-.26, .38), pt(-.12, .82), pt(-.06, .76), pt(0, 1), pt(.1, .8), pt(.16, .86), pt(.3, .5), pt(.36, .54), pt(.5, 0)]
+    sombra = [pt(0, 1), pt(.1, .8), pt(.16, .86), pt(.3, .5), pt(.36, .54), pt(.5, 0), pt(.06, 0), pt(.1, .3), pt(.02, .55), pt(.06, .75)]
+    arista = [pt(-.12, .82), pt(-.17, .5), pt(-.22, .26), pt(-.19, .26), pt(-.13, .5)]
+    out = [M.sombra(cx + 4, y + 1, w * .5, 3), M.poly(luz, c), M.poly(sombra, c2), M.poly(arista, c2)]
+    if nieve:
+        out.append(M.poly([pt(-.12, .82), pt(-.06, .76), pt(0, 1), pt(.1, .8), pt(.16, .86), pt(.2, .76), pt(.14, .7), pt(.09, .75), pt(.04, .66),
+                           pt(-.02, .73), pt(-.07, .68), pt(-.1, .74)], M.TOP))
+    return (y - h, ''.join(out))
+
+
+def escalinata(x, y, w, pasos=3, alto=3):
+    """Escalinata delante de la fachada, sobre el suelo: el peldaño de arriba arranca al pie de la puerta (y) y cada uno
+    baja hacia quien mira, algo más ancho; con su huella clara y su tabica en sombra. No invade la fachada."""
+    out = []
+    for i in range(pasos):
+        px, py, pw = x - i * 3, y - alto + i * alto, w + i * 6
+        out += [M.R(px, py, pw, alto, M.T3), M.R(px, py, pw, alto * .45, M.TOP)]
+    return (y + pasos * alto, ''.join(out))
+
+
+ZOCALO = 2.4   # zócalo de piedra en sombra al pie de torres y soportales: asientan con peso, como las puertas
+
+
+def torre(x, y, w, h, remate='aguja', ar=None, front=None, side=None, aguja=None, win=(1, 2), arco=True):
+    """La torre de mapa.py con su zócalo; el chapitel, con tejado en pirámide (cara frontal de teja clara, lateral de teja
+    oscura, con el desplazamiento de la cara lateral de la torre) y el cupulín, en la misma perspectiva."""
+    front, side, aguja = front or M.T2, side or M.T3, aguja or M.T3
+    _, svg = TORRE(x, y, w, h, 'ninguno' if remate == 'cupulin' else remate, ar, front, side, aguja, win, arco)
+    if remate == 'cupulin':
+        svg += cupulin(x, y - h, w, side)
+    if remate == 'chapitel':
+        dx, dy = w * M.KX, w * M.KY
+        ap = (x + w / 2 + dx / 2, y - h - dy / 2 - (ar or w * 1.5))
+        viejo = M.poly([(x + w, y - h), (x + w + dx, y - h - dy), ap], aguja) + M.poly([(x, y - h), (x + w, y - h), ap], M.TEJA2)
+        svg = svg.replace(viejo, M.poly([(x - 1, y - h), (x + w + 1, y - h), ap], M.TEJA) + M.poly([(x + w + 1, y - h), (x + w + dx + .5, y - h - dy), ap], M.TEJA2))
+    i = svg.index('/>', svg.index('<rect')) + 2   # tras la cara frontal
+    return (y, svg[:i] + M.R(x - .5, y - ZOCALO, w + 1, ZOCALO, side) + svg[i:])
+
+
+def cupulin(x, top, w, side):
+    """Cupulín que cubre toda la planta de la torre: la cara en sombra sigue a la lateral de la torre, con su mismo
+    desplazamiento (sin hueco ni escalón), y la de luz, a la frontal; encima, su linterna."""
+    dx, dy = w * M.KX, w * M.KY
+    alto = w * .9
+    sombra = (f'M{M.f(x)} {M.f(top)}C{M.f(x)} {M.f(top - alto)} {M.f(x + w + dx)} {M.f(top - dy - alto)} {M.f(x + w + dx)} {M.f(top - dy)}'
+              f'L{M.f(x + w)} {M.f(top)}Z')
+    luz = f'M{M.f(x)} {M.f(top)}C{M.f(x)} {M.f(top - alto)} {M.f(x + w * .8)} {M.f(top - alto)} {M.f(x + w)} {M.f(top)}Z'
+    cima = (x + (w + dx) / 2, top - dy / 2 - alto * .75)
+    return M.P(sombra, side) + M.P(luz, M.T2) + M.R(cima[0] - 1, cima[1] - 6, 2, 7, side)
+
+
+def arcada(x, y, w, h, d, bays, top=None):
+    """Los soportales de mapa.py con su zócalo."""
+    _, svg = ARCADA(x, y, w, h, d, bays, top or M.TOP)
+    return (y, svg + M.R(x - .5, y - ZOCALO, w + 1, ZOCALO, M.T3))
+
+
 TOLDO = '#E7C98A'
 
 
@@ -91,8 +153,13 @@ def farola(x, y, h=18):
             + M.R(x - 3.4, y - h - 6.5, 6.8, 7.5, M.T3, rx=1.6) + M.R(x - 2, y - h - 5, 4, 4, M.LINO, rx=1))
 
 
+TORRE = ARCADA = None   # las de mapa.py, que estas completan
+
+
 def registrar(m):
     """Cambia en mapa.py las piezas que no se entendían por las de aquí (antes de que mapa_svg.py las envuelva)."""
-    global M
+    global M, TORRE, ARCADA
     M = m
-    M.castillo, M.ruina, M.farola, M.faro, M.cafe, M.cupula = castillo, ruina, farola, faro, cafe, cupula
+    TORRE, ARCADA = M.torre, M.arcada
+    M.torre, M.arcada = torre, arcada
+    M.castillo, M.ruina, M.farola, M.faro, M.cafe, M.cupula, M.montana, M.escalinata = castillo, ruina, farola, faro, cafe, cupula, montana, escalinata
