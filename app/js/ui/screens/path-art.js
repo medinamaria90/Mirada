@@ -29,7 +29,7 @@ const roof = (x, y, w, h) => `<rect class="land-front" x="${f(x)}" y="${f(y - h)
 const PY = START_PLAZA.y;
 const GATE = { left: 173, right: 231, y: START_GATE_Y, tower: 14, h: 38 };   // la puerta, donde el sendero va casi recto
 const START_BACK = `${cypress(28, 80, 30)}${cypress(112, 82, 24)}${roof(56, 74, 20, 9)}${roof(262, 80, 22, 10)}${roof(296, 79, 26, 12)}
-      <rect class="land-front" x="326" y="44" width="12" height="36"/><path class="land-side" d="M338 80V44L344 40.4V76.4Z"/><path class="land-top" d="M326 44H338L344 40.4H332Z"/><path class="land-tile-2" d="M326 44H338L335 22Z"/><path class="land-tile" d="M338 44L344 40.4L335 22Z"/><path class="land-window" data-lamp d="M330 56V51a2 2 0 0 1 4 0V56Z"/>
+      <rect class="land-front" x="326" y="44" width="12" height="36"/><path class="land-side" d="M338 80V44L344 40.4V76.4Z"/><path class="land-top" d="M326 44H338L344 40.4H332Z"/><path class="land-tile" d="M325 44H339L335 22Z"/><path class="land-tile-2" d="M339 44L344 40.4L335 22Z"/><path class="land-window" data-lamp d="M330 56V51a2 2 0 0 1 4 0V56Z"/>
       ${wall(-10, GATE.left, GATE.y, 18)}${wall(GATE.right + GATE.tower, 400, GATE.y, 18)}
       ${tree(30, PY + 6, 8)}${tree(134, PY + 2, 7)}${cypress(132, PY + 20, 22)}
       ${flowers(232, PY + 28)}${flowers(340, PY + 24)}${flowers(176, PY + 26)}${flowers(136, PY + 24)}`;
@@ -71,6 +71,8 @@ export function museumArt() {
 const CITY = { half: 68, body: 50, side: 7, arch: 15, tower: 17, towerH: 80, roof: 19, attic: 28 };
 const CITY_W = (CITY.half + CITY.tower) * 2;
 const GATE_SHADE_RY = 6;
+const GATE_CONTACT_RY = 2.6;                    // la sombra de contacto, más marcada justo al pie
+const PLINTH = { h: 5, sink: 1.5, out: 1 };     // zócalo: alto, lo que se hunde en el suelo y lo que sobresale
 // Nombre de la placa del ático: el de la época sin paréntesis, en una o dos líneas de capitales. Si no cabe, uno corto
 // fiel a lo que hay al cruzar la puerta (la época de Van Eyck empieza por el Renacimiento del Norte; «Manierismo» sigue
 // en su tramo y en la presentación). Nunca se parte una palabra: dos líneas por palabras enteras.
@@ -84,11 +86,17 @@ export function eraPlace(x, y) {
     box: { x0: x - CITY.half - CITY.tower, x1: x + CITY.half + CITY.tower, y, top, atticAt: CITY.body / hh, atticH: CITY.attic / hh, atticW: (CITY.half * 2 - 6) / CITY_W },
   };
 }
-const cone = (x, y, w) => `<path class="land-tile" d="M${f(x - 2)} ${f(y)}L${f(x + w / 2)} ${f(y - CITY.roof)}L${f(x + w + 2)} ${f(y)}Z"/><path class="land-tile-2" d="M${f(x + w / 2)} ${f(y - CITY.roof)}L${f(x + w + 2)} ${f(y)}H${f(x + w * .6)}Z"/>`;
+// Tejado en pirámide sobre el prisma de la torre: cara frontal clara y cara lateral más oscura, con el mismo desplazamiento
+// que la cara lateral de la torre (la luz viene de arriba a la izquierda); el pico, sobre el centro de la planta.
+const cone = (x, y, w, d) => {
+  const ax = x + w / 2 + d / 2;
+  const ay = y - d * .3 - CITY.roof;
+  return `<path class="land-tile" d="M${f(x - 1.5)} ${f(y)}H${f(x + w + 1.5)}L${f(ax)} ${f(ay)}Z"/><path class="land-tile-2" d="M${f(x + w + 1.5)} ${f(y)}L${f(x + w + d + .5)} ${f(y - d * .6)}L${f(ax)} ${f(ay)}Z"/>`;
+};
 const townTower = (x, y) => {
   const { tower: w, towerH: h, side: d } = CITY;
   return `<path class="land-side" d="M${f(x + w)} ${f(y)}V${f(y - h)}L${f(x + w + d)} ${f(y - h - d * .6)}V${f(y - d * .6)}Z"/><rect class="land-front" x="${f(x)}" y="${f(y - h)}" width="${w}" height="${h}"/>
-    <path class="land-window" data-lamp d="M${f(x + w / 2 - 2)} ${f(y - h + 18)}V${f(y - h + 12)}a2 2 0 0 1 4 0V${f(y - h + 18)}Z"/>${cone(x, y - h, w + d * .6)}`;
+    <path class="land-window" data-lamp d="M${f(x + w / 2 - 2)} ${f(y - h + 18)}V${f(y - h + 12)}a2 2 0 0 1 4 0V${f(y - h + 18)}Z"/>${cone(x, y - h, w, d)}`;
 };
 export function eraGate(x, y, { locked = false } = {}) {
   const { half, body, arch, attic, side: d } = CITY;
@@ -97,7 +105,10 @@ export function eraGate(x, y, { locked = false } = {}) {
   const x1 = x + half + CITY.tower;
   // Sombra de la puerta en el suelo, la misma que la de las casas y la de la muralla (suave, al pie), y la del vano sobre el
   // sendero que pasa por el arco.
-  const shadow = shade(x0, x1 + d, y, GATE_SHADE_RY, 0);
+  const shadow = shade(x0, x1 + d, y, GATE_SHADE_RY, 0) + shade(x0 + 4, x1 + d - 4, y - 1, GATE_CONTACT_RY, 0);
+  // Zócalo de piedra más oscura al pie de muros y torres, algo hundido en el suelo: la puerta pesa y asienta.
+  const plinth = (a, b) => `<rect class="land-side" x="${f(a)}" y="${f(y - PLINTH.h)}" width="${f(b - a)}" height="${f(PLINTH.h + PLINTH.sink)}"/>`;
+  const base = `${plinth(x0 - PLINTH.out, x - arch)}${plinth(x + arch, x1 + PLINTH.out)}<path class="land-side" d="M${f(x1 + PLINTH.out)} ${f(y + PLINTH.sink)}V${f(y - PLINTH.h)}L${f(x1 + d + PLINTH.out)} ${f(y - PLINTH.h - d * .6)}V${f(y + PLINTH.sink - d * .6)}Z"/>`;
   const vault = `<path class="gate-vault" d="M${f(x - arch)} ${f(y)}V${f(y - body + 18)}Q${f(x)} ${f(y - body + 4)} ${f(x + arch)} ${f(y - body + 18)}V${f(y)}Z"/>`;
   // Dos faroles junto al arco (se encienden de noche) y el filo de luna en las aristas de la puerta.
   const lantern = (lx) => `<rect class="land-side" x="${f(lx - .4)}" y="${f(y - body + 8)}" width=".8" height="4"/><rect class="land-window" data-lamp x="${f(lx - 1.6)}" y="${f(y - body + 12)}" width="3.2" height="4.4" rx="1"/>`;
@@ -108,7 +119,7 @@ export function eraGate(x, y, { locked = false } = {}) {
     <rect class="land-top" x="${f(x - half - 1)}" y="${f(y - body - 1.5)}" width="${f(half * 2 + 2)}" height="1.5"/>
     <path class="land-top" d="M${f(x - half - 2)} ${f(y - body - attic)}H${f(x + half + 2)}L${f(x + half + 2 + d)} ${f(y - body - attic - d * .6)}H${f(x - half - 2 + d)}Z"/>
     <path class="land-side" d="M${f(x + arch - 3.5)} ${f(y)}V${f(y - body + 18)}Q${f(x)} ${f(y - body + 6.5)} ${f(x - arch)} ${f(y - body + 18)}Q${f(x)} ${f(y - body + 4)} ${f(x + arch)} ${f(y - body + 18)}V${f(y)}Z"/>
-    ${vault}${leaves}${lantern(x - arch - 6)}${lantern(x + arch + 6)}${townTower(x - half - CITY.tower, y)}${townTower(x + half, y)}${moon}`;
+    ${vault}${leaves}${lantern(x - arch - 6)}${lantern(x + arch + 6)}${townTower(x - half - CITY.tower, y)}${townTower(x + half, y)}${base}${moon}`;
 }
 
 // Pretiles de un puente del sendero (delante del sendero, que pasa entre ellos; el tablero, el agua y la sombra los
