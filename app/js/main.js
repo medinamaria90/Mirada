@@ -34,7 +34,7 @@ const NO_SAVE_TOAST = 'Este navegador no está guardando tu progreso';
 // importaciones). La lista la da tools/home-graph.mjs y tests/arranque-mapa.test.js comprueba que coincide.
 const HOME_MODULES = [
   'engine/branches.js', 'engine/daylight.js', 'engine/goals.js', 'engine/level-ring.js', 'engine/lore.js', 'engine/questions.js', 'engine/review.js', 'state/game-clock.js', 'ui/deep-badges.js',
-  'ui/icons.js', 'ui/lamp-cover.js', 'ui/map-actor.js', 'ui/map-critters.js', 'ui/map-land.js', 'ui/map-life.js', 'ui/map-scene.js', 'ui/map-sky.js', 'ui/map-zoom.js', 'ui/screens/home.js', 'ui/screens/map-memory.js',
+  'ui/icons.js', 'ui/lamp-cover.js', 'ui/map-actor.js', 'ui/map-cart-route.js', 'ui/map-cart.js', 'ui/map-critters.js', 'ui/map-land.js', 'ui/map-life.js', 'ui/map-scene.js', 'ui/map-sky.js', 'ui/map-zoom.js', 'ui/screens/home.js', 'ui/screens/map-memory.js',
   'ui/screens/map-cue.js', 'ui/screens/map-return.js', 'ui/screens/map-travel.js',
   'ui/screens/map-scroll.js', 'ui/screens/path-actions.js', 'ui/screens/path-art.js', 'ui/screens/path-curve.js', 'ui/screens/path-layout.js', 'ui/screens/path-lore.js', 'ui/screens/path-map.js', 'ui/screens/path-nodes.js',
   'ui/screens/path-signs.js', 'ui/shell.js', 'ui/story-prefetch.js',
