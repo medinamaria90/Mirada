@@ -21,7 +21,8 @@ import { salaLearnWorks } from '../../engine/catalog.js';
 import { MAP_W, STEP, SIDE_X, GATE_Y, pathLayout, eraLayout, walkedD } from './path-layout.js';
 import { trailSvg, eraArch, startBlock, museumBlock, branchSpot, branchState, tramoState, stepName, ofEra, pct } from './path-signs.js';
 import { eraLore, tramoLore, loreHere, tramoFresh, doorLock } from './path-lore.js';
-import { eraGate, bridgeRails, eraPlace, startPlace } from './path-art.js';
+import { bridgeRails, startPlace } from './path-art.js';
+import { eraGate, eraPlace } from './path-gate.js';
 
 export { MAP_W, STEP, pathLayout, eraLayout, DORMANT_TEXT };
 import { pathActions, showLockNote, levelCard } from './path-actions.js';
@@ -177,9 +178,10 @@ function tramoNode(ctx, era, sec, keys) {
   });
 }
 
-// Delante del sendero: la puerta de ciudad de la época (cerrada, con su portón) y los pretiles de sus puentes.
-export function frontSvg(era, locked = false) {
-  const art = `${era.gate ? eraGate(era.gate.x, era.gate.y, { locked }) : ''}${era.bridges.map(bridgeRails).join('')}`;
+// Delante del sendero: la puerta de ciudad de la época con su muralla (cerrada, con su portón; style: la época o el
+// paisaje de la rama, para su guiño) y los pretiles de sus puentes.
+export function frontSvg(era, locked = false, style = era.id) {
+  const art = `${era.gate ? eraGate(era.gate.x, era.gate.y, { locked, style }) : ''}${era.bridges.map(bridgeRails).join('')}`;
   return art ? `<svg class="path-gate" viewBox="0 0 ${MAP_W} ${era.h}" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true" focusable="false">${art}</svg>` : '';
 }
 

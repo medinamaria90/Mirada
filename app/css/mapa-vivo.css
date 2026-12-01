@@ -170,9 +170,21 @@
 .land-water-2 { fill: var(--lit-water-2); }
 .land-bloom { fill: var(--lit-bloom); }
 .land-gold { fill: var(--lit-gold-2); }
+/* Puertas de época y sus murallas (path-gate.js, path-wall.js): pizarra, sombra bajo aleros y cornisas, sombra de
+   contacto al pie, zócalo más oscuro, sillares de esquina algo más claros, portón de madera y hierro, reloj. */
+.land-slate { fill: var(--lit-slate); }
+.land-slate-2 { fill: var(--lit-slate-2); }
+.gate-eave, .gate-contact { fill: var(--map-shade); }
+.gate-plinth { fill: color-mix(in oklab, var(--lit-stone-front), var(--lit-stone-side) 62%); }
+.gate-quoin { fill: color-mix(in oklab, var(--lit-stone-front), var(--lit-stone-top) var(--gate-quoin-mix)); }
+.gate-wood { fill: var(--lit-post); }
+.gate-wood-2 { fill: color-mix(in oklab, var(--lit-post), var(--map-night) var(--gate-grain-mix)); }
+.gate-hand { fill: color-mix(in oklab, var(--lit-post), var(--map-night) var(--gate-dark-mix)); }
+.gate-iron { fill: color-mix(in oklab, var(--lit-slate-2), var(--map-night) var(--gate-dark-mix)); }
+.gate-clock { fill: color-mix(in oklab, var(--lit-stone-top), var(--map-gold-2) calc(var(--day-night, 0) * 100%)); }
 /* Puerta de ciudad de noche: el vano del arco en sombra de luna, piedra con algo más de valor y filo de luna en las
    aristas, para que destaque sin competir con los cuadros. */
-.gate-vault { fill: color-mix(in oklab, var(--map-shade), var(--map-night) calc(var(--day-night, 0) * 70%)); }
+.gate-vault { fill: color-mix(in oklab, var(--lit-stone-side), var(--map-night) var(--gate-vault-mix)); }
 .gate-moon { opacity: calc(var(--day-night, 0) * var(--gate-moon-o)); }
 /* Faroles y ventanas de la puerta de la época: encendidos de noche. */
 .path-gate [data-lamp] { fill: color-mix(in oklab, var(--lit-window), var(--map-gold-2) calc(var(--day-night, 0) * 100%)); }

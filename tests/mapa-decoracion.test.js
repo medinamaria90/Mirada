@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { shapesOf, boxOf, piecesOf, union } from './lib/svg-cajas.js';
 import { lampCovers } from '../app/js/ui/lamp-cover.js';
-import { startArt, eraGate, eraPlace } from '../app/js/ui/screens/path-art.js';
+import { startArt } from '../app/js/ui/screens/path-art.js';
+import { eraGate, eraPlace } from '../app/js/ui/screens/path-gate.js';
 import { MAP_W, START_GATE_X, START_GATE_Y } from '../app/js/ui/screens/path-layout.js';
 import { buildIndex } from '../app/js/engine/catalog.js';
 import { pathLayout } from '../app/js/ui/screens/path-map.js';
@@ -60,19 +61,14 @@ test('decoración: las torres de las puertas acaban en su pico entero (nada lo r
   if (top < 0) assert.match(css, /\.path-start-art\s*\{[^}]*overflow:\s*visible/, 'el pico de la puerta de salida se recorta');
 });
 
-test('decoración: la sombra de las puertas y de la muralla es la de las casas (suave, elíptica, al pie y simétrica)', () => {
+test('decoración: la sombra de las puertas y de la muralla es la de las casas (suave, al pie, corrida a la derecha)', () => {
   const gate = shapesOf(`<svg>${eraGate(200, 300)}</svg>`);
   assert.ok(!gate.some((s) => /gate-shadow/.test(s.attrs.class || '')), 'queda la sombra en paralelogramo');
-  const shade = gate.filter((s) => s.tag === 'ellipse' && /land-shade/.test(s.attrs.class || ''));
-  assert.equal(shade.length, 1, 'la puerta lleva una sola sombra elíptica');
-  const walls = union(gate.filter((s) => !/shade|vault|moon/.test(s.attrs.class || '')).map(boxOf));
-  const b = boxOf(shade[0]);
-  assert.ok(Math.abs((b.x0 + b.x1) / 2 - (walls.x0 + walls.x1) / 2) < 4, 'la sombra no va centrada bajo la puerta');
-  assert.ok(b.x0 >= walls.x0 - 2 && b.x1 <= walls.x1 + 6, 'la sombra sobresale de la puerta');
-  assert.ok(b.y1 - b.y0 <= 14 && Math.abs(Number(shade[0].attrs.cy) - 300) <= 3, 'la sombra no está al pie');
+  const shade = gate.filter((s) => /land-shade/.test(s.attrs.class || '')).map(boxOf);
+  assert.ok(shade.length && shade.every((b) => b.y1 - b.y0 <= 8 && Math.abs(b.y0 - 299) <= 1.5), 'la sombra no está al pie');
+  // La muralla de salida va con su puerta, delante del sendero (startArt().front), no detrás.
   const back = shapesOf(`<svg>${startArt().back}</svg>`);
-  const wallShades = back.filter((s) => s.tag === 'ellipse' && /land-shade/.test(s.attrs.class || '') && boxOf(s).x1 - boxOf(s).x0 > 100);
-  assert.equal(wallShades.length, 2, 'cada lienzo de la muralla, con su sombra al pie');
+  assert.ok(!back.some((s) => /land-shade/.test(s.attrs.class || '') && boxOf(s).x1 - boxOf(s).x0 > 100), 'la muralla de salida sigue detrás del sendero');
   const css = readFileSync(join(app, 'css', 'main.css'), 'utf8') + readFileSync(join(app, 'css', 'mapa-vivo.css'), 'utf8');
   assert.ok(!/gate-shadow/.test(css), 'la sombra de la puerta sigue con su color de noche propio');
 });

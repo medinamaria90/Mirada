@@ -13,7 +13,7 @@ import { loreStops } from '../app/js/engine/lore.js';
 import { icons } from '../app/js/ui/icons.js';
 import { renderPathMap, pathLayout, eraLayout, MAP_W, STEP } from '../app/js/ui/screens/path-map.js';
 import { roadX, ROAD_HALF, branchSlots, branchLayout, branchLand } from '../app/js/ui/screens/path-layout.js';
-import { eraPlace } from '../app/js/ui/screens/path-art.js';
+import { eraPlace } from '../app/js/ui/screens/path-gate.js';
 import { parseRoute } from '../app/js/ui/router.js';
 import { bigIndex, salaCatalog } from './helpers.js';
 

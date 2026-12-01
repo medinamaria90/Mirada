@@ -162,7 +162,10 @@
   --gate-moon-w: 1.1;
   --gate-moon-o: .8;
   --gate-moon-lift: 22%;
-  --gate-vault-o: .55;          /* aire extra bajo el mapa cuando está la guía */
+  --gate-vault-mix: 30%;        /* fondo del pasadizo del arco, en penumbra */
+  --gate-dark-mix: 40%;         /* hierro y agujas del reloj, hacia la noche */
+  --gate-grain-mix: 22%;        /* junta y herrajes del portón */
+  --gate-quoin-mix: 35%;        /* sillares de esquina, apenas más claros que el muro */
   --map-r: 8px;
   --map-seam: 80px;
   /* Sistema de carteles (mapa-carteles.css): arco de época, tablillas de tramo y rama, tarjeta de la parada actual. */

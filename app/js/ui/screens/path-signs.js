@@ -5,7 +5,8 @@
 import { esc, joinNames } from '../dom.js';
 import { icons } from '../icons.js';
 import { MAP_W, f } from './path-layout.js';
-import { startArt, museumArt, inscription } from './path-art.js';
+import { startArt, museumArt } from './path-art.js';
+import { inscription } from './path-gate.js';
 import { branchProgress, branchStatus, tramoOpen, tramoPending } from '../../engine/branches.js';
 
 export const pct = (v, total) => `${f((v / total) * 100)}%`;

@@ -13,7 +13,7 @@ import { playEra } from '../audio-bridge.js';
 import { PLAYLISTS } from '../../audio/playlists.js';
 import { branchStatus, branchLockReason, branchProgress } from '../../engine/branches.js';
 import { MAP_W, GATE_Y, branchLayout, branchLand, walkedD } from './path-layout.js';
-import { eraPlace } from './path-art.js';
+import { eraPlace } from './path-gate.js';
 import { trailSvg, branchEntrySign, backSpot, branchShort, stepName, pct } from './path-signs.js';
 import { tramoLore, branchLore, doorLock } from './path-lore.js';
 import { STATE_LABEL, startedLabel, dotFor, nodeHtml } from './path-nodes.js';
@@ -94,7 +94,7 @@ function mapHtml(ctx, branch) {
     <li class="path-era has-gate" data-era="${esc(branch.id)}" style="--gate-y:${GATE_Y};--era-tint:${tint};--era-prev:${tint};--era-h:${layout.h};aspect-ratio:${MAP_W}/calc(${layout.h} * var(--k, 1))">
       <img class="path-land" alt="" width="${MAP_W}" height="${layout.h}" decoding="async" data-src="img/mapa/rama-${esc(branch.id)}.svg">
       ${trailSvg(layout.h, layout.trail, [{ spur: layout.back.spur, open: true }], walked)}
-      ${frontSvg(layout)}
+      ${frontSvg(layout, false, land)}
       ${sign}
       <ol class="stages">${backSpot(layout.back, index.movement(branch.opensAt)?.name || '', layout.h)}${medal}${items}</ol>
     </li>`;

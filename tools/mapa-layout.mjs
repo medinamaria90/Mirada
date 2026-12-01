@@ -1,13 +1,14 @@
 // Trazado del mapa del camino en JSON, para que tools/mapa_svg.py pinte los paisajes con las mismas
 // medidas que la app (ui/screens/path-layout.js es la única fuente del trazado): alto de cada tramo, nodos,
 // puentes (el agua sale de ellos), puerta de la época, desvíos de las ramas y, por parada, la caja aproximada de su
-// rótulo; también las cajas de la puerta de la época (con su medallón), de los rombos de tramo con su nombre y de las
+// rótulo; también las cajas de la puerta de la época (con su medallón) y su muralla, de los rombos de tramo con su nombre y de las
 // tablillas de rama: ahí no se pinta nada.
 //   node tools/mapa-layout.mjs app/data/catalog.json
 import { readFileSync } from 'node:fs';
 import { buildIndex } from '../app/js/engine/catalog.js';
 import { hasMovementReview } from '../app/js/engine/progress.js';
 import { pathLayout, branchLayout, branchLand, roadX, MAP_W, STEP } from '../app/js/ui/screens/path-layout.js';
+import { WALL_TOP } from '../app/js/ui/screens/path-wall.js';
 
 const index = buildIndex(JSON.parse(readFileSync(process.argv[2], 'utf8')));
 const layout = pathLayout(index);
@@ -18,7 +19,7 @@ const SIGN_PX = 7.2;      // ancho medio de una letra en los carteles de tramo y
 const SIGN_PAD = 30;      // relleno y flecha de la placa
 const SIGN_H = 62;        // alto de un cartel de tramo o de rama, postes incluidos
 const PLACE_HALF = 94;    // medio ancho de la puerta de ciudad de la época (torreones incluidos)
-const PLACE_UP = 102;     // de su pie a la punta de los tejados
+const PLACE_UP = 112;     // de su pie a la punta de los tejados
 const PLACE_DOWN = 26;    // el medallón del arco asoma por debajo del pie de la puerta
 const GEM_HALF = 32;      // medio rombo de un tramo (en diagonal) con su aire
 function eraNames(era) {
@@ -51,7 +52,10 @@ function gemBoxes(s) {
   const label = { x0: Math.round(left ? p.x + GAP : Math.max(0, p.x - GAP - w)), x1: Math.round(left ? Math.min(MAP_W, p.x + GAP + w) : p.x - GAP), y0: Math.round(p.y - 18), y1: Math.round(p.y + 18) };
   return [{ x0: Math.round(p.x - GEM_HALF), x1: Math.round(p.x + GEM_HALF), y0: Math.round(p.y - GEM_HALF), y1: Math.round(p.y + GEM_HALF) }, label];
 }
-const signBoxes = (e) => [...archBox(e), ...(e.sections || []).flatMap(gemBoxes), ...(e.branches || []).map((b) => signBox(b.sign, 'Más del Renacimiento'))];
+// Franja de la muralla (path-wall.js), de borde a borde: ni casas ni detalles encima, delante ni asomando por debajo.
+const WALL_DOWN = 8;      // sombra y matas al pie
+const wallBox = (e) => (e.gate ? [{ x0: 0, x1: MAP_W, y0: Math.round(e.gate.y - WALL_TOP), y1: Math.round(e.gate.y + WALL_DOWN) }] : []);
+const signBoxes = (e) => [...archBox(e), ...wallBox(e), ...(e.sections || []).flatMap(gemBoxes), ...(e.branches || []).map((b) => signBox(b.sign, 'Más del Renacimiento'))];
 // x del sendero cada ROAD_STEP de alto (el esparcido de detalles no cae sobre él).
 const ROAD_STEP = 8;
 const road = (e) => Array.from({ length: Math.floor(e.h / ROAD_STEP) + 1 }, (_, i) => Math.round(roadX(e.segs, i * ROAD_STEP)));

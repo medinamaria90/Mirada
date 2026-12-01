@@ -1,20 +1,17 @@
-# Agua, puentes y puerta del mapa del camino (lo usa tools/mapa_svg.py y tools/mapa_ramas.py).
+# Agua y puentes del mapa del camino (lo usa tools/mapa_svg.py y tools/mapa_ramas.py).
 #
 # Reglas fijas del generador (docs/eval/camino-experto.md):
 #  · Los ríos nacen de los puentes del trazado (ui/screens/path-layout.js): cada río cruza el mapa a la altura de su
 #    puente, perpendicular al sendero, que ahí va recto. El tablero va alineado con el sendero y es más largo que el río.
 #  · El río sale de la pantalla por los dos lados (empieza y acaba fuera del dibujo): nunca se corta en seco.
 #  · comprobar() falla si el sendero o el desvío de una rama tocan agua sin puente (ríos y lagos).
-#  · En la entrada de cada época, un seto la cruza de lado a lado y el sendero pasa por su puerta (la dibuja la app).
+#  · La puerta de cada época y su muralla, de lado a lado, las pinta la app (ui/screens/path-gate.js).
 
 RIO_FUERA = 60          # el río empieza y acaba esta distancia fuera del dibujo, por los dos lados
 PUENTE_MARGEN = 5       # el tablero, algo más corto que el paso recto del sendero (sus pretiles los pinta la app)
 PUENTE_ANCHO = 42       # tablero: el sendero (26) y un pretil a cada lado (los pone la app)
 ESTRIBO = 4             # estribos de piedra en cada orilla, algo más anchos que el tablero
 BARCA_AIRE = 54         # una barca, al menos a esta distancia del puente
-SETO_PASO = 8
-SETO_R = 5.5
-PUERTA_HUECO = 28       # medio hueco del seto en la puerta (los pilares los pinta la app)
 AIRE_AGUA = 14          # el sendero (medio ancho y algo de aire) no toca agua
 DESVIO_AIRE = 8         # el desvío de una rama (medio ancho y algo de aire) no toca un río
 
@@ -37,18 +34,6 @@ def rios(M, W, puentes, alto, onda, barcas=()):
         out.append(M.puente_sendero(b['x'], b['y'], b['len'] - 2 * PUENTE_MARGEN, PUENTE_ANCHO))
         out += [M.barca(x, b['y'] + dy, w) for x, dy, w in barcas if abs(x + w / 2 - b['x']) > BARCA_AIRE]
     return out
-
-
-def seto(M, W, puerta):
-    """Seto de lado a lado en la entrada de la época, con el hueco de la puerta."""
-    if not puerta:
-        return []
-    gx, gy = puerta['x'], puerta['y']
-    bolas = [x for x in range(-4, W + 8, SETO_PASO) if abs(x - gx) > PUERTA_HUECO]
-    svg = ''.join(M.sombra(x + 2, gy + 1, SETO_R, 1.6) for x in bolas)
-    svg += ''.join(M.C(x, gy - SETO_R, SETO_R, M.VERDE2 if i % 2 else M.VERDE) for i, x in enumerate(bolas))
-    svg += ''.join(M.C(x - 1.5, gy - SETO_R - 2, SETO_R * .55, M.VERDE) for x in bolas[::2])
-    return [(gy, svg)]
 
 
 def x_en(era, y):

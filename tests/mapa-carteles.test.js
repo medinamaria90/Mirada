@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { anchorOf, scrollForAnchor } from '../app/js/ui/screens/map-memory.js';
 import { eraArch, branchEntrySign } from '../app/js/ui/screens/path-signs.js';
 import { tramoLore, eraLore, branchLore } from '../app/js/ui/screens/path-lore.js';
-import { eraPlace, eraGate, inscription } from '../app/js/ui/screens/path-art.js';
+import { eraPlace, eraGate, inscription } from '../app/js/ui/screens/path-gate.js';
 import { nodeHtml } from '../app/js/ui/screens/path-nodes.js';
 import { pointsUp } from '../app/js/ui/screens/map-return.js';
 

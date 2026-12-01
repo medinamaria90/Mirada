@@ -20,8 +20,9 @@
 # medida, aspas de molino que giran (data-spin), humo que sube (data-puff) y, en el SVG raíz, los huecos libres
 # (data-free: estrellas de noche, mariposas de día) y los brillos del agua (data-glints).
 #
-# Agua y puertas (tools/mapa_agua.py): los ríos salen de los puentes del trazado, alineados con el sendero; el seto de
-# la entrada de cada época, con el hueco de su puerta; y la comprobación de que nada cruza agua sin puente.
+# Agua (tools/mapa_agua.py): los ríos salen de los puentes del trazado, alineados con el sendero, y la comprobación de que
+# nada cruza agua sin puente. La puerta de cada época y su muralla las pinta la app (path-gate.js): el trazado deja
+# libre su franja (tools/mapa-layout.mjs).
 #
 # Las pantallas de rama tienen su tramo propio (rama-<id>.svg): el paisaje de su época o el suyo (tools/mapa_ramas.py).
 #
@@ -882,7 +883,7 @@ def build(era, light, dark):
     deco = era.get('deco', era['id'])
     # Las viñetas de cada parada, entre ella y la siguiente (el hueco sin rótulos), no a su altura: así no las tapa su nombre.
     vinetas = [(x, y - VINETA_SUBE) for x, y in pts]
-    pieces, corridas = MG.dentro([tinte(era['h'], CLASS['tint'])] + DECO[deco](vinetas, era['h']) + A.seto(M, W, era.get('gate')), W)
+    pieces, corridas = MG.dentro([tinte(era['h'], CLASS['tint'])] + DECO[deco](vinetas, era['h']), W)
     OCUPADO['piezas'] += corridas
     ERRORES.extend(A.comprobar(era, OCUPADO['agua']))
     # Las barcas recorren cada río por su centro: ningún edificio en su banda.
