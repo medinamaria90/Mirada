@@ -3,6 +3,26 @@
 Guía corta de lo que falta para publicar la app Android (`movil/`, Capacitor). El código, los datos y las letras van
 dentro del paquete (no es una web envuelta ni una TWA), así que Play cuenta el uso de los testers como uso de una app.
 
+## Estado (02/12/2026)
+
+- **App creada en Play Console** (cuenta personal de María, es-ES, gratuita):
+  https://play.google.com/console/u/0/developers/8701852721944328292/app/4972434969075739484/app-dashboard
+  Identificador `com.dibulios.sfumato` (fijo para siempre). Play App Signing activado.
+- **Ficha** completa con `docs/play/ficha.md` y `docs/play/graficos/`: textos, icono, gráfico de funciones, 7 capturas,
+  categoría Educación, correo de contacto info@dibulios.com (reenvío gratis de Cloudflare Email Routing al Gmail de
+  María), web https://sfumato.dibulios.com y privacidad https://sfumato.dibulios.com/privacidad.html.
+- **Contenido de la app**: acceso, anuncios (ninguno), público objetivo, seguridad de los datos y declaraciones hechos.
+  Clasificación de contenido (IARC): pendiente de aceptar sus términos.
+- **Llave de subida** generada en el PC de María (PKCS12, alias `sfumato`); los cuatro secretos se guardaron con `gh
+  secret set` leyendo archivos locales, sin que nadie escribiera la clave. La llave y su contraseña las guarda María
+  fuera del repo. Huella SHA-256 de la llave de subida:
+  `DC:54:D1:F9:BE:B3:20:C9:79:0E:69:4C:30:A5:52:D0:8E:2A:A9:1F:FF:9F:8C:A6:34:D0:48:F9:C4:F3:36:90`.
+- **Prueba cerrada**: canal creado en 178 países con el grupo de Google `testers-community@googlegroups.com` (testers
+  de Testers Community, plan Starter) y versión 21 (1.0.21) en borrador con sus notas. Enlace para apuntarse:
+  https://play.google.com/apps/testing/com.dibulios.sfumato
+- **Falta**: clasificación de contenido, enviar la versión a revisión y dar de alta la app en Testers Community.
+  Después, 12 testers apuntados 14 días seguidos y pedir acceso a producción (paso 7).
+
 ## Lo que ya está
 
 - **APK de prueba** (para instalar a mano): https://github.com/medinamaria90/Mirada/releases/download/android-debug/sfumato-debug.apk
@@ -36,8 +56,9 @@ dentro del paquete (no es una web envuelta ni una TWA), así que Play cuenta el 
 ## Firma
 
 - La clave de subida (upload key) vive solo en los secretos del repositorio: `ANDROID_KEYSTORE_B64`,
-  `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`. No hay copia en el repo. Desde la sesión de
-  Claude no se pueden crear (el proxy bloquea la API de secretos de GitHub): los crea María desde su navegador.
+  `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD` (creados el 02/12/2026). No hay copia en el
+  repo. Método preferido para crearlos o cambiarlos: `gh secret set NOMBRE < archivo` desde el PC de María, leyendo de
+  archivos locales (el proxy de las sesiones en la nube bloquea la API de secretos).
 - Se usa **Play App Signing**: Google guarda la clave con la que se firma la app que llega a los móviles; nosotros solo
   firmamos lo que subimos. Si la clave de subida se perdiera, se pide un restablecimiento en Play Console
   (Configuración de la app → Integridad de la app → Firma de apps → «Solicitar restablecimiento de clave de subida»), se
@@ -47,7 +68,7 @@ dentro del paquete (no es una web envuelta ni una TWA), así que Play cuenta el 
   registros; un flujo tampoco puede guardar secretos sin un token personal. Cloud Shell es una terminal de Google en el
   navegador, ya trae `keytool` y la llave no pasa por el chat, por GitHub ni por el ordenador de María.
 
-### Generar la llave y guardar los secretos (una vez, 10 minutos)
+### Otra forma de generar la llave (Cloud Shell; no se usó)
 
 1. Abrir Cloud Shell con la cuenta de Google de María: https://shell.cloud.google.com/?show=terminal
    (si pregunta, «Autorizar»; no hace falta proyecto ni tarjeta).
