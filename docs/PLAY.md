@@ -16,8 +16,8 @@ dentro del paquete (no es una web envuelta ni una TWA), así que Play cuenta el 
   lo que se ve en los cuadros (violencia histórica, desnudos no eróticos, alcohol y tabaco, poco frecuentes) y que la
   app es educativa. Se puede rehacer cuando se quiera.
 - **Llave de subida** generada en el PC de María (PKCS12, alias `sfumato`); los cuatro secretos se guardaron con `gh
-  secret set` leyendo archivos locales, sin que nadie escribiera la clave. La llave y su contraseña las guarda María
-  fuera del repo. Huella SHA-256 de la llave de subida:
+  secret set` leyendo archivos locales, sin que nadie escribiera la clave. La llave y su LEEME (con la contraseña) están en
+  el PC de María, en `Documentos\claves\sfumato\`, fuera de cualquier repo. Huella SHA-256 de la llave de subida:
   `DC:54:D1:F9:BE:B3:20:C9:79:0E:69:4C:30:A5:52:D0:8E:2A:A9:1F:FF:9F:8C:A6:34:D0:48:F9:C4:F3:36:90`.
 - **Prueba cerrada**: canal creado en 178 países con el grupo de Google `testers-community@googlegroups.com` (testers
   de Testers Community, plan Starter) y versión 21 (1.0.21) con sus notas. **Enviada a revisión de Google el
