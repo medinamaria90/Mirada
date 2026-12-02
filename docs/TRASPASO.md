@@ -79,7 +79,7 @@ Documento para el agente que continúa el proyecto en Claude Code. Las reglas pe
   racha en Ajustes (apagado de serie; pide permiso al encenderlo; avisos de 7 días que se rehacen al jugar o abrir la
   app; sin alarma exacta para no tocar la política de Play), compartir nativo (navigator.share con @capacitor/share),
   botón «atrás» (cierra la hoja abierta, si no history.back; en la portada, a segundo plano).
-- **Play:** AAB firmado a mano o con etiqueta `android-v*` en la release `android-release`, en cuanto existan los cuatro secretos de firma (pendientes: el proxy de Claude no deja crearlos); pasos en `docs/PLAY.md`.
+- **Play:** AAB firmado a mano o con etiqueta `android-v*` en la release `android-release`, en cuanto existan los cuatro secretos de firma (pendientes: el proxy de Claude no deja crearlos; María los crea con Cloud Shell); pasos en `docs/PLAY.md`. Ficha, Seguridad de los datos y clasificación en `docs/play/ficha.md` (correo de contacto pendiente); icono, destacada y capturas en `docs/play/graficos/` (`tools/play_graficos.mjs`). El appId queda fijado en la primera subida.
 - **Sin probar aún en un móvil real**: lo comprobado es la construcción, el APK (permisos, versión) y el JS nativo en
   Chrome con un Capacitor simulado. Lo primero que hay que mirar con María: imágenes sin conexión, avisos y «atrás».
 

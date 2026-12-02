@@ -14,36 +14,90 @@ dentro del paquete (no es una web envuelta ni una TWA), así que Play cuenta el 
   `android-release`: https://github.com/medinamaria90/Mirada/releases/download/android-release/sfumato.aab
   El `versionCode` es el número de ejecución del flujo, así que cada AAB es mayor que el anterior.
 
+## Versión de tienda (repasado el 02/12/2026)
+
+- **Formato:** AAB firmado con la clave de subida (Play no admite APK nuevos). Probado en local con una clave de usar y
+  tirar: `bundleRelease` construye y firma bien. El flujo comprueba que el AAB no va sin firmar ni con la clave de
+  depuración y deja en el resumen de la ejecución la **huella SHA-256 de la clave de subida** (la misma que enseña Play
+  Console en Integridad de la app).
+- **versionCode** = número de ejecución del flujo «App Android» (crece siempre, también entre APK de prueba y AAB);
+  **versionName** = `1.0.<versionCode>`. Ojo: si se renombra o se vuelve a crear `android.yml`, el número empieza de
+  cero y Play rechazaría el AAB; en ese caso hay que sumar un desfase en `movil/android/app/build.gradle`.
+- **targetSdk 36** (Android 16): lo que Play exige a apps nuevas y actualizaciones desde el 31/08/2026
+  (https://developer.android.com/google/play/requirements/target-sdk). minSdk 24.
+- **Permisos** (manifiesto final): internet, vibración, avisos (`POST_NOTIFICATIONS`, se pide solo al encender el
+  recordatorio), `RECEIVE_BOOT_COMPLETED` y `WAKE_LOCK` (para reprogramar el recordatorio tras reiniciar). Todos
+  normales. La alarma exacta se quita a propósito (es restringida en Play). Sin ID de publicidad.
+- **appId `com.dibulios.sfumato`: queda fijado para siempre en la primera subida a Play.** Después no se puede cambiar
+  (sería otra app, con otra ficha y sin sus testers ni valoraciones). El dominio de la web, el correo y la URL de
+  privacidad sí se pueden cambiar cuando se quiera; el appId no tiene por qué coincidir con el dominio. Si se quiere
+  otro, decidirlo **antes** del paso 6 de abajo.
+
 ## Firma
 
-- **Pendiente (30/11):** los secretos aún no existen. Desde la sesión de Claude no se pueden crear (el proxy bloquea la
-  API de secretos de GitHub Actions). Hay que generar la clave de subida (`keytool -genkeypair -keystore subida.jks
-  -alias sfumato -keyalg RSA -keysize 4096 -validity 10000`) y guardar los cuatro secretos en
-  https://github.com/medinamaria90/Mirada/settings/secrets/actions (el .jks en base64 en `ANDROID_KEYSTORE_B64`),
-  y borrar las copias locales. Hasta entonces, el paso del AAB se salta con un aviso.
 - La clave de subida (upload key) vive solo en los secretos del repositorio: `ANDROID_KEYSTORE_B64`,
-  `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`. No hay copia en el repo ni en ningún PC.
+  `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`. No hay copia en el repo. Desde la sesión de
+  Claude no se pueden crear (el proxy bloquea la API de secretos de GitHub): los crea María desde su navegador.
 - Se usa **Play App Signing**: Google guarda la clave con la que se firma la app que llega a los móviles; nosotros solo
   firmamos lo que subimos. Si la clave de subida se perdiera, se pide un restablecimiento en Play Console
   (Configuración de la app → Integridad de la app → Firma de apps → «Solicitar restablecimiento de clave de subida»), se
   genera una nueva y se cambian los cuatro secretos. La app publicada no se ve afectada.
+- **Por qué con Cloud Shell y no con un flujo de GitHub que genere la llave:** el repositorio es público, así que los
+  artefactos de Actions los puede bajar cualquiera con cuenta de GitHub y los parámetros de un flujo salen en los
+  registros; un flujo tampoco puede guardar secretos sin un token personal. Cloud Shell es una terminal de Google en el
+  navegador, ya trae `keytool` y la llave no pasa por el chat, por GitHub ni por el ordenador de María.
+
+### Generar la llave y guardar los secretos (una vez, 10 minutos)
+
+1. Abrir Cloud Shell con la cuenta de Google de María: https://shell.cloud.google.com/?show=terminal
+   (si pregunta, «Autorizar»; no hace falta proyecto ni tarjeta).
+2. Pegar este bloque en la terminal y pulsar Intro. Crea la llave con una contraseña al azar y prepara los valores:
+
+   ```bash
+   mkdir -p ~/sfumato-llave && cd ~/sfumato-llave && umask 077
+   pass=$(openssl rand -base64 24 | tr -d '/+=' | cut -c1-24)
+   keytool -genkeypair -keystore subida.jks -storetype PKCS12 -alias sfumato -keyalg RSA -keysize 4096 \
+     -validity 10000 -storepass "$pass" -keypass "$pass" -dname "CN=Sfumato, C=ES"
+   base64 -w0 subida.jks > ANDROID_KEYSTORE_B64.txt
+   printf '%s' "$pass" > ANDROID_KEYSTORE_PASSWORD.txt
+   cloudshell edit ANDROID_KEYSTORE_B64.txt ANDROID_KEYSTORE_PASSWORD.txt
+   ```
+
+   Se abre el editor con los dos archivos.
+3. Abrir la página de secretos del repositorio en otra pestaña:
+   https://github.com/medinamaria90/Mirada/settings/secrets/actions/new y crear los cuatro, uno a uno
+   («New repository secret» → nombre → valor → «Add secret»):
+   - `ANDROID_KEYSTORE_B64`: todo el contenido de `ANDROID_KEYSTORE_B64.txt` (en el editor: Ctrl+A, Ctrl+C).
+   - `ANDROID_KEYSTORE_PASSWORD`: el contenido de `ANDROID_KEYSTORE_PASSWORD.txt`.
+   - `ANDROID_KEY_PASSWORD`: el mismo valor que el anterior (en PKCS12 son la misma).
+   - `ANDROID_KEY_ALIAS`: `sfumato`
+4. Comprobar que salen los cuatro en https://github.com/medinamaria90/Mirada/settings/secrets/actions y borrar la llave
+   de Cloud Shell: `cd ~ && rm -rf ~/sfumato-llave && history -c`.
+
+### Lanzar la build
+
+1. https://github.com/medinamaria90/Mirada/actions/workflows/android.yml → «Run workflow» → rama `main` → «Run
+   workflow». (También vale crear una etiqueta `android-v1.0.N`.)
+2. A los ~10 minutos, en el resumen de la ejecución sale «AAB para Play» con su versionCode y la huella de la clave.
+   Si sale «Sin los secretos de firma», falta alguno o tiene otro nombre.
+3. El AAB queda en https://github.com/medinamaria90/Mirada/releases/download/android-release/sfumato.aab
 
 ## Pasos en Play Console
 
 1. **Cuenta de desarrollador** (una vez, 25 USD): https://play.google.com/console/signup — cuenta personal a nombre de
    María, con verificación de identidad. Las cuentas personales nuevas tienen que pasar la prueba cerrada antes de
    poder publicar en producción.
-2. **Crear la app**: Play Console → «Crear aplicación». Nombre «Sfumato», idioma español (España), aplicación, gratuita.
-   El nombre del paquete queda fijado al subir el primer AAB: `com.dibulios.sfumato`.
-3. **Ficha de Play Store** (Crecimiento → Ficha de Play Store): descripción breve (80 caracteres) y completa, icono de
-   512 × 512 (`app/icons/icon-512.png`), gráfico de funciones de 1024 × 500 y al menos 2 capturas de móvil.
-4. **Contenido de la app** (Política → Contenido de la app):
-   - Política de privacidad: https://sfumato.dibulios.com/privacidad.html
-   - Seguridad de los datos: en esta fase la app no recoge ni comparte datos (el progreso se queda en el móvil; sin
-     cuenta, sin nube, sin anuncios). Las imágenes se piden a sfumato.dibulios.com sin datos personales.
-   - Anuncios: no. Acceso a la app: sin restricciones. Público objetivo: adultos (18+), para no entrar en el programa
-     de familias. Clasificación de contenido: cuestionario de IARC (arte, sin violencia; hay desnudos artísticos:
-     responder con sinceridad).
+2. **Crear la app**: https://play.google.com/console → «Crear aplicación». Nombre «Sfumato: aprende a mirar arte»,
+   idioma predeterminado español (España), aplicación, gratuita (lo de «gratuita» ya no se puede cambiar a de pago).
+   El nombre del paquete queda fijado **para siempre** al subir el primer AAB: `com.dibulios.sfumato`.
+3. **Ficha de Play Store** (Crecimiento → Presencia en Play Store → Ficha de Play Store principal): textos de
+   `docs/play/ficha.md`; icono `docs/play/graficos/icono-512.png`; gráfico de funciones
+   `docs/play/graficos/destacada-1024x500.png`; capturas de teléfono `docs/play/graficos/captura-1…7-*.png` en ese orden
+   (se rehacen con `node tools/play_graficos.mjs`, instrucciones dentro). Categoría y etiquetas, también en la ficha.
+4. **Contenido de la app** (Política → Contenido de la app): respuestas de Seguridad de los datos, clasificación de
+   contenido (IARC), anuncios, acceso, público objetivo (18+) y el resto, en `docs/play/ficha.md`. Política de
+   privacidad: https://sfumato.dibulios.com/privacidad.html (antes, añadir en ella el correo de contacto cuando esté
+   decidido).
 5. **Prueba cerrada** (Probar y publicar → Pruebas → Prueba cerrada): crear un canal, una lista de testers por correo
    (cuentas de Google) y subir el AAB. Requisito de las cuentas personales nuevas: **al menos 12 testers que sigan
    apuntados 14 días seguidos**. Los testers aceptan la invitación con el enlace que da Play Console e instalan la app

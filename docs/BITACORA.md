@@ -765,3 +765,14 @@ general en `tests/itinerario.test.js`.
 - Código: `ui/screens/path-gate.js`, `path-gate-styles.js`, `path-wall.js`, `path-volume.js`; el seto sale de
   `tools/mapa_agua.py` y el paisaje deja libre la franja de la muralla (`tools/mapa-layout.mjs`). Puerta de calidad en tres
   rondas (`docs/eval/puertas-epoca.md`); pruebas en `tests/mapa-puertas.test.js`.
+
+## 02/12 — Google Play: todo listo para la prueba cerrada salvo el navegador de María
+
+- Versión de tienda repasada: AAB firmado probado en local, targetSdk 36 (lo exigido desde el 31/08/2026), solo
+  permisos normales. El flujo «App Android» comprueba que el AAB lleva la clave de subida y deja su huella SHA-256.
+- La llave de subida se genera en Cloud Shell (no en un flujo: el repo es público y los artefactos y registros se ven).
+  Pasos con enlaces en `docs/PLAY.md`. El appId `com.dibulios.sfumato` queda fijado en la primera subida.
+- Ficha en español, Seguridad de los datos («no se recogen datos» en la app Android) y cuestionario IARC en
+  `docs/play/ficha.md`; correo de contacto y URL de privacidad, pendientes de decidir (posible dominio nuevo).
+- `app/privacidad.html` gana el apartado «En la app de Android». Gráficos en `docs/play/graficos/` con
+  `tools/play_graficos.mjs` (partida sembrada hasta Murillo, pantallas reales de día).
