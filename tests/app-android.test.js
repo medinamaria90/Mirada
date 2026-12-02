@@ -11,6 +11,7 @@ import { reminderHtml } from '../app/js/ui/reminder-section.js';
 import { cloudReady } from '../app/js/cloud/config.js';
 import { defaultState, migrate, normalizeReminderTime, DEFAULT_REMINDER_TIME } from '../app/js/state/schema.js';
 import { storyUrl, eraUrl } from '../app/js/ui/story-share.js';
+import { canCount } from '../app/js/stats.js';
 
 test('en la web (sin window.Capacitor) no es la app nativa y los plugins no se llaman', async () => {
   assert.equal(isNative(), false);
@@ -106,4 +107,17 @@ test('la app Android: id, nombre y la web de la app tal cual, sin las imágenes 
   assert.equal(cfg.webDir, '../app');
   const client = readFileSync(new URL('../movil/android/app/src/main/java/com/dibulios/sfumato/RemoteImageClient.java', import.meta.url), 'utf8');
   assert.match(client, /https:\/\/sfumato\.dibulios\.com/);
+});
+
+// Lo que se declara en Google Play (docs/play/ficha.md, Seguridad de los datos) tiene que seguir siendo verdad.
+test('Google Play: la app no cuenta visitas, la privacidad la cubre y no pide permisos restringidos', () => {
+  // La app de Capacitor se sirve desde https://localhost: el contador y la analítica no se cargan.
+  assert.equal(canCount({ hostname: 'localhost' }), false);
+  const privacy = readFileSync(new URL('../app/privacidad.html', import.meta.url), 'utf8');
+  assert.match(privacy, /app de Android/);
+  const manifest = readFileSync(new URL('../movil/android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
+  assert.match(manifest, /SCHEDULE_EXACT_ALARM" tools:node="remove"/);
+  assert.doesNotMatch(manifest, /uses-permission android:name="android\.permission\.(ACCESS_\w+_LOCATION|CAMERA|RECORD_AUDIO|READ_\w+|WRITE_EXTERNAL_STORAGE|USE_EXACT_ALARM)"/);
+  const sdk = readFileSync(new URL('../movil/android/variables.gradle', import.meta.url), 'utf8');
+  assert.ok(Number(/targetSdkVersion = (\d+)/.exec(sdk)[1]) >= 36, 'Play exige API 36 desde el 31/08/2026');
 });
