@@ -1,8 +1,10 @@
 // La música se calla en segundo plano (pestaña oculta, página escondida o ventana sin foco) y vuelve
-// al regresar, sin olvidar que estaba pedida. Documento y ventana falsos: sin navegador.
+// al regresar, sin olvidar que estaba pedida; mientras la app no esté delante, nada la enciende. Documento, ventana y
+// eventos nativos falsos: sin navegador.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { audio, bindBackgroundPause, isPausedInBackground } from '../app/js/ui/audio-bridge.js';
+import { audio, bindBackgroundPause, isPausedInBackground, startWithoutGesture } from '../app/js/ui/audio-bridge.js';
+import { forgetContext } from '../app/js/audio/context.js';
 
 const GRACE = 20; // ms de gracia al perder el foco (en la app, 800)
 
@@ -81,4 +83,86 @@ test('sin música pedida no hay nada que parar ni reanudar', () => {
   doc.hidden = true;
   doc.fire('visibilitychange');
   assert.equal(isPausedInBackground(), false);
+});
+
+// Eventos nativos falsos (App «pause» y «resume» de Capacitor en la app Android).
+function fakeNative() {
+  const handlers = {};
+  return {
+    listen(plugin, eventName, fn) { handlers[`${plugin}.${eventName}`] = fn; },
+    fire(eventName) { handlers[`App.${eventName}`]?.(); },
+  };
+}
+
+test('con la app oculta, un focus o pageshow sueltos no vuelven a encender la música', () => {
+  const doc = fakeTarget();
+  const win = fakeTarget();
+  bindBackgroundPause(doc, win, GRACE, () => {});
+  audio.unlock();
+  audio.startMusic();
+
+  doc.hidden = true;
+  doc.fire('visibilitychange');
+  win.fire('focus');
+  win.fire('pageshow');
+  assert.equal(isPausedInBackground(), true, 'sigue oculta: la música no debe volver');
+
+  doc.hidden = false;
+  doc.fire('visibilitychange');
+  assert.equal(isPausedInBackground(), false, 'al volver, sí');
+});
+
+test('en la app Android, «pause» para la música y nada la enciende hasta «resume»', () => {
+  const doc = fakeTarget();
+  const win = fakeTarget();
+  const native = fakeNative();
+  bindBackgroundPause(doc, win, GRACE, native.listen);
+  audio.unlock();
+  audio.startMusic();
+
+  native.fire('pause');
+  assert.equal(isPausedInBackground(), true, 'detrás: la música se para');
+  win.fire('focus');
+  doc.fire('visibilitychange'); // la WebView puede seguir diciendo que está visible
+  audio.startMusic(); // p. ej. una pantalla que pide su música o el motor que llega tarde
+  assert.equal(isPausedInBackground(), true, 'sin «resume» la música no vuelve');
+
+  native.fire('resume');
+  assert.equal(isPausedInBackground(), false, 'al volver a la app, suena');
+});
+
+test('pedir música estando detrás la deja pendiente para la vuelta', () => {
+  const doc = fakeTarget();
+  const win = fakeTarget();
+  const native = fakeNative();
+  bindBackgroundPause(doc, win, GRACE, native.listen);
+  audio.stopMusic();
+  native.fire('pause');
+  assert.equal(isPausedInBackground(), false, 'sin música pedida no hay nada que parar');
+
+  audio.startMusic();
+  assert.equal(isPausedInBackground(), true, 'pedida estando detrás: queda pendiente');
+  native.fire('resume');
+  assert.equal(isPausedInBackground(), false);
+});
+
+test('el arranque sin gesto no hace sonar nada si ya se ha salido de la app', async () => {
+  let resumed = false;
+  globalThis.AudioContext = class { constructor() { this.state = 'suspended'; } resume() { resumed = true; this.state = 'running'; return Promise.resolve(); } };
+  forgetContext();
+  try {
+    const doc = fakeTarget();
+    const native = fakeNative();
+    bindBackgroundPause(doc, fakeTarget(), GRACE, native.listen);
+    native.fire('pause');
+    const calls = [];
+    const started = await startWithoutGesture(() => true, { unlock: () => calls.push('unlock'), startMusic: () => calls.push('music') });
+    assert.equal(started, false);
+    assert.equal(resumed, false, 'el contexto no se reanuda en segundo plano');
+    assert.deepEqual(calls, []);
+    native.fire('resume');
+  } finally {
+    delete globalThis.AudioContext;
+    forgetContext();
+  }
 });

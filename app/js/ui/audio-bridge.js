@@ -6,6 +6,7 @@
 
 import { playHaptic } from '../native/haptics.js';
 import { wakeContext, getContext, isRunning } from '../audio/context.js';
+import { listenNative } from '../native/bridge.js';
 
 const NOOP = {
   unlock() {}, setEra() {}, startMusic() {}, stopMusic() {}, sfx() {},
@@ -67,7 +68,7 @@ function replay() {
   call('setEra', pending.era);
   if (pending.unlocked) {
     call('unlock');
-    if (pending.music) call('startMusic');
+    if (pending.music) playUnlessBackground();
   }
 }
 
@@ -93,7 +94,7 @@ export const audio = {
   },
   startMusic: () => {
     pending.music = true;
-    return call('startMusic');
+    return playUnlessBackground();
   },
   stopMusic: () => {
     pending.music = false;
@@ -165,7 +166,7 @@ export function bindGestureUnlock(wantsMusic, { win = globalThis.window, unlock 
 // MainActivity): si el contexto arranca solo, suena ya la música de la pantalla. Si no, espera al primer toque.
 export function startWithoutGesture(wantsMusic, { unlock = audio.unlock, startMusic = audio.startMusic } = {}) {
   const c = getContext();
-  if (!c) return Promise.resolve(false);
+  if (!c || !inForeground()) return Promise.resolve(false); // si ya se ha salido, sonará al volver (resumeFromBackground)
   return Promise.resolve(c.state === 'running' || c.resume())
     .then(() => {
       if (!isRunning()) return false;
@@ -178,11 +179,25 @@ export function startWithoutGesture(wantsMusic, { unlock = audio.unlock, startMu
 
 // En segundo plano la música se calla. El motor ya atiende `visibilitychange`, pero algunos
 // navegadores de Android y las pestañas abiertas desde otra app no lo disparan (o lo hacen tarde):
-// aquí se escuchan también `pagehide`, `freeze` y la pérdida de foco de la ventana, y se para la
-// música sin olvidar que estaba pedida, para reanudarla al volver.
+// aquí se escuchan también `pagehide`, `freeze`, la pérdida de foco de la ventana y, en la app Android, las
+// señales de Capacitor (App «pause» y «resume»). Se para la música sin olvidar que estaba pedida, para
+// reanudarla al volver. Mientras la app no esté delante, nada la vuelve a encender: ni un `focus` o `pageshow`
+// sueltos, ni el motor que llega tarde, ni el arranque sin gesto (en la app Android el audio no necesita toque,
+// así que cualquier arranque en segundo plano sonaría con el móvil bloqueado o con otra app abierta).
 const BLUR_GRACE_MS = 800; // perder el foco un instante (teclado, barra de direcciones) no cuenta
 let pausedInBackground = false;
 let blurTimer = null;
+let presenceDoc = globalThis.document;
+let nativePaused = false; // la app Android está detrás (App «pause» sin su «resume»)
+
+const inForeground = () => !nativePaused && !presenceDoc?.hidden;
+
+// Arranca la música solo con la app delante; si no, queda pedida y suena al volver.
+function playUnlessBackground() {
+  if (inForeground()) return call('startMusic');
+  pausedInBackground = true;
+  return undefined;
+}
 
 function pauseInBackground() {
   if (pausedInBackground || !pending.music) return;
@@ -192,15 +207,18 @@ function pauseInBackground() {
 
 function resumeFromBackground() {
   if (blurTimer) { clearTimeout(blurTimer); blurTimer = null; }
-  if (!pausedInBackground) return;
+  if (!pausedInBackground || !inForeground()) return;
   pausedInBackground = false;
   if (pending.music && pending.unlocked) call('startMusic');
 }
 
 export const isPausedInBackground = () => pausedInBackground;
 
-export function bindBackgroundPause(doc = globalThis.document, win = globalThis.window, graceMs = BLUR_GRACE_MS) {
+// `listen(plugin, evento, fn)`: escucha de eventos nativos (cambiable en las pruebas).
+export function bindBackgroundPause(doc = globalThis.document, win = globalThis.window, graceMs = BLUR_GRACE_MS, listen = listenNative) {
   if (!doc || !win || typeof doc.addEventListener !== 'function') return;
+  presenceDoc = doc;
+  nativePaused = false;
   const onVisibility = () => { if (doc.hidden) pauseInBackground(); else resumeFromBackground(); };
   doc.addEventListener('visibilitychange', onVisibility);
   doc.addEventListener('freeze', pauseInBackground);
@@ -214,4 +232,6 @@ export function bindBackgroundPause(doc = globalThis.document, win = globalThis.
   });
   win.addEventListener('focus', resumeFromBackground);
   win.addEventListener('pageshow', resumeFromBackground);
+  listen('App', 'pause', () => { nativePaused = true; pauseInBackground(); });
+  listen('App', 'resume', () => { nativePaused = false; resumeFromBackground(); });
 }
