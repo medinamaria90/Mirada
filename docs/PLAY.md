@@ -12,16 +12,19 @@ dentro del paquete (no es una web envuelta ni una TWA), así que Play cuenta el 
   categoría Educación, correo de contacto info@dibulios.com (reenvío gratis de Cloudflare Email Routing al Gmail de
   María), web https://sfumato.dibulios.com y privacidad https://sfumato.dibulios.com/privacidad.html.
 - **Contenido de la app**: acceso, anuncios (ninguno), público objetivo, seguridad de los datos y declaraciones hechos.
-  Clasificación de contenido (IARC): pendiente de aceptar sus términos.
+  Clasificación de contenido (IARC): PEGI 3 en Europa (ESRB 13+, USK 12+, 3+ en el resto); se declaró con honestidad
+  lo que se ve en los cuadros (violencia histórica, desnudos no eróticos, alcohol y tabaco, poco frecuentes) y que la
+  app es educativa. Se puede rehacer cuando se quiera.
 - **Llave de subida** generada en el PC de María (PKCS12, alias `sfumato`); los cuatro secretos se guardaron con `gh
   secret set` leyendo archivos locales, sin que nadie escribiera la clave. La llave y su contraseña las guarda María
   fuera del repo. Huella SHA-256 de la llave de subida:
   `DC:54:D1:F9:BE:B3:20:C9:79:0E:69:4C:30:A5:52:D0:8E:2A:A9:1F:FF:9F:8C:A6:34:D0:48:F9:C4:F3:36:90`.
 - **Prueba cerrada**: canal creado en 178 países con el grupo de Google `testers-community@googlegroups.com` (testers
-  de Testers Community, plan Starter) y versión 21 (1.0.21) en borrador con sus notas. Enlace para apuntarse:
+  de Testers Community, plan Starter) y versión 21 (1.0.21) con sus notas. **Enviada a revisión de Google el
+  02/12/2026** (suele tardar hasta 7 días). Alta en Testers Community hecha el mismo día (crédito gastado). Enlace para apuntarse:
   https://play.google.com/apps/testing/com.dibulios.sfumato
-- **Falta**: clasificación de contenido, enviar la versión a revisión y dar de alta la app en Testers Community.
-  Después, 12 testers apuntados 14 días seguidos y pedir acceso a producción (paso 7).
+- **Falta**: que Google apruebe la versión; luego, 12 testers apuntados 14 días seguidos y pedir acceso a producción
+  (paso 7).
 
 ## Lo que ya está
 
