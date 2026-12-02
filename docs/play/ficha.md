@@ -9,9 +9,9 @@ Se cambian aquí y en Play Console en cualquier momento (no quedan fijados con l
 
 | Campo | Valor provisional | Estado |
 |---|---|---|
-| Correo de contacto (público en la ficha) | `PENDIENTE@dominio` | **Pendiente de decidir** (María valora un dominio propio nuevo) |
-| Web | https://sfumato.dibulios.com | Pendiente de confirmar si cambia el dominio |
-| Política de privacidad | https://sfumato.dibulios.com/privacidad.html | Pendiente de confirmar si cambia el dominio |
+| Correo de contacto (público en la ficha) | `info@dibulios.com` | Decidido 02/12 (reenvío gratis de Cloudflare a su Gmail) |
+| Web | https://sfumato.dibulios.com | Decidido 02/12 (se queda dibulios.com) |
+| Política de privacidad | https://sfumato.dibulios.com/privacidad.html | Decidido 02/12 |
 
 Si cambia el dominio: además de estos tres campos, la app pide las imágenes grandes a `https://sfumato.dibulios.com`
 (`movil/android/.../RemoteImageClient.java`, `REMOTE_BASE`) y comparte enlaces a esa dirección
@@ -75,8 +75,7 @@ https://sfumato.dibulios.com/privacidad.html (existe y responde). Repasada el 02
   (`app/js/cloud/config.js` sin URL ni clave) y en la app no existe (`cloudReady` es falso en Android).
 - **App Android**: se ha añadido el apartado «En la app de Android»: sin cuenta ni contador, imágenes descargadas de la
   web (GitHub Pages ve la IP para servirlas, sin cookies), recordatorio local y copia de seguridad de Android.
-- **Falta:** un **correo de contacto** en la propia página. Play pide que la política identifique al responsable y dé
-  una forma de contactar. En cuanto esté decidido el correo, añadirlo en «Quién» (`app/privacidad.html`).
+- **Correo de contacto** en «Quién»: info@dibulios.com (añadido el 02/12).
 
 ## Seguridad de los datos (borrador de respuestas)
 
