@@ -549,6 +549,547 @@
           "whole": true
         }
       ]
+    },
+    {
+      "artwork": "w252485",
+      "focus": [
+        0.55,
+        0.3
+      ],
+      "options": [
+        "hiroshige",
+        "utamaro",
+        "kuniyoshi",
+        "sharaku",
+        "van-gogh"
+      ],
+      "museum": "Varios museos: es una estampa con muchas copias",
+      "source": "https://es.wikipedia.org/wiki/La_gran_ola_de_Kanagawa",
+      "cards": [
+        {
+          "text": "Esos dedos de espuma del principio son la cresta de la ola, a punto de caer sobre tres barcas. Era Hokusai, el gran maestro japonés de la estampa (grabado en madera).",
+          "focus": [
+            0.55,
+            0.3,
+            2
+          ]
+        },
+        {
+          "text": "¿Ves el monte Fuji, diminuto al fondo? La ola lo enmarca y repite su forma. Es de la serie Treinta y seis vistas del monte Fuji, que Hokusai hizo con unos setenta años.",
+          "focus": [
+            0.64,
+            0.68,
+            2
+          ]
+        },
+        {
+          "text": "Ese azul intenso es azul de Prusia, un pigmento europeo recién llegado a Japón. Se imprimieron miles de copias baratas; hoy las que quedan se subastan por millones.",
+          "whole": true
+        }
+      ]
+    },
+    {
+      "artwork": "w1133420",
+      "focus": [
+        0.5,
+        0.55
+      ],
+      "options": [
+        "zurbaran",
+        "murillo",
+        "ribera",
+        "rubens",
+        "van-dyck"
+      ],
+      "source": "https://es.wikipedia.org/wiki/La_rendici%C3%B3n_de_Breda",
+      "cards": [
+        {
+          "text": "La llave del principio es la de Breda, ciudad holandesa que se rindió al ejército español en 1625. Era Velázquez, que lo pintó diez años después para un palacio del rey.",
+          "focus": [
+            0.5,
+            0.53,
+            2
+          ]
+        },
+        {
+          "text": "Fíjate en el general español, Spínola: en vez de humillar al vencido, le pone la mano en el hombro para que no se arrodille. Una victoria contada con elegancia.",
+          "focus": [
+            0.55,
+            0.5,
+            1.8
+          ]
+        },
+        {
+          "text": "Velázquez conocía bien a Spínola: habían viajado juntos a Italia en 1629. El general murió al año siguiente, y el cuadro es también un homenaje a él.",
+          "whole": true
+        }
+      ]
+    },
+    {
+      "artwork": "w698487",
+      "signature": [
+        0.77,
+        0.845,
+        1,
+        1
+      ],
+      "focus": [
+        0.6,
+        0.2
+      ],
+      "options": [
+        "schiele",
+        "munch",
+        "moreau",
+        "vrubel",
+        "romero-de-torres"
+      ],
+      "source": "https://es.wikipedia.org/wiki/El_beso_(Klimt)",
+      "cards": [
+        {
+          "text": "Esos ojos cerrados del principio son los de ella, que se deja besar en la mejilla, envuelta en oro. Era Klimt, el pintor de la Viena de 1900.",
+          "focus": [
+            0.6,
+            0.2,
+            2
+          ]
+        },
+        {
+          "text": "Fíjate en los mantos: el de él, con rectángulos negros y blancos; el de ella, con círculos de colores y flores. Dos dibujos distintos que se funden en una sola figura.",
+          "focus": [
+            0.48,
+            0.5,
+            1.6
+          ]
+        },
+        {
+          "text": "El oro es pan de oro de verdad. Klimt quedó deslumbrado por él en un viaje a Rávena, en Italia, ante sus mosaicos bizantinos del siglo VI, que brillan sin sombras.",
+          "whole": true
+        }
+      ]
+    },
+    {
+      "artwork": "w186953",
+      "focus": [
+        0.76,
+        0.68
+      ],
+      "options": [
+        "leonardo",
+        "miguel-angel",
+        "perugino",
+        "botticelli",
+        "tiziano"
+      ],
+      "source": "https://es.wikipedia.org/wiki/La_escuela_de_Atenas",
+      "cards": [
+        {
+          "text": "El sabio del principio, inclinado con un compás, es Euclides, el padre de la geometría. Era Rafael, que lo pintó con unos 27 años en las salas del papa, en el Vaticano.",
+          "focus": [
+            0.76,
+            0.68,
+            2
+          ]
+        },
+        {
+          "text": "Mira el centro: Platón señala al cielo y Aristóteles, a la tierra; dos maneras de buscar la verdad. Se cree que Platón tiene la cara de Leonardo da Vinci.",
+          "focus": [
+            0.52,
+            0.48,
+            2
+          ]
+        },
+        {
+          "text": "Abajo, el que escribe solo, apoyado en un bloque, sería Miguel Ángel, que pintaba al lado la Capilla Sixtina. No está en el boceto: Rafael lo añadió al final.",
+          "whole": true
+        }
+      ]
+    },
+    {
+      "artwork": "w2537138",
+      "focus": [
+        0.38,
+        0.35
+      ],
+      "options": [
+        "paret",
+        "tiepolo",
+        "fragonard",
+        "watteau",
+        "vicente-lopez"
+      ],
+      "era": "Pintura española · s. XVIII",
+      "source": "https://es.wikipedia.org/wiki/El_quitasol",
+      "cards": [
+        {
+          "text": "La cara del principio tiene un tono verdoso: es la luz que se filtra por el quitasol. Era Goya, con 31 años, mucho antes de sus pinturas más oscuras.",
+          "focus": [
+            0.38,
+            0.35,
+            2
+          ]
+        },
+        {
+          "text": "Fíjate en el perrillo dormido en su falda y en el majo (un joven castizo) que sostiene la sombrilla. ¿Galanteo, o una dama con su criado? Goya no lo aclara.",
+          "focus": [
+            0.55,
+            0.62,
+            1.6
+          ]
+        },
+        {
+          "text": "No se pintó para colgarlo: es un cartón, el modelo a tamaño real de un tapiz para el comedor del príncipe, en el palacio de El Pardo. Por eso sus colores son tan alegres.",
+          "whole": true
+        }
+      ]
+    },
+    {
+      "artwork": "w167605",
+      "focus": [
+        0.4,
+        0.68
+      ],
+      "options": [
+        "rembrandt",
+        "hals",
+        "steen",
+        "leyster",
+        "velazquez"
+      ],
+      "source": "https://en.wikipedia.org/wiki/The_Milkmaid_(Vermeer)",
+      "cards": [
+        {
+          "text": "El pan del principio brilla con puntitos de pintura clara, como granos de luz. Era Vermeer, el pintor holandés que convertía una cocina en algo casi sagrado.",
+          "focus": [
+            0.38,
+            0.66,
+            2
+          ]
+        },
+        {
+          "text": "Fíjate en la pared desnuda tras ella: en 2022 se descubrió que Vermeer había pintado ahí un colgador con jarras y luego lo tapó. Prefirió el vacío.",
+          "focus": [
+            0.62,
+            0.22,
+            1.6
+          ]
+        },
+        {
+          "text": "Mide solo 45 centímetros de alto. Cuando el Rijksmuseum de Ámsterdam lo compró, en 1908, hubo tanto debate que tuvo que intervenir el Parlamento holandés.",
+          "whole": true
+        }
+      ]
+    },
+    {
+      "artwork": "w1212937",
+      "signature": [
+        0,
+        0.905,
+        0.24,
+        1
+      ],
+      "focus": [
+        0.6,
+        0.3
+      ],
+      "options": [
+        "durero",
+        "cranach",
+        "van-eyck",
+        "bruegel",
+        "bronzino"
+      ],
+      "era": "Renacimiento del Norte · s. XVI",
+      "source": "https://es.wikipedia.org/wiki/Los_embajadores_(Holbein)",
+      "cards": [
+        {
+          "text": "Globos, relojes de sol e instrumentos para medir el cielo: el saber de la época en una estantería. Era Holbein, el pintor alemán que triunfó en la Inglaterra de Enrique VIII.",
+          "focus": [
+            0.6,
+            0.3,
+            2
+          ]
+        },
+        {
+          "text": "¿Ves la mancha alargada del suelo? Es una calavera deformada, que se descubre mirando el cuadro muy de lado. Un recordatorio de la muerte entre tanto lujo.",
+          "focus": [
+            0.5,
+            0.88,
+            1.8
+          ]
+        },
+        {
+          "text": "Son dos franceses en Londres: el embajador Jean de Dinteville, de 29 años, y el obispo Georges de Selve, de 25. Holbein dejó sus edades escritas en una daga y en un libro.",
+          "whole": true
+        }
+      ]
+    },
+    {
+      "artwork": "w1044742",
+      "focus": [
+        0.46,
+        0.5
+      ],
+      "options": [
+        "signac",
+        "cezanne",
+        "van-gogh",
+        "gauguin",
+        "pissarro"
+      ],
+      "source": "https://es.wikipedia.org/wiki/Tarde_de_domingo_en_la_isla_de_La_Grande_Jatte",
+      "cards": [
+        {
+          "text": "La niña de blanco del principio está hecha de puntitos de color puro, sin pinceladas. Era Seurat, que quiso pintar con la precisión de un científico.",
+          "focus": [
+            0.46,
+            0.5,
+            2
+          ]
+        },
+        {
+          "text": "Fíjate en la dama de la derecha: lleva un mono atado con correa. Como todos aquí, posa rígida y de perfil, más estatua que paseante.",
+          "focus": [
+            0.8,
+            0.45,
+            1.8
+          ]
+        },
+        {
+          "text": "Le llevó dos años y decenas de bocetos. Se presentó en 1886 en la última exposición de los impresionistas, y anunció que tras ellos llegaba algo nuevo.",
+          "whole": true
+        }
+      ]
+    },
+    {
+      "artwork": "w3757652",
+      "focus": [
+        0.37,
+        0.42
+      ],
+      "options": [
+        "velazquez",
+        "zurbaran",
+        "ribera",
+        "alonso-cano",
+        "valdes-leal"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Two_Women_at_a_Window",
+      "cards": [
+        {
+          "text": "La mujer del principio se tapa la boca con el pañuelo: se está aguantando la risa. Era Murillo, el pintor sevillano de los niños y la vida de la calle.",
+          "focus": [
+            0.37,
+            0.42,
+            2
+          ]
+        },
+        {
+          "text": "Mira a la joven, acodada en la ventana, mirándote de frente con media sonrisa. ¿De qué se ríen? Murillo no lo cuenta, y en ese misterio está la gracia.",
+          "focus": [
+            0.62,
+            0.7,
+            2
+          ]
+        },
+        {
+          "text": "Murillo fue tan admirado en Europa que muchos de sus cuadros salieron de España. Este lo compró un diplomático inglés en 1823, y hoy está en Washington.",
+          "whole": true
+        }
+      ]
+    },
+    {
+      "artwork": "w311243",
+      "focus": [
+        0.73,
+        0.55
+      ],
+      "options": [
+        "turner",
+        "constable",
+        "delacroix",
+        "gericault",
+        "aivazovski"
+      ],
+      "source": "https://es.wikipedia.org/wiki/El_caminante_sobre_el_mar_de_nubes",
+      "cards": [
+        {
+          "text": "Esas rocas del principio asoman de la niebla como islas en un mar blanco. Era Friedrich, el gran pintor romántico alemán, el de los paisajes que dan vértigo.",
+          "focus": [
+            0.73,
+            0.55,
+            2
+          ]
+        },
+        {
+          "text": "Fíjate en que lo vemos de espaldas: no sabemos qué siente, así que miramos con él. Friedrich repitió tanto estas figuras de espaldas que casi son su firma.",
+          "focus": [
+            0.5,
+            0.5,
+            1.6
+          ]
+        },
+        {
+          "text": "No es un lugar real: Friedrich juntó en su estudio rocas y montes que había dibujado del natural en las montañas de Sajonia y Bohemia. Es un paisaje del alma.",
+          "whole": true
+        }
+      ]
+    },
+    {
+      "artwork": "w683274",
+      "signature": [
+        0.88,
+        0.855,
+        1,
+        0.955
+      ],
+      "focus": [
+        0.45,
+        0.58
+      ],
+      "options": [
+        "monet",
+        "degas",
+        "manet",
+        "morisot",
+        "pissarro"
+      ],
+      "source": "https://es.wikipedia.org/wiki/Baile_en_el_Moulin_de_la_Galette",
+      "cards": [
+        {
+          "text": "La chica del vestido de rayas del principio es Estelle, hermana de la actriz Jeanne Samary. Era Renoir, el impresionista de la alegría y las fiestas.",
+          "focus": [
+            0.45,
+            0.6,
+            2
+          ]
+        },
+        {
+          "text": "Fíjate en las manchas de sol que se cuelan entre las hojas y salpican trajes y suelo. Parece que la luz se mueve mientras miras.",
+          "focus": [
+            0.25,
+            0.45,
+            1.6
+          ]
+        },
+        {
+          "text": "Lo pintó allí mismo, en el jardín del baile, en Montmartre, aunque el viento amenazaba con llevarse el lienzo. Lo contó su amigo Georges Rivière.",
+          "whole": true
+        }
+      ]
+    },
+    {
+      "artwork": "w2629559",
+      "focus": [
+        0.5,
+        0.58
+      ],
+      "options": [
+        "watteau",
+        "boucher",
+        "tiepolo",
+        "gainsborough",
+        "goya"
+      ],
+      "era": "Rococó · s. XVIII",
+      "source": "https://es.wikipedia.org/wiki/El_columpio_(Fragonard)",
+      "cards": [
+        {
+          "text": "¿Y el zapato que vuela? Se le ha escapado del pie al subir. Era Fragonard, el pintor francés de los jardines, la gracia y los juegos de amor.",
+          "focus": [
+            0.27,
+            0.6,
+            2
+          ]
+        },
+        {
+          "text": "Fíjate en el joven escondido entre las flores: la mira subir desde abajo. Y la estatua de Cupido, a su lado, pide silencio con un dedo en los labios.",
+          "focus": [
+            0.15,
+            0.75,
+            2
+          ]
+        },
+        {
+          "text": "Lo encargó un barón que quería ver a su amante en un columpio. Otro pintor, Doyen, rechazó el encargo por atrevido, y acabó en manos de Fragonard.",
+          "whole": true
+        }
+      ]
+    },
+    {
+      "artwork": "w3464529",
+      "focus": [
+        0.6,
+        0.55
+      ],
+      "options": [
+        "velazquez",
+        "murillo",
+        "ribera",
+        "alonso-cano",
+        "sanchez-cotan"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Saint_Margaret_of_Antioch_(Zurbar%C3%A1n)",
+      "cards": [
+        {
+          "text": "La alforja del principio está tejida a rayas, hilo a hilo. Era Zurbarán, el extremeño que triunfó en Sevilla y pintaba las telas como nadie.",
+          "focus": [
+            0.6,
+            0.55,
+            2
+          ]
+        },
+        {
+          "text": "Mira el sombrero de paja y el cayado: es santa Margarita vestida de pastora, como una muchacha de su tiempo. Según la leyenda, cuidaba ovejas.",
+          "focus": [
+            0.42,
+            0.15,
+            2
+          ]
+        },
+        {
+          "text": "Detrás asoma el dragón. Cuenta la leyenda que se la tragó y que ella salió de su vientre gracias a la cruz que llevaba. Por eso es la patrona de los partos.",
+          "whole": true
+        }
+      ]
+    },
+    {
+      "artwork": "w500985",
+      "focus": [
+        0.78,
+        0.6
+      ],
+      "options": [
+        "bosco",
+        "van-eyck",
+        "durero",
+        "holbein",
+        "arcimboldo"
+      ],
+      "era": "Pintura flamenca · s. XVI",
+      "source": "https://es.wikipedia.org/wiki/Cazadores_en_la_nieve",
+      "cards": [
+        {
+          "text": "Los patinadores del principio juegan sobre un estanque helado, pequeños como hormigas. Era Brueghel, el pintor flamenco de la vida de los campesinos.",
+          "focus": [
+            0.78,
+            0.6,
+            2
+          ]
+        },
+        {
+          "text": "Fíjate en los cazadores que vuelven a casa, cansados, con los perros cabizbajos y casi nada colgado al hombro: la cacería ha ido mal.",
+          "focus": [
+            0.3,
+            0.7,
+            1.8
+          ]
+        },
+        {
+          "text": "Era parte de una serie sobre los momentos del año, encargada por un rico comerciante de Amberes. De los seis cuadros quedan cinco, y tres están en Viena.",
+          "whole": true
+        }
+      ]
     }
   ]
 }

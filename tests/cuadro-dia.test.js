@@ -158,8 +158,8 @@ test('cuadro del día: el detalle se queda dentro del cuadro y el recorte crece 
 });
 
 test('cuadro del día: ALARMA, quedan al menos 3 días de calendario por delante (si falla, añade cuadros al calendario)', () => {
-  assert.equal(calendarAlarm(14, '2026-11-27', '2026-12-07'), false);
-  assert.equal(calendarAlarm(14, '2026-11-27', '2026-12-08'), true, 'a 3 días del final ya avisa');
+  assert.equal(calendarAlarm(28, '2026-11-27', '2026-12-21'), false);
+  assert.equal(calendarAlarm(28, '2026-11-27', '2026-12-22'), true, 'a 3 días del final ya avisa');
   const today = madridDayKey(new Date());
   const left = daysLeft(cal.days.length, cal.start, today);
   assert.ok(left >= CUADRO_ALARM_DAYS,
@@ -179,9 +179,9 @@ test('cuadro del día: el calendario pasa la validación (obras, 6 pintores, nit
   });
 });
 
-test('cuadro del día: las firmas legibles (Van Eyck, El Greco, Monet, Sorolla) van tapadas hasta acabar y fuera de los recortes', () => {
+test('cuadro del día: las firmas legibles (Van Eyck, El Greco, Monet, Sorolla, Klimt, Holbein, Renoir) van tapadas hasta acabar y fuera de los recortes', () => {
   const veiled = cal.days.filter((d) => day(d.n).veil).map((d) => index.artwork(d.artwork).artistId).sort();
-  assert.deepEqual(veiled, ['el-greco', 'monet', 'sorolla', 'van-eyck']);
+  assert.deepEqual(veiled, ['el-greco', 'holbein', 'klimt', 'monet', 'renoir', 'sorolla', 'van-eyck']);
   for (const d of cal.days) {
     const e = day(d.n);
     if (!e.veil) continue;
