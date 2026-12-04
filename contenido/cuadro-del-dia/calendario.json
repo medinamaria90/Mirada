@@ -700,7 +700,7 @@
           ]
         },
         {
-          "text": "Abajo, el que escribe solo sería el filósofo Heráclito con la cara de Miguel Ángel, que pintaba al lado la Capilla Sixtina. No está en el boceto: Rafael lo añadió después.",
+          "text": "Abajo, el que escribe solo sería el filósofo Heráclito con la cara de Miguel Ángel, que pintaba muy cerca la Capilla Sixtina. No está en el boceto: Rafael lo añadió después.",
           "whole": true
         }
       ]
@@ -732,9 +732,9 @@
         {
           "text": "Fíjate en el perrillo de su falda y en el majo (un joven castizo) que le da sombra. ¿Es su galán? Goya deja que lo imaginemos.",
           "focus": [
-            0.55,
-            0.62,
-            1.6
+            0.52,
+            0.5,
+            1.4
           ]
         },
         {
@@ -769,13 +769,13 @@
         {
           "text": "Fíjate en la pared desnuda tras ella: en 2022 se descubrió que Vermeer había pintado ahí un colgador con jarras y luego lo tapó. Prefirió el vacío.",
           "focus": [
-            0.62,
-            0.22,
+            0.72,
+            0.25,
             1.6
           ]
         },
         {
-          "text": "Mide solo 45 centímetros de alto. El Rijksmuseum de Ámsterdam lo compró en 1908, con ayuda del Estado holandés, tras un sonado debate público.",
+          "text": "En 1908, su compra por el Rijksmuseum de Ámsterdam desató un sonado debate en Holanda. Al final el Estado ayudó a pagarla, y hoy es un tesoro nacional.",
           "whole": true
         }
       ]
@@ -848,7 +848,7 @@
           ]
         },
         {
-          "text": "Fíjate en la dama de la derecha: lleva un mono atado con correa. Ella y casi todos posan rígidos y de perfil, más estatuas que paseantes.",
+          "text": "Fíjate en la dama de la derecha: pasea un mono con correa. Ella y casi todos posan tiesos y de perfil, como figuras recortadas.",
           "focus": [
             0.78,
             0.65,
@@ -997,8 +997,8 @@
         {
           "text": "Ese vestido rosa del principio vuela con ella en el columpio, y en el aire se le escapa un zapato. Era Fragonard, el pintor francés de los jardines y los juegos de amor.",
           "focus": [
-            0.4,
-            0.6,
+            0.35,
+            0.55,
             2
           ]
         },
