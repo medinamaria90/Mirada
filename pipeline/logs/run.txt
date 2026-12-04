@@ -147,3 +147,4 @@ hd: 141 imágenes, 213.2 MB, fallos 1, sha256 12a730d5cff21425…
 hd: paquete NO subido (ver pipeline/logs/hd.txt)
 144M	.git
 3.7M	catalogo
+fin Fri Dec  4 09:32:22 UTC 2026
