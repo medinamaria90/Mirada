@@ -72,6 +72,12 @@ def thumb_url(e, side):
     return ii.get("thumburl") or ii["url"]
 
 
+def fallback_sides(side):
+    """El lado pedido y, por si Commons no da esa miniatura, los anchos estándar menores que aún superan la imagen normal
+    (si se quedan cortos para el detalle, tools/sync_cuadro_dia.py y sync_historias lo avisan)."""
+    return [side] + [s for s in sorted(STEPS, reverse=True) if N.APP_SIDE < s < side]
+
+
 def make(raw, side):
     """JPEG a lado mayor `side` (sin ampliar), sin metadatos, con la calidad más alta que quepa en MAX_JPEG."""
     if len(raw) > MAX_BYTES:
@@ -99,10 +105,18 @@ def main():
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_STORED) as z:
         for wid, side in sorted(want.items()):
             e = sel[wid]
-            try:
-                data, (w, h), q = make(http(thumb_url(e, side), binary=True, timeout=300), side)
-            except Exception as ex:
-                bad.append(wid); log(f"FALLO {wid} {str(ex)[:160]}"); continue
+            got, errors = None, []
+            for s in fallback_sides(side):  # Commons a veces no genera la miniatura grande (422): se prueba la siguiente
+                try:
+                    got = make(http(thumb_url(e, s), binary=True, timeout=300), s)
+                    break
+                except Exception as ex:
+                    errors.append(f"{s}: {str(ex)[:120]}")
+            if not got:
+                bad.append(wid); log(f"FALLO {wid} {' | '.join(errors)}"); continue
+            data, (w, h), q = got
+            if errors:
+                log(f"aviso {wid} sin miniatura de {side} px ({errors[0]}); se usa una menor")
             zi = zipfile.ZipInfo(wid + ".jpg", date_time=(2026, 1, 1, 0, 0, 0))
             zi.external_attr = 0o644 << 16
             z.writestr(zi, data)
