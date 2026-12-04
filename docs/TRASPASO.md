@@ -7,12 +7,14 @@ Documento para el agente que continúa el proyecto en Claude Code. Las reglas pe
 ## 0. Cuadro del día: el calendario se acaba (léelo primero)
 
 - El **Cuadro del día** (sustituye al reto diario, 27/11; SPEC §4 bis ter) se estrenó el **27/11/2026** con **14 días** en
-  `contenido/cuadro-del-dia/calendario.json` (decisión de María: pocos al principio). **El último cuadro nuevo es el del
-  10/12/2026**; desde el 11/12 la lista vuelve a empezar (nunca hay un día vacío, pero se repiten).
-- **Alarma:** desde el **08/12/2026** (quedan menos de 3 días por delante) fallan `tests/cuadro-dia.test.js` y
+  `contenido/cuadro-del-dia/calendario.json`; el 04/12 se añadieron 14 más (días 15 a 28). **El último cuadro nuevo es el
+  del 24/12/2026**; desde el 25/12 la lista vuelve a empezar (nunca hay un día vacío, pero se repiten).
+- **Alarma:** desde el **22/12/2026** (quedan menos de 3 días por delante) fallan `tests/cuadro-dia.test.js` y
   `tools/sync_cuadro_dia.py` (código 2). Antes de esa fecha hay que añadir cuadros AL FINAL del calendario (fama 3, o 2 si
-  es español; con explicaciones; detalle elegido mirando la imagen; 3 tarjetas con fuente), lanzar el paso `hd` del
-  proceso si piden HD (`pipeline/RUN`), regenerar el catálogo y pasar `python3 -I tools/sync_cuadro_dia.py`.
+  es español; con explicaciones; original de Commons con lado suficiente para la HD; detalle elegido mirando la imagen;
+  3 tarjetas con fuente), lanzar el paso `hd` del proceso (`pipeline/RUN`, ~5 min), regenerar el catálogo
+  (`tools/catalog_from_pipeline.py`) y pasar `python3 -I tools/sync_cuadro_dia.py`. Mueve también las fechas de la alarma
+  en `tests/cuadro-dia.test.js`.
 
 ## 1. Qué es y dónde está
 

@@ -22,6 +22,8 @@ MAX_BYTES = 60_000_000
 MAX_JPEG = 2_500_000               # peso máximo de cada HD: si se pasa, baja la calidad
 QUALITIES = (82, 78, 74, 70)
 STEPS = [1280, 1920, 2560, 3840]   # anchos de miniatura estándar de Commons
+PREVIOUS_ZIP = "https://github.com/medinamaria90/Mirada/releases/download/catalogo-img/app-img-hd.zip"
+MAX_PREVIOUS_ZIP = 600_000_000     # tope del paquete HD anterior (hoy ~210 MB)
 Image.MAX_IMAGE_PIXELS = MAX_PIXELS
 
 log = Log("hd")
@@ -78,6 +80,28 @@ def fallback_sides(side):
     return [side] + [s for s in sorted(STEPS, reverse=True) if N.APP_SIDE < s < side]
 
 
+class Previous:
+    """Paquete HD ya publicado: si Commons deja de dar una miniatura (422 en todos los anchos), se reutiliza la HD anterior
+    de esa obra en vez de no subir nada. Se baja una sola vez y solo si hace falta."""
+    def __init__(self, folder):
+        self.path, self.zip = os.path.join(folder, "previo.zip"), None
+
+    def image(self, wid, archivo, hd_meta):
+        old = hd_meta.get(wid)
+        if not old or old.get("archivo") != archivo:  # otra imagen de origen: la HD anterior ya no vale
+            return None
+        if self.zip is None:
+            raw = http(PREVIOUS_ZIP, binary=True, timeout=600)
+            if len(raw) > MAX_PREVIOUS_ZIP:
+                raise ValueError("paquete HD anterior demasiado grande")
+            with open(self.path, "wb") as f:
+                f.write(raw)
+            self.zip = zipfile.ZipFile(self.path)
+        data = self.zip.read(wid + ".jpg")
+        with Image.open(io.BytesIO(data), formats=["JPEG"]) as im:
+            return data, im.size, "previa"
+
+
 def make(raw, side):
     """JPEG a lado mayor `side` (sin ampliar), sin metadatos, con la calidad más alta que quepa en MAX_JPEG."""
     if len(raw) > MAX_BYTES:
@@ -101,6 +125,7 @@ def main():
     want, sel = needs()
     log(f"obras con detalle que piden HD: {len(want)}")
     meta, bad = {}, []
+    old_meta, previous = load(os.path.join(CAT, "hd.json"), {}), Previous(out)
     zpath = os.path.join(out, "app-img-hd.zip")
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_STORED) as z:
         for wid, side in sorted(want.items()):
@@ -112,6 +137,14 @@ def main():
                     break
                 except Exception as ex:
                     errors.append(f"{s}: {str(ex)[:120]}")
+            if not got:
+                try:
+                    got = previous.image(wid, e["archivo"], old_meta)
+                except Exception as ex:
+                    errors.append(f"HD anterior: {str(ex)[:120]}")
+                if got:
+                    log(f"aviso {wid} Commons no da miniatura ({errors[0]}); se reutiliza la HD anterior")
+                    errors = []
             if not got:
                 bad.append(wid); log(f"FALLO {wid} {' | '.join(errors)}"); continue
             data, (w, h), q = got
