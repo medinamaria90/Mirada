@@ -1,13 +1,2 @@
-# 29/11 — Rama «Pintura de los virreinatos»: entran Cristóbal de Villalpando (México), Melchor Pérez de Holguín (Potosí) y
-# Miguel Cabrera (México), invitados del Barroco con 4-5 obras forzadas cada uno (extra.json). Aquí, candidatas, selección,
-# fichas, imágenes, obras.json y paquete de la app.
-resolve
-candidates villalpando perez-holguin cabrera
-seleccionar villalpando perez-holguin cabrera
-fichas
-reconciliar
-download 1 150
-build
-validate --parcial
-pack 1200
-validate
+# 04/12 — HD de la tanda nueva del Cuadro del día (días 15 a 28, 11/12 a 24/12/2026, contenido/cuadro-del-dia/calendario.json).
+hd
