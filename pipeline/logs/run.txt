@@ -1,5 +1,5 @@
-inicio Fri Dec  4 09:28:21 UTC 2026
-== hd  09:28:21
+inicio Fri Dec  4 09:34:25 UTC 2026
+== hd  09:34:25
 obras con detalle que piden HD: 142
 ok   w1044742    seurat         pide 3800 px -> 3800x2529 q70 2606 KB
 ok   w1055111    filippo-lippi  pide 2300 px -> 1568x2300 q82 684 KB
@@ -112,7 +112,8 @@ ok   w4458429    levitan        pide 2000 px -> 2000x1601 q82 614 KB
 ok   w4478998    surikov        pide 3767 px -> 3767x2157 q82 1727 KB
 ok   w4503153    vrubel         pide 2048 px -> 1346x2048 q82 515 KB
 ok   w4536026    ivanov         pide 2800 px -> 2800x1953 q82 1148 KB
-FALLO w45585 3840: HTTP Error 422: Unprocessable Entity | 2560: HTTP Error 422: Unprocessable Entity | 1920: HTTP Error 422: Unprocessable Entity | 1280: HTTP Error 422: Unprocessable Entity
+aviso w45585 Commons no da miniatura (3840: HTTP Error 422: Unprocessable Entity); se reutiliza la HD anterior
+ok   w45585      van-gogh       pide 3840 px -> 3840x3041 qprevia 2937 KB
 ok   w4717953    velazquez      pide 3840 px -> 3304x3840 q82 1926 KB
 ok   w4884666    bermejo        pide 3700 px -> 2831x3700 q82 2361 KB
 ok   w4889277    casas          pide 3840 px -> 3840x2684 q82 2004 KB
@@ -143,9 +144,7 @@ ok   w949323     el-greco       pide 3300 px -> 2538x3300 q82 1778 KB
 ok   w96471562   kuniyoshi      pide 1497 px -> 1190x1497 q82 367 KB
 ok   w965822     mantegna       pide 3840 px -> 2249x3840 q78 2170 KB
 ok   w969377     caravaggio     pide 2700 px -> 2700x2550 q82 1386 KB
-hd: 141 imágenes, 213.2 MB, fallos 1, sha256 12a730d5cff21425…
-hd: paquete NO subido (ver pipeline/logs/hd.txt)
+hd: 142 imágenes, 216.2 MB, fallos 0, sha256 cfa9ec5babbc7efd…
+paquete app-img-hd subido a catalogo-img (207M)
 144M	.git
 3.7M	catalogo
-fin Fri Dec  4 09:32:22 UTC 2026
-estado del job: success Fri Dec  4 09:32:24 UTC 2026
