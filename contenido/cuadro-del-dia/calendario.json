@@ -583,7 +583,7 @@
           ]
         },
         {
-          "text": "Es una estampa: de cada plancha se sacaban miles de copias baratas, al alcance de cualquiera. Hoy las que quedan se subastan por millones.",
+          "text": "Es una estampa: de las mismas planchas de madera se sacaban miles de copias baratas, al alcance de cualquiera. Hoy las que quedan se subastan por millones.",
           "whole": true
         }
       ]
@@ -663,7 +663,7 @@
           ]
         },
         {
-          "text": "El oro es pan de oro de verdad. Klimt quedó deslumbrado por él en un viaje a Rávena, en Italia, ante sus mosaicos bizantinos del siglo VI, que brillan sin sombras.",
+          "text": "Ese oro es pan de oro de verdad. La idea le vino a Klimt en un viaje a Rávena, en Italia, deslumbrado por sus mosaicos bizantinos del siglo VI, que brillan sin sombras.",
           "whole": true
         }
       ]
@@ -730,7 +730,7 @@
           ]
         },
         {
-          "text": "Fíjate en el perrillo dormido en su falda y en el majo (un joven castizo) que sostiene la sombrilla. ¿Galanteo, o una dama con su criado? Goya no lo aclara.",
+          "text": "Fíjate en el perrillo de su falda y en el majo (un joven castizo) que le da sombra. ¿Es su galán? Goya deja que lo imaginemos.",
           "focus": [
             0.55,
             0.62,
@@ -738,7 +738,7 @@
           ]
         },
         {
-          "text": "No se pintó para colgarlo: es un cartón, el modelo a tamaño real de un tapiz para el comedor del príncipe, en el palacio de El Pardo. Los tejedores lo copiaban hilo a hilo.",
+          "text": "No se pintó para colgarlo: es un cartón, el modelo a tamaño real de un tapiz para el comedor de los príncipes, en el palacio de El Pardo. Los tejedores lo copiaban hilo a hilo.",
           "whole": true
         }
       ]
@@ -803,7 +803,7 @@
       "source": "https://es.wikipedia.org/wiki/Los_embajadores_(Holbein)",
       "cards": [
         {
-          "text": "Globos, relojes de sol e instrumentos para medir el cielo: el saber de la época en una estantería. Era Holbein, el pintor alemán que triunfó en la Inglaterra de Enrique VIII.",
+          "text": "Los globos y relojes de sol del principio reúnen el saber de la época en una estantería. Era Holbein, el pintor alemán que triunfó en la Inglaterra de Enrique VIII.",
           "focus": [
             0.6,
             0.3,
@@ -848,15 +848,15 @@
           ]
         },
         {
-          "text": "Fíjate en la dama de la derecha: lleva un mono atado con correa. Como todos aquí, posa rígida y de perfil, más estatua que paseante.",
+          "text": "Fíjate en la dama de la derecha: lleva un mono atado con correa. Como casi todos aquí, posa rígida y de perfil, más estatua que paseante.",
           "focus": [
-            0.8,
-            0.45,
-            1.8
+            0.78,
+            0.65,
+            1.5
           ]
         },
         {
-          "text": "Le llevó dos años y decenas de bocetos. Se presentó en 1886 en la última exposición de los impresionistas, y su técnica de puntos enseguida tuvo seguidores, como el pintor Signac.",
+          "text": "Le llevó dos años y decenas de bocetos. Se vio en 1886, en la última exposición de los impresionistas, y su técnica de puntos pronto tuvo seguidores.",
           "whole": true
         }
       ]
@@ -957,7 +957,7 @@
       "source": "https://es.wikipedia.org/wiki/Baile_en_el_Moulin_de_la_Galette",
       "cards": [
         {
-          "text": "La chica del vestido de rayas del principio es Estelle, hermana de la actriz Jeanne Samary. Era Renoir, el impresionista de la alegría y las fiestas.",
+          "text": "La chica del vestido de rayas del principio sería Estelle, hermana de la actriz Jeanne Samary. Era Renoir, el impresionista de la alegría y las fiestas.",
           "focus": [
             0.45,
             0.6,
@@ -1011,7 +1011,7 @@
           ]
         },
         {
-          "text": "Lo encargó un barón que quería ver a su amante en un columpio. Otro pintor, Doyen, rechazó el encargo por atrevido, y acabó en manos de Fragonard.",
+          "text": "Lo encargó un caballero que quería ver a su amante en un columpio. Otro pintor, Doyen, rechazó el encargo por atrevido y se lo pasó a Fragonard.",
           "whole": true
         }
       ]
@@ -1086,7 +1086,7 @@
           ]
         },
         {
-          "text": "Era parte de una serie sobre los momentos del año, encargada por un rico comerciante de Amberes. Se cree que eran seis: quedan cinco, y tres están en Viena.",
+          "text": "Formaba parte de una serie sobre los momentos del año, encargada por un rico comerciante de Amberes. Se cree que eran seis: quedan cinco, y tres están en Viena.",
           "whole": true
         }
       ]
