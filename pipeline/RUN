@@ -1,2 +1,2 @@
-# 04/12 — HD de la tanda nueva del Cuadro del día (días 15 a 28). 3.er intento: hd.py ya prueba miniaturas menores si Commons da 422.
+# 04/12 — HD de la tanda nueva del Cuadro del día (días 15 a 28). 4.º intento: Commons no da miniaturas de w45585; hd.py reutiliza su HD anterior.
 hd
