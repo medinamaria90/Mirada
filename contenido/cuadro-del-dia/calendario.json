@@ -575,7 +575,7 @@
           ]
         },
         {
-          "text": "¿Ves el monte Fuji, diminuto al fondo? La ola lo enmarca y repite su forma. Es de la serie Treinta y seis vistas del monte Fuji, que Hokusai hizo con unos setenta años.",
+          "text": "¿Ves el monte Fuji, diminuto al fondo? La ola lo enmarca y repite su forma: el monte sagrado de Japón parece pequeño ante la fuerza del mar.",
           "focus": [
             0.64,
             0.68,
@@ -583,7 +583,7 @@
           ]
         },
         {
-          "text": "Ese azul intenso es azul de Prusia, un pigmento europeo recién llegado a Japón. Se imprimieron miles de copias baratas; hoy las que quedan se subastan por millones.",
+          "text": "Es una estampa: de cada plancha se sacaban miles de copias baratas, al alcance de cualquiera. Hoy las que quedan se subastan por millones.",
           "whole": true
         }
       ]
@@ -612,7 +612,7 @@
           ]
         },
         {
-          "text": "Fíjate en el general español, Spínola: en vez de humillar al vencido, le pone la mano en el hombro para que no se arrodille. Una victoria contada con elegancia.",
+          "text": "Fíjate en Spínola, el general genovés al servicio de España: en vez de humillar al vencido, le pone la mano en el hombro para que no se arrodille.",
           "focus": [
             0.55,
             0.5,
@@ -644,7 +644,7 @@
         "vrubel",
         "romero-de-torres"
       ],
-      "source": "https://es.wikipedia.org/wiki/El_beso_(Klimt)",
+      "source": "https://es.wikipedia.org/wiki/El_beso_(Gustav_Klimt)",
       "cards": [
         {
           "text": "Esos ojos cerrados del principio son los de ella, que se deja besar en la mejilla, envuelta en oro. Era Klimt, el pintor de la Viena de 1900.",
@@ -684,7 +684,7 @@
       "source": "https://es.wikipedia.org/wiki/La_escuela_de_Atenas",
       "cards": [
         {
-          "text": "El sabio del principio, inclinado con un compás, es Euclides, el padre de la geometría. Era Rafael, que lo pintó con unos 27 años en las salas del papa, en el Vaticano.",
+          "text": "El sabio del principio, inclinado con un compás, suele identificarse con Euclides, el padre de la geometría. Era Rafael, que lo pintó con unos 27 años en el Vaticano.",
           "focus": [
             0.76,
             0.68,
@@ -700,7 +700,7 @@
           ]
         },
         {
-          "text": "Abajo, el que escribe solo, apoyado en un bloque, sería Miguel Ángel, que pintaba al lado la Capilla Sixtina. No está en el boceto: Rafael lo añadió al final.",
+          "text": "Abajo, el que escribe solo sería el filósofo Heráclito con la cara de Miguel Ángel, que pintaba al lado la Capilla Sixtina. No está en el boceto: Rafael lo añadió después.",
           "whole": true
         }
       ]
@@ -738,7 +738,7 @@
           ]
         },
         {
-          "text": "No se pintó para colgarlo: es un cartón, el modelo a tamaño real de un tapiz para el comedor del príncipe, en el palacio de El Pardo. Por eso sus colores son tan alegres.",
+          "text": "No se pintó para colgarlo: es un cartón, el modelo a tamaño real de un tapiz para el comedor del príncipe, en el palacio de El Pardo. Los tejedores lo copiaban hilo a hilo.",
           "whole": true
         }
       ]
@@ -837,10 +837,10 @@
         "gauguin",
         "pissarro"
       ],
-      "source": "https://es.wikipedia.org/wiki/Tarde_de_domingo_en_la_isla_de_La_Grande_Jatte",
+      "source": "https://es.wikipedia.org/wiki/Tarde_de_domingo_en_la_isla_de_la_Grande_Jatte",
       "cards": [
         {
-          "text": "La niña de blanco del principio está hecha de puntitos de color puro, sin pinceladas. Era Seurat, que quiso pintar con la precisión de un científico.",
+          "text": "La niña de blanco del principio está hecha de puntitos de color puro, en vez de pinceladas largas. Era Seurat, que quiso pintar con la precisión de un científico.",
           "focus": [
             0.46,
             0.5,
@@ -856,7 +856,7 @@
           ]
         },
         {
-          "text": "Le llevó dos años y decenas de bocetos. Se presentó en 1886 en la última exposición de los impresionistas, y anunció que tras ellos llegaba algo nuevo.",
+          "text": "Le llevó dos años y decenas de bocetos. Se presentó en 1886 en la última exposición de los impresionistas, y su técnica de puntos enseguida tuvo seguidores, como el pintor Signac.",
           "whole": true
         }
       ]
@@ -877,7 +877,7 @@
       "source": "https://en.wikipedia.org/wiki/Two_Women_at_a_Window",
       "cards": [
         {
-          "text": "La mujer del principio se tapa la boca con el pañuelo: se está aguantando la risa. Era Murillo, el pintor sevillano de los niños y la vida de la calle.",
+          "text": "La mujer del principio se tapa la boca con el manto: se está aguantando la risa. Era Murillo, el pintor sevillano de los niños y la vida de la calle.",
           "focus": [
             0.37,
             0.42,
@@ -885,7 +885,7 @@
           ]
         },
         {
-          "text": "Mira a la joven, acodada en la ventana, mirándote de frente con media sonrisa. ¿De qué se ríen? Murillo no lo cuenta, y en ese misterio está la gracia.",
+          "text": "Fíjate en la joven, acodada en la ventana, que te mira de frente con media sonrisa. ¿De qué se ríen? Murillo no lo cuenta, y en ese misterio está la gracia.",
           "focus": [
             0.62,
             0.7,
@@ -973,7 +973,7 @@
           ]
         },
         {
-          "text": "Lo pintó allí mismo, en el jardín del baile, en Montmartre, aunque el viento amenazaba con llevarse el lienzo. Lo contó su amigo Georges Rivière.",
+          "text": "Según su amigo, el crítico Georges Rivière, lo pintó allí mismo, en el jardín del baile, en Montmartre, aunque el viento amenazaba con llevarse el lienzo.",
           "whole": true
         }
       ]
@@ -995,9 +995,9 @@
       "source": "https://es.wikipedia.org/wiki/El_columpio_(Fragonard)",
       "cards": [
         {
-          "text": "¿Y el zapato que vuela? Se le ha escapado del pie al subir. Era Fragonard, el pintor francés de los jardines, la gracia y los juegos de amor.",
+          "text": "Ese vestido rosa del principio vuela con ella en el columpio, y en el aire se le escapa un zapato. Era Fragonard, el pintor francés de los jardines y los juegos de amor.",
           "focus": [
-            0.27,
+            0.4,
             0.6,
             2
           ]
@@ -1048,7 +1048,7 @@
           ]
         },
         {
-          "text": "Detrás asoma el dragón. Cuenta la leyenda que se la tragó y que ella salió de su vientre gracias a la cruz que llevaba. Por eso es la patrona de los partos.",
+          "text": "A su lado asoma el dragón. Cuenta la leyenda que se la tragó y que ella salió de su vientre gracias a la cruz que llevaba. Por eso es la patrona de los partos.",
           "whole": true
         }
       ]
@@ -1067,7 +1067,7 @@
         "arcimboldo"
       ],
       "era": "Pintura flamenca · s. XVI",
-      "source": "https://es.wikipedia.org/wiki/Cazadores_en_la_nieve",
+      "source": "https://es.wikipedia.org/wiki/Los_cazadores_en_la_nieve",
       "cards": [
         {
           "text": "Los patinadores del principio juegan sobre un estanque helado, pequeños como hormigas. Era Brueghel, el pintor flamenco de la vida de los campesinos.",
@@ -1086,7 +1086,7 @@
           ]
         },
         {
-          "text": "Era parte de una serie sobre los momentos del año, encargada por un rico comerciante de Amberes. De los seis cuadros quedan cinco, y tres están en Viena.",
+          "text": "Era parte de una serie sobre los momentos del año, encargada por un rico comerciante de Amberes. Se cree que eran seis: quedan cinco, y tres están en Viena.",
           "whole": true
         }
       ]
