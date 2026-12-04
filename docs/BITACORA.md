@@ -776,3 +776,19 @@ general en `tests/itinerario.test.js`.
   `docs/play/ficha.md`; correo de contacto y URL de privacidad, pendientes de decidir (posible dominio nuevo).
 - `app/privacidad.html` gana el apartado «En la app de Android». Gráficos en `docs/play/graficos/` con
   `tools/play_graficos.mjs` (partida sembrada hasta Murillo, pantallas reales de día).
+
+## 04/12 — Cuadro del día: segunda tanda (11/12 a 24/12)
+
+- 14 días más al final del calendario (días 15 a 28): Hokusai (La gran ola), Velázquez (La rendición de Breda), Klimt
+  (El beso), Rafael (La escuela de Atenas), Goya (El quitasol), Vermeer (La lechera), Holbein (Los embajadores), Seurat
+  (La Grande Jatte), Murillo (Mujeres en la ventana), Friedrich (El caminante), Renoir (Moulin de la Galette), Fragonard
+  (El columpio), Zurbarán (Santa Margarita) y Brueghel (Los cazadores en la nieve), que cierra en Nochebuena con nieve.
+  Cinco españoles (uno en cada cuatro días, contando la vuelta); ninguna obra repetida; pintores repetidos solo a más de
+  diez días. Firmas tapadas de Klimt, Holbein y Renoir. Se descartaron obras cuyo original de Commons no da para un detalle
+  nítido a ×3 (El entierro del Conde de Orgaz, La familia de Carlos IV, el Agnus Dei, la Sagrada Familia del pajarito) y
+  el Combate de mujeres de Ribera (marcas de agua del Prado en la imagen).
+- HD de los detalles con el paso `hd` del proceso. Commons dejó de dar miniaturas de La noche estrellada (422 en todos los
+  anchos): `pipeline/hd.py` ahora prueba anchos menores y, si ninguno sale, reutiliza la HD ya publicada de esa obra en vez
+  de no subir el paquete (`tests/hd-respaldo.test.js`).
+- Alarma del calendario: desde el 22/12. Textos revisados por un evaluador independiente nuevo en cada ronda: aprobados en la cuarta
+  (`docs/eval/cuadro-dia-tanda-2.md`).
