@@ -1,4 +1,5 @@
-obras con detalle que piden HD: 133
+obras con detalle que piden HD: 142
+ok   w1044742    seurat         pide 3800 px -> 3800x2529 q70 2606 KB
 ok   w1055111    filippo-lippi  pide 2300 px -> 1568x2300 q82 684 KB
 ok   w1065493    millais        pide 3840 px -> 3840x2612 q74 2381 KB
 ok   w1070896    aivazovski     pide 3840 px -> 3840x2580 q82 1076 KB
@@ -12,9 +13,9 @@ ok   w11917835   nonell         pide 3100 px -> 3100x3095 q78 2384 KB
 ok   w11931061   rusinol        pide 3600 px -> 3600x2668 q70 3260 KB
 ok   w11945404   vicente-lopez  pide 3840 px -> 2919x3840 q82 2177 KB
 ok   w12110766   borovikovski   pide 1636 px -> 1500x1636 q82 378 KB
+ok   w1212937    holbein        pide 2600 px -> 2600x2562 q82 1259 KB
 ok   w1213453    delaroche      pide 3200 px -> 3200x2673 q82 824 KB
 ok   w1219751    zorn           pide 1902 px -> 1338x1902 q82 677 KB
-ok   w1240092    velazquez      pide 3700 px -> 3085x3700 q74 2391 KB
 ok   w12418      leonardo       pide 3800 px -> 2550x3800 q70 2252 KB
 ok   w125359587  juan-de-juanes pide 2288 px -> 2143x2288 q82 395 KB
 ok   w1452762    caillebotte    pide 2898 px -> 2898x2250 q82 1128 KB
@@ -23,7 +24,7 @@ ok   w15130000   cassatt        pide 3400 px -> 2467x3400 q82 1092 KB
 ok   w1569622    cimabue        pide 3596 px -> 2008x3596 q82 1176 KB
 ok   w1585399    goya           pide 3700 px -> 2446x3700 q82 1368 KB
 ok   w16038461   zuloaga        pide 3200 px -> 3200x2316 q82 1812 KB
-ok   w1619527    gainsborough   pide 3200 px -> 3200x1875 q82 1206 KB
+ok   w1619527    gainsborough   pide 3200 px -> 3200x1878 q82 909 KB
 ok   w16518912   perov          pide 2048 px -> 2048x1496 q82 475 KB
 ok   w167605     vermeer        pide 3000 px -> 2675x3000 q82 1689 KB
 ok   w17021187   arcimboldo     pide 3500 px -> 1920x2652 q82 900 KB
@@ -38,6 +39,7 @@ ok   w18684020   claudio-coello pide 3840 px -> 2759x3840 q78 2210 KB
 ok   w18688145   paret          pide 3840 px -> 3840x2604 q82 1755 KB
 ok   w18688347   fedotov        pide 2900 px -> 2544x2900 q82 1379 KB
 ok   w18688560   raimundo-madrazo pide 3840 px -> 2622x3840 q82 1328 KB
+ok   w186953     rafael         pide 3300 px -> 3300x2561 q82 1791 KB
 ok   w18744757   signac         pide 2201 px -> 2201x1748 q82 1831 KB
 ok   w18888002   leyster        pide 3700 px -> 3239x3700 q82 2021 KB
 ok   w19660427   canaletto      pide 3200 px -> 3200x2183 q82 1916 KB
@@ -66,6 +68,7 @@ ok   w252485     hokusai        pide 3840 px -> 3840x2708 q82 2435 KB
 ok   w2535563    rafael         pide 2952 px -> 2267x2952 q82 718 KB
 ok   w2537138    goya           pide 3051 px -> 3051x2114 q82 1052 KB
 ok   w2546309    durero         pide 3000 px -> 2128x3000 q82 736 KB
+ok   w2629559    fragonard      pide 3200 px -> 2549x3200 q82 1400 KB
 ok   w27699409   maino          pide 3051 px -> 1667x3051 q82 1199 KB
 ok   w27700100   ribalta        pide 2900 px -> 2044x2900 q82 904 KB
 ok   w2786992    bazille        pide 2300 px -> 1433x2300 q82 691 KB
@@ -73,6 +76,7 @@ ok   w28220571   valdes-leal    pide 1518 px -> 1500x1518 q82 411 KB
 ok   w2872725    rembrandt      pide 3700 px -> 3070x3700 q82 1412 KB
 ok   w2983399    goya           pide 3051 px -> 3051x2359 q82 1607 KB
 ok   w3038406    pradilla       pide 3051 px -> 3051x2088 q82 1239 KB
+ok   w311243     friedrich      pide 2500 px -> 1962x2500 q82 827 KB
 ok   w3205872    kuindzhi       pide 2400 px -> 2400x1742 q82 299 KB
 ok   w3210253    la-tour        pide 1478 px -> 1055x1478 q82 234 KB
 ok   w3212142    chardin        pide 3400 px -> 3400x2653 q82 1364 KB
@@ -80,11 +84,13 @@ ok   w321303     bosco          pide 3840 px -> 3840x2165 q78 2380 KB
 ok   w3224308    perugino       pide 3327 px -> 2562x3327 q82 818 KB
 ok   w3235872    cranach        pide 3700 px -> 2479x3700 q82 1005 KB
 ok   w328523     monet          pide 3840 px -> 3840x2979 q74 2398 KB
+ok   w3464529    zurbaran       pide 3840 px -> 2432x3840 q82 1155 KB
 ok   w3556817    boucher        pide 3700 px -> 3700x2842 q82 2264 KB
 ok   w3607621    pontormo       pide 3840 px -> 2916x3840 q82 1530 KB
 ok   w3630735    van-gogh       pide 3300 px -> 2714x3300 q82 1819 KB
 ok   w3630751    rembrandt      pide 3300 px -> 2766x3300 q82 818 KB
 ok   w3664358    pontormo       pide 3840 px -> 2832x3840 q70 2431 KB
+ok   w3757652    murillo        pide 3100 px -> 2584x3100 q82 1262 KB
 ok   w377810     poussin        pide 3124 px -> 3124x2235 q82 853 KB
 ok   w3818663    moreau         pide 3840 px -> 2602x3840 q82 1617 KB
 ok   w3937621    vigee-le-brun  pide 3840 px -> 2999x3840 q82 2001 KB
@@ -104,12 +110,13 @@ ok   w4458429    levitan        pide 2000 px -> 2000x1601 q82 614 KB
 ok   w4478998    surikov        pide 3767 px -> 3767x2157 q82 1727 KB
 ok   w4503153    vrubel         pide 2048 px -> 1346x2048 q82 515 KB
 ok   w4536026    ivanov         pide 2800 px -> 2800x1953 q82 1148 KB
-ok   w45585      van-gogh       pide 3840 px -> 3840x3041 q70 2937 KB
+FALLO w45585 HTTP Error 422: Unprocessable Entity
 ok   w4717953    velazquez      pide 3840 px -> 3304x3840 q82 1926 KB
 ok   w4884666    bermejo        pide 3700 px -> 2831x3700 q82 2361 KB
 ok   w4889277    casas          pide 3840 px -> 3840x2684 q82 2004 KB
 ok   w4936154    rossetti       pide 2367 px -> 2012x2367 q82 767 KB
 ok   w4960357    homer          pide 3840 px -> 3840x2417 q74 2183 KB
+ok   w500985     bruegel        pide 3600 px -> 3600x2562 q82 1931 KB
 ok   w563727     leonardo       pide 3300 px -> 2495x3300 q82 1595 KB
 ok   w5640196    chardin        pide 3277 px -> 3277x2864 q82 1326 KB
 ok   w5731138    sanchez-cotan  pide 3000 px -> 3000x2320 q82 1421 KB
@@ -120,6 +127,8 @@ ok   w604761     gainsborough   pide 2000 px -> 1375x2000 q82 323 KB
 ok   w6065609    sorolla        pide 2600 px -> 2567x2600 q82 1794 KB
 ok   w6163544    morales        pide 1920 px -> 1452x1920 q82 243 KB
 ok   w644106     sargent        pide 2026 px -> 2020x2026 q82 491 KB
+ok   w683274     renoir         pide 3400 px -> 3400x2527 q82 2144 KB
+ok   w698487     klimt          pide 2600 px -> 2591x2600 q82 2366 KB
 ok   w701035     memling        pide 3543 px -> 3543x2359 q82 2151 KB
 ok   w7731855    claudio-de-lorena pide 3500 px -> 3500x2661 q82 2253 KB
 ok   w780466     uccello        pide 3500 px -> 3500x2639 q82 2299 KB
@@ -132,4 +141,4 @@ ok   w949323     el-greco       pide 3300 px -> 2538x3300 q82 1778 KB
 ok   w96471562   kuniyoshi      pide 1497 px -> 1190x1497 q82 367 KB
 ok   w965822     mantegna       pide 3840 px -> 2249x3840 q78 2170 KB
 ok   w969377     caravaggio     pide 2700 px -> 2700x2550 q82 1386 KB
-hd: 133 imágenes, 201.8 MB, fallos 0, sha256 e9a1ecb5d4c92553…
+hd: 141 imágenes, 213.2 MB, fallos 1, sha256 12a730d5cff21425…
