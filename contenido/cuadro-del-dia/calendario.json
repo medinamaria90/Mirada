@@ -692,7 +692,7 @@
           ]
         },
         {
-          "text": "Mira el centro: Platón señala al cielo y Aristóteles, a la tierra; dos maneras de buscar la verdad. Se cree que Platón tiene la cara de Leonardo da Vinci.",
+          "text": "Mira el centro: Platón señala al cielo y Aristóteles, a la tierra. Dos maneras de buscar la verdad: en las ideas o en lo que se ve y se toca.",
           "focus": [
             0.52,
             0.48,
@@ -775,7 +775,7 @@
           ]
         },
         {
-          "text": "Mide solo 45 centímetros de alto. Cuando el Rijksmuseum de Ámsterdam lo compró, en 1908, hubo tanto debate que tuvo que intervenir el Parlamento holandés.",
+          "text": "Mide solo 45 centímetros de alto. El Rijksmuseum de Ámsterdam lo compró en 1908, con ayuda del Estado holandés, tras un sonado debate público.",
           "whole": true
         }
       ]
@@ -848,7 +848,7 @@
           ]
         },
         {
-          "text": "Fíjate en la dama de la derecha: lleva un mono atado con correa. Como casi todos aquí, posa rígida y de perfil, más estatua que paseante.",
+          "text": "Fíjate en la dama de la derecha: lleva un mono atado con correa. Ella y casi todos posan rígidos y de perfil, más estatuas que paseantes.",
           "focus": [
             0.78,
             0.65,
@@ -1003,11 +1003,11 @@
           ]
         },
         {
-          "text": "Fíjate en el joven escondido entre las flores: la mira subir desde abajo. Y la estatua de Cupido, a su lado, pide silencio con un dedo en los labios.",
+          "text": "Fíjate en el joven escondido entre las flores: la mira desde abajo, con el sombrero en la mano. Encima, un Cupido de piedra pide silencio. Es un amor secreto.",
           "focus": [
             0.15,
-            0.75,
-            2
+            0.65,
+            1.8
           ]
         },
         {
