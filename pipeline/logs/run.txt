@@ -1,5 +1,5 @@
-inicio Fri Dec  4 09:16:38 UTC 2026
-== hd  09:16:38
+inicio Fri Dec  4 09:23:17 UTC 2026
+== hd  09:23:17
 obras con detalle que piden HD: 142
 ok   w1044742    seurat         pide 3800 px -> 3800x2529 q70 2606 KB
 ok   w1055111    filippo-lippi  pide 2300 px -> 1568x2300 q82 684 KB
@@ -128,10 +128,6 @@ ok   w5916308    tiepolo        pide 3700 px -> 2013x3700 q82 1013 KB
 ok   w604761     gainsborough   pide 2000 px -> 1375x2000 q82 323 KB
 ok   w6065609    sorolla        pide 2600 px -> 2567x2600 q82 1794 KB
 ok   w6163544    morales        pide 1920 px -> 1452x1920 q82 243 KB
-  HTTP 503, espero 5s: https://upload.wikimedia.org/wikipedia/commons/1/12/John_Singer_Sargent_001.jpg?utm_source=commons.wikimedia.org&utm_cam
-  HTTP 503, espero 10s: https://upload.wikimedia.org/wikipedia/commons/1/12/John_Singer_Sargent_001.jpg?utm_source=commons.wikimedia.org&utm_cam
-  HTTP 503, espero 20s: https://upload.wikimedia.org/wikipedia/commons/1/12/John_Singer_Sargent_001.jpg?utm_source=commons.wikimedia.org&utm_cam
-  HTTP 503, espero 40s: https://upload.wikimedia.org/wikipedia/commons/1/12/John_Singer_Sargent_001.jpg?utm_source=commons.wikimedia.org&utm_cam
 ok   w644106     sargent        pide 2026 px -> 2020x2026 q82 491 KB
 ok   w683274     renoir         pide 3400 px -> 3400x2527 q82 2144 KB
 ok   w698487     klimt          pide 2600 px -> 2591x2600 q82 2366 KB
@@ -151,5 +147,3 @@ hd: 141 imágenes, 213.2 MB, fallos 1, sha256 12a730d5cff21425…
 hd: paquete NO subido (ver pipeline/logs/hd.txt)
 144M	.git
 3.7M	catalogo
-fin Fri Dec  4 09:21:55 UTC 2026
-estado del job: success Fri Dec  4 09:21:57 UTC 2026
