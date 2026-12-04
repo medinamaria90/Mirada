@@ -1,0 +1,50 @@
+{
+ "n": 28,
+ "artwork": "w500985",
+ "artistId": "bruegel",
+ "focus": [
+  0.78,
+  0.6
+ ],
+ "options": [
+  "van-eyck",
+  "arcimboldo",
+  "holbein",
+  "bosco",
+  "durero",
+  "bruegel"
+ ],
+ "hints": {
+  "era": "Pintura flamenca · s. XVI",
+  "year": "1565",
+  "museum": "Museo de Historia del Arte de Viena, Viena"
+ },
+ "cards": [
+  {
+   "text": "Los patinadores del principio juegan sobre un estanque helado, pequeños como hormigas. Era Brueghel, el pintor flamenco de la vida de los campesinos.",
+   "artwork": "w500985",
+   "region": [
+    0.67,
+    0.35,
+    0.89,
+    0.85
+   ]
+  },
+  {
+   "text": "Fíjate en los cazadores que vuelven a casa, cansados, con los perros cabizbajos y casi nada colgado al hombro: la cacería ha ido mal.",
+   "artwork": "w500985",
+   "region": [
+    0.178,
+    0.422,
+    0.422,
+    0.978
+   ]
+  },
+  {
+   "text": "Era parte de una serie sobre los momentos del año, encargada por un rico comerciante de Amberes. Se cree que eran seis: quedan cinco, y tres están en Viena.",
+   "artwork": "w500985",
+   "whole": true
+  }
+ ],
+ "source": "https://es.wikipedia.org/wiki/Los_cazadores_en_la_nieve"
+}

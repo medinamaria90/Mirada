@@ -1,0 +1,50 @@
+{
+ "n": 18,
+ "artwork": "w186953",
+ "artistId": "rafael",
+ "focus": [
+  0.76,
+  0.68
+ ],
+ "options": [
+  "rafael",
+  "leonardo",
+  "botticelli",
+  "tiziano",
+  "perugino",
+  "miguel-angel"
+ ],
+ "hints": {
+  "era": "Renacimiento · s. XV–XVI",
+  "year": "1512",
+  "museum": "Museos Vaticanos, Ciudad del Vaticano"
+ },
+ "cards": [
+  {
+   "text": "El sabio del principio, inclinado con un compás, suele identificarse con Euclides, el padre de la geometría. Era Rafael, que lo pintó con unos 27 años en el Vaticano.",
+   "artwork": "w186953",
+   "region": [
+    0.64,
+    0.43,
+    0.88,
+    0.93
+   ]
+  },
+  {
+   "text": "Mira el centro: Platón señala al cielo y Aristóteles, a la tierra; dos maneras de buscar la verdad. Se cree que Platón tiene la cara de Leonardo da Vinci.",
+   "artwork": "w186953",
+   "region": [
+    0.4,
+    0.23,
+    0.64,
+    0.73
+   ]
+  },
+  {
+   "text": "Abajo, el que escribe solo sería el filósofo Heráclito con la cara de Miguel Ángel, que pintaba al lado la Capilla Sixtina. No está en el boceto: Rafael lo añadió después.",
+   "artwork": "w186953",
+   "whole": true
+  }
+ ],
+ "source": "https://es.wikipedia.org/wiki/La_escuela_de_Atenas"
+}

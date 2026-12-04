@@ -1,0 +1,50 @@
+{
+ "n": 26,
+ "artwork": "w2629559",
+ "artistId": "fragonard",
+ "focus": [
+  0.5,
+  0.58
+ ],
+ "options": [
+  "gainsborough",
+  "watteau",
+  "goya",
+  "tiepolo",
+  "boucher",
+  "fragonard"
+ ],
+ "hints": {
+  "era": "Rococó · s. XVIII",
+  "year": "c. 1767",
+  "museum": "Colección Wallace, Londres"
+ },
+ "cards": [
+  {
+   "text": "Ese vestido rosa del principio vuela con ella en el columpio, y en el aire se le escapa un zapato. Era Fragonard, el pintor francés de los jardines y los juegos de amor.",
+   "artwork": "w2629559",
+   "region": [
+    0.205,
+    0.35,
+    0.595,
+    0.85
+   ]
+  },
+  {
+   "text": "Fíjate en el joven escondido entre las flores: la mira subir desde abajo. Y la estatua de Cupido, a su lado, pide silencio con un dedo en los labios.",
+   "artwork": "w2629559",
+   "region": [
+    0.0,
+    0.5,
+    0.389,
+    1.0
+   ]
+  },
+  {
+   "text": "Lo encargó un barón que quería ver a su amante en un columpio. Otro pintor, Doyen, rechazó el encargo por atrevido, y acabó en manos de Fragonard.",
+   "artwork": "w2629559",
+   "whole": true
+  }
+ ],
+ "source": "https://es.wikipedia.org/wiki/El_columpio_(Fragonard)"
+}

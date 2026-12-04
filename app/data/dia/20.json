@@ -1,0 +1,50 @@
+{
+ "n": 20,
+ "artwork": "w167605",
+ "artistId": "vermeer",
+ "focus": [
+  0.4,
+  0.68
+ ],
+ "options": [
+  "steen",
+  "rembrandt",
+  "vermeer",
+  "leyster",
+  "velazquez",
+  "hals"
+ ],
+ "hints": {
+  "era": "Barroco · s. XVII",
+  "year": "c. 1660",
+  "museum": "Rijksmuseum, Ámsterdam"
+ },
+ "cards": [
+  {
+   "text": "El pan del principio brilla con puntitos de pintura clara, como granos de luz. Era Vermeer, el pintor holandés que convertía una cocina en algo casi sagrado.",
+   "artwork": "w167605",
+   "region": [
+    0.206,
+    0.41,
+    0.554,
+    0.91
+   ]
+  },
+  {
+   "text": "Fíjate en la pared desnuda tras ella: en 2022 se descubrió que Vermeer había pintado ahí un colgador con jarras y luego lo tapó. Prefirió el vacío.",
+   "artwork": "w167605",
+   "region": [
+    0.403,
+    0.0,
+    0.837,
+    0.625
+   ]
+  },
+  {
+   "text": "Mide solo 45 centímetros de alto. Cuando el Rijksmuseum de Ámsterdam lo compró, en 1908, hubo tanto debate que tuvo que intervenir el Parlamento holandés.",
+   "artwork": "w167605",
+   "whole": true
+  }
+ ],
+ "source": "https://en.wikipedia.org/wiki/The_Milkmaid_(Vermeer)"
+}

@@ -1,0 +1,56 @@
+{
+ "n": 21,
+ "artwork": "w1212937",
+ "artistId": "holbein",
+ "focus": [
+  0.6,
+  0.3
+ ],
+ "options": [
+  "durero",
+  "holbein",
+  "van-eyck",
+  "bronzino",
+  "cranach",
+  "bruegel"
+ ],
+ "hints": {
+  "era": "Renacimiento del Norte · s. XVI",
+  "year": "1533",
+  "museum": "National Gallery de Londres, Londres"
+ },
+ "cards": [
+  {
+   "text": "Globos, relojes de sol e instrumentos para medir el cielo: el saber de la época en una estantería. Era Holbein, el pintor alemán que triunfó en la Inglaterra de Enrique VIII.",
+   "artwork": "w1212937",
+   "region": [
+    0.447,
+    0.05,
+    0.753,
+    0.55
+   ]
+  },
+  {
+   "text": "¿Ves la mancha alargada del suelo? Es una calavera deformada, que se descubre mirando el cuadro muy de lado. Un recordatorio de la muerte entre tanto lujo.",
+   "artwork": "w1212937",
+   "region": [
+    0.33,
+    0.444,
+    0.67,
+    1.0
+   ]
+  },
+  {
+   "text": "Son dos franceses en Londres: el embajador Jean de Dinteville, de 29 años, y el obispo Georges de Selve, de 25. Holbein dejó sus edades escritas en una daga y en un libro.",
+   "artwork": "w1212937",
+   "whole": true
+  }
+ ],
+ "source": "https://es.wikipedia.org/wiki/Los_embajadores_(Holbein)",
+ "veil": [
+  0,
+  0.905,
+  0.24,
+  1
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "n": 24,
+ "artwork": "w311243",
+ "artistId": "friedrich",
+ "focus": [
+  0.73,
+  0.55
+ ],
+ "options": [
+  "delacroix",
+  "aivazovski",
+  "constable",
+  "friedrich",
+  "gericault",
+  "turner"
+ ],
+ "hints": {
+  "era": "Romanticismo · finales s. XVIII–mediados s. XIX",
+  "year": "c. 1817",
+  "museum": "Kunsthalle de Hamburgo, Hamburgo"
+ },
+ "cards": [
+  {
+   "text": "Esas rocas del principio asoman de la niebla como islas en un mar blanco. Era Friedrich, el gran pintor romántico alemán, el de los paisajes que dan vértigo.",
+   "artwork": "w311243",
+   "region": [
+    0.533,
+    0.3,
+    0.927,
+    0.8
+   ]
+  },
+  {
+   "text": "Fíjate en que lo vemos de espaldas: no sabemos qué siente, así que miramos con él. Friedrich repitió tanto estas figuras de espaldas que casi son su firma.",
+   "artwork": "w311243",
+   "region": [
+    0.253,
+    0.188,
+    0.747,
+    0.812
+   ]
+  },
+  {
+   "text": "No es un lugar real: Friedrich juntó en su estudio rocas y montes que había dibujado del natural en las montañas de Sajonia y Bohemia. Es un paisaje del alma.",
+   "artwork": "w311243",
+   "whole": true
+  }
+ ],
+ "source": "https://es.wikipedia.org/wiki/El_caminante_sobre_el_mar_de_nubes"
+}

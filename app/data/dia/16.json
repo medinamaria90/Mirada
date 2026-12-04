@@ -1,0 +1,50 @@
+{
+ "n": 16,
+ "artwork": "w1133420",
+ "artistId": "velazquez",
+ "focus": [
+  0.5,
+  0.55
+ ],
+ "options": [
+  "rubens",
+  "van-dyck",
+  "zurbaran",
+  "velazquez",
+  "ribera",
+  "murillo"
+ ],
+ "hints": {
+  "era": "Barroco · s. XVII",
+  "year": "c. 1634–1635",
+  "museum": "Museo del Prado, Madrid"
+ },
+ "cards": [
+  {
+   "text": "La llave del principio es la de Breda, ciudad holandesa que se rindió al ejército español en 1625. Era Velázquez, que lo pintó diez años después para un palacio del rey.",
+   "artwork": "w1133420",
+   "region": [
+    0.372,
+    0.28,
+    0.628,
+    0.78
+   ]
+  },
+  {
+   "text": "Fíjate en Spínola, el general genovés al servicio de España: en vez de humillar al vencido, le pone la mano en el hombro para que no se arrodille.",
+   "artwork": "w1133420",
+   "region": [
+    0.408,
+    0.222,
+    0.692,
+    0.778
+   ]
+  },
+  {
+   "text": "Velázquez conocía bien a Spínola: habían viajado juntos a Italia en 1629. El general murió al año siguiente, y el cuadro es también un homenaje a él.",
+   "artwork": "w1133420",
+   "whole": true
+  }
+ ],
+ "source": "https://es.wikipedia.org/wiki/La_rendici%C3%B3n_de_Breda"
+}

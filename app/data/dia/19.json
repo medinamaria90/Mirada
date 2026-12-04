@@ -1,0 +1,50 @@
+{
+ "n": 19,
+ "artwork": "w2537138",
+ "artistId": "goya",
+ "focus": [
+  0.38,
+  0.35
+ ],
+ "options": [
+  "tiepolo",
+  "watteau",
+  "fragonard",
+  "vicente-lopez",
+  "goya",
+  "paret"
+ ],
+ "hints": {
+  "era": "Pintura española · s. XVIII",
+  "year": "c. 1777",
+  "museum": "Museo del Prado, Madrid"
+ },
+ "cards": [
+  {
+   "text": "La cara del principio tiene un tono verdoso: es la luz que se filtra por el quitasol. Era Goya, con 31 años, mucho antes de sus pinturas más oscuras.",
+   "artwork": "w2537138",
+   "region": [
+    0.273,
+    0.1,
+    0.487,
+    0.6
+   ]
+  },
+  {
+   "text": "Fíjate en el perrillo dormido en su falda y en el majo (un joven castizo) que sostiene la sombrilla. ¿Galanteo, o una dama con su criado? Goya no lo aclara.",
+   "artwork": "w2537138",
+   "region": [
+    0.416,
+    0.307,
+    0.684,
+    0.932
+   ]
+  },
+  {
+   "text": "No se pintó para colgarlo: es un cartón, el modelo a tamaño real de un tapiz para el comedor del príncipe, en el palacio de El Pardo. Los tejedores lo copiaban hilo a hilo.",
+   "artwork": "w2537138",
+   "whole": true
+  }
+ ],
+ "source": "https://es.wikipedia.org/wiki/El_quitasol"
+}

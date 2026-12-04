@@ -1,0 +1,50 @@
+{
+ "n": 15,
+ "artwork": "w252485",
+ "artistId": "hokusai",
+ "focus": [
+  0.55,
+  0.3
+ ],
+ "options": [
+  "hiroshige",
+  "utamaro",
+  "kuniyoshi",
+  "hokusai",
+  "van-gogh",
+  "sharaku"
+ ],
+ "hints": {
+  "era": "Estampa japonesa (ukiyo-e) · s. XVII–XIX",
+  "year": "c. 1830",
+  "museum": "Varios museos: es una estampa con muchas copias"
+ },
+ "cards": [
+  {
+   "text": "Esos dedos de espuma del principio son la cresta de la ola, a punto de caer sobre tres barcas. Era Hokusai, el gran maestro japonés de la estampa (grabado en madera).",
+   "artwork": "w252485",
+   "region": [
+    0.441,
+    0.05,
+    0.659,
+    0.55
+   ]
+  },
+  {
+   "text": "¿Ves el monte Fuji, diminuto al fondo? La ola lo enmarca y repite su forma: el monte sagrado de Japón parece pequeño ante la fuerza del mar.",
+   "artwork": "w252485",
+   "region": [
+    0.531,
+    0.43,
+    0.749,
+    0.93
+   ]
+  },
+  {
+   "text": "Es una estampa: de cada plancha se sacaban miles de copias baratas, al alcance de cualquiera. Hoy las que quedan se subastan por millones.",
+   "artwork": "w252485",
+   "whole": true
+  }
+ ],
+ "source": "https://es.wikipedia.org/wiki/La_gran_ola_de_Kanagawa"
+}

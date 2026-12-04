@@ -1,0 +1,50 @@
+{
+ "n": 22,
+ "artwork": "w1044742",
+ "artistId": "seurat",
+ "focus": [
+  0.46,
+  0.5
+ ],
+ "options": [
+  "gauguin",
+  "cezanne",
+  "signac",
+  "van-gogh",
+  "seurat",
+  "pissarro"
+ ],
+ "hints": {
+  "era": "Postimpresionismo · 1880–1905",
+  "year": "1884",
+  "museum": "Instituto de Arte de Chicago, Chicago"
+ },
+ "cards": [
+  {
+   "text": "La niña de blanco del principio está hecha de puntitos de color puro, en vez de pinceladas largas. Era Seurat, que quiso pintar con la precisión de un científico.",
+   "artwork": "w1044742",
+   "region": [
+    0.357,
+    0.25,
+    0.563,
+    0.75
+   ]
+  },
+  {
+   "text": "Fíjate en la dama de la derecha: lleva un mono atado con correa. Como todos aquí, posa rígida y de perfil, más estatua que paseante.",
+   "artwork": "w1044742",
+   "region": [
+    0.685,
+    0.172,
+    0.915,
+    0.728
+   ]
+  },
+  {
+   "text": "Le llevó dos años y decenas de bocetos. Se presentó en 1886 en la última exposición de los impresionistas, y su técnica de puntos enseguida tuvo seguidores, como el pintor Signac.",
+   "artwork": "w1044742",
+   "whole": true
+  }
+ ],
+ "source": "https://es.wikipedia.org/wiki/Tarde_de_domingo_en_la_isla_de_la_Grande_Jatte"
+}

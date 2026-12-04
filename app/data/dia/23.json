@@ -1,0 +1,50 @@
+{
+ "n": 23,
+ "artwork": "w3757652",
+ "artistId": "murillo",
+ "focus": [
+  0.37,
+  0.42
+ ],
+ "options": [
+  "murillo",
+  "zurbaran",
+  "alonso-cano",
+  "velazquez",
+  "valdes-leal",
+  "ribera"
+ ],
+ "hints": {
+  "era": "Barroco · s. XVII",
+  "year": "c. 1665–1670",
+  "museum": "Galería Nacional de Arte, Washington"
+ },
+ "cards": [
+  {
+   "text": "La mujer del principio se tapa la boca con el manto: se está aguantando la risa. Era Murillo, el pintor sevillano de los niños y la vida de la calle.",
+   "artwork": "w3757652",
+   "region": [
+    0.184,
+    0.17,
+    0.556,
+    0.67
+   ]
+  },
+  {
+   "text": "Fíjate en la joven, acodada en la ventana, que te mira de frente con media sonrisa. ¿De qué se ríen? Murillo no lo cuenta, y en ese misterio está la gracia.",
+   "artwork": "w3757652",
+   "region": [
+    0.434,
+    0.45,
+    0.806,
+    0.95
+   ]
+  },
+  {
+   "text": "Murillo fue tan admirado en Europa que muchos de sus cuadros salieron de España. Este lo compró un diplomático inglés en 1823, y hoy está en Washington.",
+   "artwork": "w3757652",
+   "whole": true
+  }
+ ],
+ "source": "https://en.wikipedia.org/wiki/Two_Women_at_a_Window"
+}

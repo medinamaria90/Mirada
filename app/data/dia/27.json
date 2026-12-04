@@ -1,0 +1,50 @@
+{
+ "n": 27,
+ "artwork": "w3464529",
+ "artistId": "zurbaran",
+ "focus": [
+  0.6,
+  0.55
+ ],
+ "options": [
+  "murillo",
+  "alonso-cano",
+  "ribera",
+  "sanchez-cotan",
+  "velazquez",
+  "zurbaran"
+ ],
+ "hints": {
+  "era": "Barroco · s. XVII",
+  "year": "c. 1630–1631",
+  "museum": "National Gallery de Londres, Londres"
+ },
+ "cards": [
+  {
+   "text": "La alforja del principio está tejida a rayas, hilo a hilo. Era Zurbarán, el extremeño que triunfó en Sevilla y pintaba las telas como nadie.",
+   "artwork": "w3464529",
+   "region": [
+    0.355,
+    0.3,
+    0.845,
+    0.8
+   ]
+  },
+  {
+   "text": "Mira el sombrero de paja y el cayado: es santa Margarita vestida de pastora, como una muchacha de su tiempo. Según la leyenda, cuidaba ovejas.",
+   "artwork": "w3464529",
+   "region": [
+    0.175,
+    0.0,
+    0.665,
+    0.5
+   ]
+  },
+  {
+   "text": "A su lado asoma el dragón. Cuenta la leyenda que se la tragó y que ella salió de su vientre gracias a la cruz que llevaba. Por eso es la patrona de los partos.",
+   "artwork": "w3464529",
+   "whole": true
+  }
+ ],
+ "source": "https://en.wikipedia.org/wiki/Saint_Margaret_of_Antioch_(Zurbar%C3%A1n)"
+}

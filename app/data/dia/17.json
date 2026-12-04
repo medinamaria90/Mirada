@@ -1,0 +1,56 @@
+{
+ "n": 17,
+ "artwork": "w698487",
+ "artistId": "klimt",
+ "focus": [
+  0.6,
+  0.2
+ ],
+ "options": [
+  "romero-de-torres",
+  "vrubel",
+  "moreau",
+  "schiele",
+  "munch",
+  "klimt"
+ ],
+ "hints": {
+  "era": "Simbolismo y vanguardias · 1885–1930",
+  "year": "1907",
+  "museum": "Palacio Belvedere, Viena"
+ },
+ "cards": [
+  {
+   "text": "Esos ojos cerrados del principio son los de ella, que se deja besar en la mejilla, envuelta en oro. Era Klimt, el pintor de la Viena de 1900.",
+   "artwork": "w698487",
+   "region": [
+    0.444,
+    0.0,
+    0.756,
+    0.5
+   ]
+  },
+  {
+   "text": "Fíjate en los mantos: el de él, con rectángulos negros y blancos; el de ella, con círculos de colores y flores. Dos dibujos distintos que se funden en una sola figura.",
+   "artwork": "w698487",
+   "region": [
+    0.286,
+    0.188,
+    0.674,
+    0.812
+   ]
+  },
+  {
+   "text": "El oro es pan de oro de verdad. Klimt quedó deslumbrado por él en un viaje a Rávena, en Italia, ante sus mosaicos bizantinos del siglo VI, que brillan sin sombras.",
+   "artwork": "w698487",
+   "whole": true
+  }
+ ],
+ "source": "https://es.wikipedia.org/wiki/El_beso_(Gustav_Klimt)",
+ "veil": [
+  0.77,
+  0.845,
+  1,
+  1
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "n": 25,
+ "artwork": "w683274",
+ "artistId": "renoir",
+ "focus": [
+  0.45,
+  0.58
+ ],
+ "options": [
+  "morisot",
+  "renoir",
+  "monet",
+  "manet",
+  "pissarro",
+  "degas"
+ ],
+ "hints": {
+  "era": "Impresionismo · 1860–1890",
+  "year": "1876",
+  "museum": "Museo de Orsay, París"
+ },
+ "cards": [
+  {
+   "text": "La chica del vestido de rayas del principio es Estelle, hermana de la actriz Jeanne Samary. Era Renoir, el impresionista de la alegría y las fiestas.",
+   "artwork": "w683274",
+   "region": [
+    0.335,
+    0.35,
+    0.565,
+    0.85
+   ]
+  },
+  {
+   "text": "Fíjate en las manchas de sol que se cuelan entre las hojas y salpican trajes y suelo. Parece que la luz se mueve mientras miras.",
+   "artwork": "w683274",
+   "region": [
+    0.106,
+    0.138,
+    0.394,
+    0.762
+   ]
+  },
+  {
+   "text": "Según su amigo, el crítico Georges Rivière, lo pintó allí mismo, en el jardín del baile, en Montmartre, aunque el viento amenazaba con llevarse el lienzo.",
+   "artwork": "w683274",
+   "whole": true
+  }
+ ],
+ "source": "https://es.wikipedia.org/wiki/Baile_en_el_Moulin_de_la_Galette",
+ "veil": [
+  0.88,
+  0.855,
+  1,
+  0.955
+ ]
+}
