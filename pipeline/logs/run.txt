@@ -148,3 +148,4 @@ hd: paquete NO subido (ver pipeline/logs/hd.txt)
 144M	.git
 3.7M	catalogo
 fin Fri Dec  4 09:26:20 UTC 2026
+estado del job: success Fri Dec  4 09:26:22 UTC 2026
