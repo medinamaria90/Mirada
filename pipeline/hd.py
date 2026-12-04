@@ -26,7 +26,7 @@ PREVIOUS_ZIP = "https://github.com/medinamaria90/Mirada/releases/download/catalo
 MAX_PREVIOUS_ZIP = 600_000_000     # tope del paquete HD anterior (hoy ~210 MB)
 Image.MAX_IMAGE_PIXELS = MAX_PIXELS
 
-log = Log("hd")
+log = print  # main() lo cambia por el log de pipeline/logs/hd.txt (importar el módulo no lo pisa)
 
 
 def needs():
@@ -120,6 +120,8 @@ def make(raw, side):
 
 
 def main():
+    global log
+    log = Log("hd")
     out = sys.argv[sys.argv.index("--out") + 1]
     os.makedirs(out, exist_ok=True)
     want, sel = needs()
