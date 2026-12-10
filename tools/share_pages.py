@@ -3,17 +3,22 @@ app/h/cuadro-<n>.html por día del calendario del Cuadro del día (su imagen es 
 pintor; el enlace abre siempre el cuadro de hoy, #cuadro-del-dia).
 
 La app es una página sin servidor y WhatsApp (o Telegram, iMessage…) no ejecuta su código: para que el enlace enseñe el
-cuadro, el título y una frase, cada cosa que se comparte tiene su página estática con sus etiquetas og:, que nada más
-abrirse lleva a la app (#historia-<pintor>-1 o #epoca-<id>). Se generan desde app/data/historias/, app/data/epocas/ y
+cuadro, el título y una frase, cada cosa que se comparte tiene su página estática con sus etiquetas og:. Las historias y
+las épocas enseñan sus tarjetas y un botón a la app (#historia-<pintor>-1 o #epoca-<id>), para que Google tenga texto que
+leer; el Cuadro del día salta a la app al momento y no se indexa (plantillas en tools/share_templates.py). También
+reescribe el mapa del sitio, app/sitemap.xml (tools/sitemap.py). Se generan desde app/data/historias/, app/data/epocas/ y
 app/data/catalog.json (las llama tools/sync_historias.py; también a mano: python3 -I tools/share_pages.py). La imagen es una
 versión ligera del cuadro de la primera tarjeta (img/og/<nombre de la página>.jpg: WhatsApp no enseña las pesadas), que se
 pinta al desplegar con tools/fetch_images.sh: python3 -I tools/share_pages.py --images <carpeta con las w*.jpg> (las deja en
 su og/; necesita Pillow).
 """
-import html
 import json
 import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import share_templates as tpl  # noqa: E402
+import sitemap  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, "app")
@@ -21,39 +26,12 @@ STORIES = os.path.join(APP, "data", "historias")
 ERAS = os.path.join(APP, "data", "epocas")
 OUT = os.path.join(APP, "h")
 SITE = "https://sfumato.dibulios.com"  # dirección principal; la antigua se pasa sola a esta (app/js/state/mudanza.js)
-APP_NAME = "Sfumato"
 SHARE_LEVEL = 1  # como SHARE_LEVEL de app/js/engine/stories.js
 OG_DIR = "og"  # dentro de img/: las imágenes ligeras para la vista previa
 OG_MAX_SIDE = 1200  # px del lado mayor
 OG_MAX_BYTES = 250 * 1024  # WhatsApp no enseña la vista previa de las imágenes pesadas
 OG_QUALITIES = (82, 74, 66, 58, 50)  # se baja la calidad JPEG hasta que quepa; si ni así, se reduce el tamaño
 OG_SHRINK = 0.85
-
-PAGE = """<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{title} · {app}</title>
-  <meta name="description" content="{text}">
-  <meta property="og:type" content="article">
-  <meta property="og:site_name" content="{app}">
-  <meta property="og:locale" content="es_ES">
-  <meta property="og:title" content="{title}">
-  <meta property="og:description" content="{text}">
-  <meta property="og:url" content="{url}">
-  <meta property="og:image" content="{image}">
-  <meta property="og:image:alt" content="{alt}">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <script>location.replace('../#{route}');</script>
-</head>
-<body>
-  <p><a href="../#{route}">{title}</a></p>
-</body>
-</html>
-"""
-
 
 ERA_PREFIX = "epoca-"  # como eraRoute de app/js/ui/router.js
 CUADRO_PREFIX = "cuadro-"
@@ -142,26 +120,44 @@ def crop_rect(ratio, focus, zoom):
 
 def build_pages():
     """{nombre de archivo: html} de todo lo que se comparte."""
-    esc = lambda s: html.escape(str(s), quote=True)
+    cat = read_json(APP, "data", "catalog.json")
+    works = {w["id"]: w for w in cat["artworks"]}
+    artists = {a["id"]: a for a in cat["artists"]}
+    movements = {m["id"]: m for m in cat["movements"]}
     pages = {}
-    for stem, title, text, work, painter, route in shared_items():
-        fname = f"{stem}.html"
-        pages[fname] = PAGE.format(
-            app=APP_NAME,
-            title=esc(title),
-            text=esc(text),
-            url=esc(f"{SITE}/h/{fname}"),
-            image=esc(f"{SITE}/img/{OG_DIR}/{stem}.jpg"),
-            alt=esc(f"{work['title']}, de {painter}"),
-            route=route,
+
+    def head(stem, title, text, alt):
+        return tpl.head_fields(title, text, page_url(f"{stem}.html"), f"{SITE}/img/{OG_DIR}/{stem}.jpg", alt)
+
+    for artist_id, name, lv, card, work in shared_cards():
+        stem, artist = f"{artist_id}-{SHARE_LEVEL}", artists[artist_id]
+        title = lv.get("title") or name
+        movement = movements.get(artist.get("movementId"), {})
+        pages[f"{stem}.html"] = tpl.article_page(
+            head(stem, title, card["text"], tpl.caption(work, name)), tpl.STORY_KICKER,
+            tpl.artist_meta(artist, movement.get("name")),
+            tpl.cards_html(lv["cards"], works, artists, f"../img/{OG_DIR}/{stem}.jpg"),
+            f"historia-{stem}", tpl.STORY_CTA,
+        )
+    for m, work, painter in shared_eras():
+        stem = f"{ERA_PREFIX}{m['id']}"
+        cards = read_json(ERAS, f"{m['id']}.json")["cards"]
+        pages[f"{stem}.html"] = tpl.article_page(
+            head(stem, m["name"], m["blurb"], tpl.caption(work, painter)), tpl.ERA_KICKER, tpl.era_meta(m),
+            tpl.cards_html(cards, works, artists, f"../img/{OG_DIR}/{stem}.jpg"), stem, tpl.ERA_CTA,
         )
     for stem, _work, _focus in cuadro_items():
-        fname = f"{stem}.html"
-        pages[fname] = PAGE.format(
-            app=APP_NAME, title=esc(CUADRO_TITLE), text=esc(CUADRO_TEXT), url=esc(f"{SITE}/h/{fname}"),
-            image=esc(f"{SITE}/img/{OG_DIR}/{stem}.jpg"), alt=esc(CUADRO_ALT), route=CUADRO_ROUTE,
-        )
+        pages[f"{stem}.html"] = tpl.redirect_page(head(stem, CUADRO_TITLE, CUADRO_TEXT, CUADRO_ALT), CUADRO_ROUTE)
     return pages
+
+
+def page_url(fname):
+    return f"{SITE}/h/{fname}"
+
+
+def indexable_pages(pages):
+    """Las páginas de app/h/ que van al mapa del sitio: todas menos las del Cuadro del día (no se indexan)."""
+    return sorted(f for f in pages if not f.startswith(CUADRO_PREFIX))
 
 
 def save_light(src, dst, crop=None):
@@ -210,7 +206,6 @@ def make_images(img_dir):
     Con MIRADA_BUILD_CACHE reutiliza las ya pintadas si no cambió nada de lo que las determina (tools/build_cache.py)."""
     import PIL
 
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from build_cache import FileCache, key_of, sha_file
 
     out = os.path.join(img_dir, OG_DIR)
@@ -267,6 +262,7 @@ def main():
         with open(os.path.join(OUT, fname), "w", encoding="utf8") as f:
             f.write(text)
     print(f"{len(pages)} páginas para compartir -> app/h/")
+    sitemap.write(APP, SITE, [f"h/{f}" for f in indexable_pages(pages)])
 
 
 if __name__ == "__main__":
