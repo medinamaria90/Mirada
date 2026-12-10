@@ -12,6 +12,9 @@ import { copyHtml } from '../app/js/ui/story-card.js';
 const here = dirname(fileURLToPath(import.meta.url));
 const app = join(here, '..', 'app');
 const json = (p) => JSON.parse(readFileSync(join(app, p), 'utf8'));
+// Como html.escape(texto, quote=True) de Python (tools/share_templates.py).
+const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#x27;' };
+const escapeHtml = (s) => s.replace(/[&<>"']/g, (ch) => HTML_ESCAPES[ch]);
 
 test('historia compartida: la ruta lleva pintor (con guiones) y nivel', () => {
   assert.deepEqual(parseRoute(`#${storyRoute('el-greco', 1)}`), { name: 'story', artistId: 'el-greco', level: 1 });
@@ -33,7 +36,7 @@ test('historia compartida: la última tarjeta acaba en «Seguir», sin «Más so
   assert.doesNotMatch(html, /deck-secondary/);
 });
 
-test('historia compartida: cada historia de nivel 1 tiene su página con su imagen ligera, la primera frase y el salto a la app', () => {
+test('historia compartida: cada historia de nivel 1 tiene su página con su imagen ligera, sus tarjetas a la vista y el botón a la app', () => {
   const index = json('data/historias/index.json');
   const works = new Map(json('data/catalog.json').artworks.map((w) => [w.id, w]));
   const pages = new Set(readdirSync(join(app, 'h')).filter((f) => !f.startsWith('epoca-') && !f.startsWith('cuadro-')));
@@ -46,6 +49,8 @@ test('historia compartida: cada historia de nivel 1 tiene su página con su imag
     const card = levelStory(json(`data/historias/${id}.json`), SHARE_LEVEL).cards[0];
     assert.ok(works.has(card.artwork), `${name}: obra fuera del catálogo`);
     assert.ok(html.includes(`content="https://sfumato.dibulios.com/img/og/${id}-${SHARE_LEVEL}.jpg"`), `${name}: imagen ligera`);
-    assert.ok(html.includes(`location.replace('../#${storyRoute(id, SHARE_LEVEL)}')`), `${name}: salto`);
+    assert.ok(html.includes(`class="comp-cta" href="../#${storyRoute(id, SHARE_LEVEL)}"`), `${name}: botón a la app`);
+    assert.ok(!html.includes('location.replace'), `${name}: sin salto automático (Google no leería la página)`);
+    for (const c of levelStory(json(`data/historias/${id}.json`), SHARE_LEVEL).cards) assert.ok(html.includes(escapeHtml(c.text)), `${name}: tarjeta a la vista`);
   }
 });

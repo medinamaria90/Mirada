@@ -1,0 +1,6 @@
+# Todo se puede rastrear salvo las páginas de pruebas y de escucha de músicas. El mapa lo genera tools/sitemap.py.
+User-agent: *
+Disallow: /test/
+Disallow: /escucha.html
+
+Sitemap: https://sfumato.dibulios.com/sitemap.xml

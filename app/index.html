@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="text-scale" content="scale">
-  <title>Sfumato</title>
+  <title>Sfumato · Aprende a reconocer a los grandes pintores jugando</title>
   <meta name="description" content="Aprende a reconocer a los grandes pintores de un vistazo.">
   <!-- Vista previa al compartir la dirección de la app (las historias llevan la suya: h/, tools/share_pages.py). -->
+  <link rel="canonical" href="https://sfumato.dibulios.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Sfumato">
   <meta property="og:locale" content="es_ES">
@@ -60,7 +61,13 @@
 </head>
 <body>
   <div id="app" aria-live="off">
-    <div class="boot" role="status"><span class="boot-mark">Sfumato</span></div>
+    <!-- Pantalla de arranque: la app la sustituye al pintar. Su texto es también lo que leen los buscadores sin JS. -->
+    <div class="boot" role="status">
+      <div class="boot-in">
+        <h1 class="boot-mark">Sfumato</h1>
+        <p class="boot-intro">Aprende a reconocer a los grandes pintores de un vistazo, jugando. Del gótico a las vanguardias, con Leonardo, Velázquez, Goya, Monet y más de 170 pintores.</p>
+      </div>
+    </div>
   </div>
   <div id="live" class="sr-only" role="status" aria-live="polite"></div>
   <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>

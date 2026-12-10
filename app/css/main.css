@@ -40,7 +40,9 @@ ol, ul { list-style: none; margin: 0; padding: 0; }
 .screen { min-height: var(--screen-h); }
 
 .boot { min-height: var(--screen-h); display: grid; place-items: center; }
-.boot-mark { font: 500 2.2rem/1 var(--font); letter-spacing: var(--track); opacity: .55; animation: breathe 1.6s ease-in-out infinite; }
+.boot-in { max-width: 22rem; padding: 0 1.2rem; text-align: center; }
+.boot-mark { margin: 0; font: 500 2.2rem/1 var(--font); letter-spacing: var(--track); opacity: .55; animation: breathe 1.6s ease-in-out infinite; }
+.boot-intro { margin: 1rem 0 0; color: var(--ink-2); font-size: var(--fs-min); line-height: 1.5; text-wrap: balance; }
 @keyframes breathe { 50% { opacity: .25; } }
 
 /* ---------- Botones: relieve (sombra sólida inferior) que se hunde al pulsar ---------- */

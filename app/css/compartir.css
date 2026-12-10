@@ -1,0 +1,22 @@
+/* Páginas de historias y épocas para compartir (app/h/, tools/share_templates.py): estáticas, legibles en el móvil y
+   con los tonos de la app. Los colores y las sombras salen de brand.css. */
+.comp-body { margin: 0; background: var(--bg); }
+.comp { max-width: var(--col); margin: 0 auto; padding: calc(var(--safe-t) + 1.5rem) 1.2rem calc(var(--safe-b) + 2.5rem); color: var(--ink); font: 400 1.05rem/1.55 var(--font); }
+.comp h1 { margin: 0 0 .3rem; font: 600 1.8rem/1.15 var(--font); letter-spacing: var(--track); text-wrap: balance; }
+.comp h2 { margin: 1.4rem 0 .3rem; color: var(--ink-2); font: 600 var(--fs-min)/1.2 var(--font); letter-spacing: .06em; text-transform: uppercase; }
+.comp p { margin: 0; text-wrap: pretty; }
+.comp a { color: var(--brand-text); text-decoration: underline; text-underline-offset: 3px; }
+.comp a:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 2px; border-radius: var(--radius-sm); }
+.comp .comp-kicker { margin-bottom: .8rem; color: var(--ink-2); font-size: var(--fs-min); }
+.comp-meta { color: var(--ink-2); font-size: var(--fs-min); }
+.comp-fig { margin: 1.4rem 0 .8rem; }
+.comp-fig img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); box-shadow: var(--shadow-frame); background: var(--surface-2); }
+.comp-fig figcaption { margin-top: .5rem; color: var(--ink-2); font-size: var(--fs-min); font-style: italic; }
+.comp-text + .comp-text { margin-top: .8rem; }
+.comp .comp-cta {
+  display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 2rem; padding: 0 1.4rem;
+  border-radius: var(--radius-btn); background: var(--brand); color: var(--on-brand); font-weight: 600; text-decoration: none;
+  box-shadow: 0 var(--relief) 0 var(--brand-shadow);
+}
+.comp .comp-cta:active { transform: translateY(var(--relief)); box-shadow: none; }
+.comp .comp-pie { margin-top: 2rem; color: var(--ink-2); font-size: var(--fs-min); }

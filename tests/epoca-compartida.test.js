@@ -26,7 +26,7 @@ test('época compartida: se abre para quien no juega (no la tapa la bienvenida) 
   assert.match(main, /case 'era':.*mode: 'shared'/);
 });
 
-test('época compartida: cada época con tarjetas tiene su página con su imagen ligera, su frase y el salto a la app', () => {
+test('época compartida: cada época con tarjetas tiene su página con su imagen ligera, su frase y el botón a la app', () => {
   const eras = json('data/epocas/index.json');
   const cat = json('data/catalog.json');
   const movements = new Map(cat.movements.map((m) => [m.id, m]));
@@ -40,6 +40,7 @@ test('época compartida: cada época con tarjetas tiene su página con su imagen
     assert.ok(m, `${id}: época fuera del catálogo`);
     assert.ok(html.includes(`<meta property="og:title" content="${m.name}">`), `${name}: título`);
     assert.ok(html.includes(`content="https://sfumato.dibulios.com/img/og/epoca-${id}.jpg"`), `${name}: imagen ligera`);
-    assert.ok(html.includes(`location.replace('../#${eraRoute(id)}')`), `${name}: salto`);
+    assert.ok(html.includes(`class="comp-cta" href="../#${eraRoute(id)}"`), `${name}: botón a la app`);
+    assert.ok(!html.includes('location.replace'), `${name}: sin salto automático (Google no leería la página)`);
   }
 });
