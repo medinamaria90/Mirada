@@ -19,6 +19,10 @@ test('solo cuenta en el sitio publicado, con navegador de persona y sin «no ras
   assert.equal(canCount({ hostname: 'sfumato.dibulios.com', webdriver: true }), false);
   assert.equal(canCount({ hostname: 'sfumato.dibulios.com', doNotTrack: '1' }), false);
   assert.equal(canCount({ hostname: 'sfumato.dibulios.com', globalPrivacyControl: true }), false);
+  // La app Android se sirve desde localhost, pero sí cuenta (sin navegador automatizado ni «no rastrear»).
+  assert.equal(canCount({ hostname: 'localhost', native: true }), true);
+  assert.equal(canCount({ hostname: 'localhost', native: true, webdriver: true }), false);
+  assert.equal(canCount({ hostname: 'localhost', native: true, doNotTrack: '1' }), false);
 });
 
 test('pantalla: el tipo de ruta, sin ids', () => {
@@ -65,6 +69,7 @@ test('envío: misma web o API en otro origen; sin red, con corte por tiempo y si
 test('Worker: CORS solo para la app, comprobación previa, rutas y avisos de punta a punta', async () => {
   const APP = 'https://sfumato.dibulios.com';
   assert.equal(corsHeaders(APP)['Access-Control-Allow-Origin'], APP);
+  assert.equal(corsHeaders('https://localhost')['Access-Control-Allow-Origin'], 'https://localhost', 'la app Android');
   assert.deepEqual(corsHeaders('https://malo.example'), {});
   assert.deepEqual(corsHeaders(null), {});
   const env = { STATS: fakeD1(SCHEMA_SQL) };
@@ -81,7 +86,7 @@ test('Worker: CORS solo para la app, comprobación previa, rutas y avisos de pun
   assert.equal(first.status, 200, 'sin clave');
   assert.equal(first.headers.get('Access-Control-Allow-Origin'), APP);
   assert.equal(data.online, 1);
-  assert.deepEqual(Object.keys(data).sort(), ['countries', 'days', 'online', 'screens'], 'solo agregados');
+  assert.deepEqual(Object.keys(data).sort(), ['countries', 'days', 'online', 'origins', 'screens'], 'solo agregados');
   assert.equal((await handle(req('POST', '/api/clave', { body: '{}' }), env)).status, 404, 'ya no hay cambio de clave');
   const foreign = await handle(req('POST', '/api/ping', { origin: 'https://malo.example', body: '{}' }), env);
   assert.equal(foreign.headers.get('Access-Control-Allow-Origin'), null);
@@ -94,7 +99,10 @@ test('pinger: una pantalla por cambio; latido solo con la pestaña a la vista; a
   const doc = { visibilityState: 'visible', addEventListener: () => {} };
   const p = createPinger({ enabled: true, session: 's1', send: (b) => sent.push(b), doc, setTimer: () => 0 });
   p.screen('home'); p.screen('home'); p.screen('stage'); p.screen('');
-  assert.deepEqual(sent, [{ s: 's1', t: 'v', p: 'home' }, { s: 's1', t: 'v', p: 'stage' }]);
+  assert.deepEqual(sent, [{ s: 's1', t: 'v', p: 'home', o: 'web' }, { s: 's1', t: 'v', p: 'stage', o: 'web' }]);
+  const fromApp = [];
+  createPinger({ enabled: true, session: 's2', send: (b) => fromApp.push(b), doc, origin: 'app', setTimer: () => 0 }).screen('home');
+  assert.deepEqual(fromApp, [{ s: 's2', t: 'v', p: 'home', o: 'app' }]);
   assert.equal(p.beat(), true);
   doc.visibilityState = 'hidden';
   assert.equal(p.beat(), false);
@@ -124,7 +132,8 @@ test('panel: lee las cifras sin pedir nada; error o sin red → aviso', async ()
 
 test('panel: en línea ahora, 14 barras, pantallas y países en español', () => {
   const days = Array.from({ length: 14 }, (_, i) => ({ day: `2026-11-${String(15 + i).padStart(2, '0')}`, n: i % 3 }));
-  const html = statsHtml({ online: 3, days, screens: [{ key: 'stage', n: 5 }], countries: [{ key: 'ES', n: 4 }, { key: 'XX', n: 1 }] });
+  const html = statsHtml({ online: 3, days, screens: [{ key: 'stage', n: 5 }], countries: [{ key: 'ES', n: 4 }, { key: 'XX', n: 1 }], origins: [{ key: 'app', n: 3 }, { key: 'web', n: 2 }] });
+  assert.match(html, /App Android/);
   assert.match(html, /su-online-n">3</);
   assert.equal((chartSvg(days).match(/class="su-bar-track"/g) || []).length, 14);
   assert.match(html, /Etapa de pintor/);

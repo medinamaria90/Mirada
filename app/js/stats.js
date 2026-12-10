@@ -2,10 +2,11 @@
 // un id de sesión al azar que vive solo en esta pestaña (sessionStorage), el tipo de pantalla (sin ids) y, en el
 // servidor, el país. Un latido cada minuto mientras la pestaña se ve alimenta «en línea ahora». Todo es «dispara y
 // olvida»: nunca espera, nunca lanza y sin red no pasa nada. En local, en pruebas automáticas o con «no rastrear» no
-// envía nada. Se importa en diferido, ya en reposo tras pintar, así que no cuenta en el arranque.
+// envía nada. La app Android (Capacitor, servida desde https://localhost) sí cuenta, marcada como «app» y no «web». Se importa en diferido, ya en reposo tras pintar, así que no cuenta en el arranque.
 
 import { parseRoute } from './ui/router.js';
 import { apiUrl, timeoutSignal } from './api-base.js';
+import { isNative } from './native/bridge.js';
 
 export const PING_PATH = '/api/ping';
 // Cloudflare Web Analytics (sin cookies; panel de referencia en la cuenta de María). GitHub Pages no lo inyecta solo:
@@ -14,14 +15,17 @@ export const BEACON_URL = 'https://static.cloudflareinsights.com/beacon.min.js';
 export const WEB_ANALYTICS_TOKEN = '46a7fcf44c5f4a5781468bd2fa10ed2a';
 export const SESSION_KEY = 'mirada.sesion';
 export const BEAT_MS = 60 * 1000;
+export const ORIGIN_WEB = 'web';
+export const ORIGIN_APP = 'app';
 const SESSION_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789';
 const SESSION_LENGTH = 20;
 const LOCAL_HOST = /^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|::1|0\.0\.0\.0|.*\.local)$/i;
 
-/** ¿Se cuenta en este entorno? Fuera de localhost, sin navegador automatizado y sin «no rastrear» ni GPC. */
-export function canCount({ hostname, webdriver, doNotTrack, globalPrivacyControl } = {}) {
-  if (!hostname || LOCAL_HOST.test(String(hostname))) return false;
+/** ¿Se cuenta en este entorno? Fuera de localhost (salvo dentro de la app Android), sin navegador automatizado y sin
+ *  «no rastrear» ni GPC. */
+export function canCount({ hostname, webdriver, doNotTrack, globalPrivacyControl, native = false } = {}) {
   if (webdriver) return false;
+  if (!native && (!hostname || LOCAL_HOST.test(String(hostname)))) return false;
   return !(doNotTrack === '1' || doNotTrack === 'yes' || globalPrivacyControl === true);
 }
 
@@ -69,18 +73,18 @@ export function makeSend(fetchFn, base) {
 }
 
 /** Contador con todo inyectado (para probarlo sin navegador). */
-export function createPinger({ enabled, session, send, doc, setTimer = setInterval }) {
+export function createPinger({ enabled, session, send, doc, origin = ORIGIN_WEB, setTimer = setInterval }) {
   let last = '';
   const visible = () => !doc || doc.visibilityState !== 'hidden';
   const screen = (name) => {
     if (!enabled || !name || name === last) return false;
     last = name;
-    send({ s: session, t: 'v', p: name });
+    send({ s: session, t: 'v', p: name, o: origin });
     return true;
   };
   const beat = () => {
     if (!enabled || !visible()) return false;
-    send({ s: session, t: 'b' });
+    send({ s: session, t: 'b', o: origin });
     return true;
   };
   const start = () => {
@@ -109,7 +113,9 @@ let shared = null;
 export function startStats({ fixedScreen = '' } = {}) {
   if (shared || typeof window === 'undefined') return shared;
   const nav = window.navigator || {};
+  const native = isNative();
   const enabled = canCount({
+    native,
     hostname: window.location.hostname,
     webdriver: nav.webdriver,
     doNotTrack: nav.doNotTrack,
@@ -117,9 +123,10 @@ export function startStats({ fixedScreen = '' } = {}) {
   });
   let storage = null;
   try { storage = window.sessionStorage; } catch { /* bloqueado */ }
-  shared = createPinger({ enabled, session: enabled ? sessionId(storage) : '', send: makeSend(window.fetch?.bind(window)), doc: document });
+  shared = createPinger({ enabled, session: enabled ? sessionId(storage) : '', send: makeSend(window.fetch?.bind(window)), doc: document,
+    origin: native ? ORIGIN_APP : ORIGIN_WEB });
   if (!enabled) return shared;
-  loadBeacon(document);
+  if (!native) loadBeacon(document); // Web Analytics es solo de la web
   shared.start();
   if (fixedScreen) shared.screen(fixedScreen);
   else {

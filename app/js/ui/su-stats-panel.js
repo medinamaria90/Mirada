@@ -1,5 +1,5 @@
 // HTML del panel de estadísticas del Superusuario (su-stats.js lo conecta): en línea ahora, visitas por día en barras
-// (SVG sin librerías; colores y medidas en css/su-stats.css), pantallas y países por su nombre en español.
+// (SVG sin librerías; colores y medidas en css/su-stats.css), web o app, pantallas y países por su nombre en español.
 
 import { esc } from './dom.js';
 import { SCREEN_LABELS } from '../stats-screens.js';
@@ -26,6 +26,9 @@ export function countryName(code) {
 }
 
 export const screenName = (key) => SCREEN_LABELS[key] || key;
+
+const ORIGIN_LABELS = { web: 'Web', app: 'App Android' };
+export const originName = (key) => ORIGIN_LABELS[key] || key;
 
 const num = (n) => Number(n || 0).toLocaleString('es-ES');
 const dayNum = (day) => Number(day.slice(8, 10));
@@ -70,6 +73,7 @@ export function statsHtml(data) {
       <figcaption><span>Visitas por día</span><span class="su-days-sum">${num(total)} en 14 días</span></figcaption>
       ${chartSvg(days)}
     </figure>
+    ${listHtml('Web o app', data?.origins || [], originName)}
     ${listHtml('Pantallas', data?.screens || [], screenName)}
     ${listHtml('Países', data?.countries || [], countryName)}
   </div>`;

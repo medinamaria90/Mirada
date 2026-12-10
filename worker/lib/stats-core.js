@@ -6,6 +6,9 @@ import { isScreen } from '../../app/js/stats-screens.js';
 export const KIND_VISIT = 'visita';
 export const KIND_SCREEN = 'pantalla';
 export const KIND_COUNTRY = 'pais';
+export const KIND_ORIGIN = 'origen'; // de dónde llega la visita: la web o la app Android
+export const ORIGIN_WEB = 'web';
+export const ORIGIN_APP = 'app';
 export const ONLINE_WINDOW_MS = 2 * 60 * 1000; // «en línea ahora»: sesiones vistas en los últimos 2 minutos
 export const SESSION_KEEP_MS = 6 * 60 * 60 * 1000; // una sesión dormida más de 6 h se borra (y cuenta como visita nueva)
 export const KEEP_DAYS = 400; // los contadores diarios se guardan algo más de un año
@@ -18,15 +21,17 @@ const SESSION_RE = /^[a-z0-9]{12,32}$/;
 const COUNTRY_RE = /^[A-Z]{2}$/;
 const DAY_MS = 86400000;
 
-/** Aviso del navegador ({ s: sesión, t: 'v' pantalla | 'b' latido, p: pantalla }) → limpio, o null si no vale. */
+/** Aviso del navegador ({ s: sesión, t: 'v' pantalla | 'b' latido, p: pantalla, o: 'web' | 'app' }) → limpio, o null
+ *  si no vale. Sin `o` (versiones anteriores de la web) o con un valor raro, cuenta como web. */
 export function parsePing(body) {
   if (!body || typeof body !== 'object') return null;
   const session = String(body.s ?? '');
   if (!SESSION_RE.test(session)) return null;
-  if (body.t === 'b') return { session, beat: true, screen: '' };
+  const origin = body.o === ORIGIN_APP ? ORIGIN_APP : ORIGIN_WEB;
+  if (body.t === 'b') return { session, beat: true, screen: '', origin };
   if (body.t !== 'v') return null;
   const screen = String(body.p ?? '');
-  return isScreen(screen) ? { session, beat: false, screen } : null;
+  return isScreen(screen) ? { session, beat: false, screen, origin } : null;
 }
 
 /** El país que da Cloudflare (dos letras); Tor, desconocido o raro → XX. Nunca se guarda la IP. */
