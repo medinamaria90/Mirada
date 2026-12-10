@@ -17,8 +17,10 @@ const never = () => 0.99; // sin limpieza
 const always = () => 0;
 
 test('aviso: solo sesiones al azar válidas y pantallas conocidas; nada de ids ni textos libres', () => {
-  assert.deepEqual(parsePing({ s: S1, t: 'v', p: 'stage' }), { session: S1, beat: false, screen: 'stage' });
-  assert.deepEqual(parsePing({ s: S1, t: 'b' }), { session: S1, beat: true, screen: '' });
+  assert.deepEqual(parsePing({ s: S1, t: 'v', p: 'stage' }), { session: S1, beat: false, screen: 'stage', origin: 'web' });
+  assert.deepEqual(parsePing({ s: S1, t: 'b' }), { session: S1, beat: true, screen: '', origin: 'web' });
+  assert.equal(parsePing({ s: S1, t: 'v', p: 'home', o: 'app' }).origin, 'app');
+  assert.equal(parsePing({ s: S1, t: 'b', o: '<script>' }).origin, 'web', 'origen raro → web');
   for (const bad of [null, 'x', {}, { s: 'corta', t: 'b' }, { s: S1, t: 'v', p: 'etapa-velazquez' }, { s: S1, t: 'v', p: 'toString' },
     { s: S1, t: 'x' }, { s: `${S1}<script>`, t: 'b' }, { s: S1.toUpperCase(), t: 'b' }]) assert.equal(parsePing(bad), null, JSON.stringify(bad));
 });
@@ -58,14 +60,15 @@ test('D1: una sesión nueva suma una visita y su país; cada pantalla suma la su
   assert.equal(await recordPing(db, { session: S1, beat: false, screen: 'home' }, 'ES', NOON, never), true);
   assert.equal(await recordPing(db, { session: S1, beat: false, screen: 'stage' }, 'ES', NOON + 1000, never), false);
   assert.equal(await recordPing(db, { session: S1, beat: true, screen: '' }, 'ES', NOON + 2000, never), false);
-  await recordPing(db, { session: S2, beat: false, screen: 'stage' }, 'FR', NOON + 3000, never);
+  await recordPing(db, { session: S2, beat: false, screen: 'stage', origin: 'app' }, 'FR', NOON + 3000, never);
   const s = await readStats(db, NOON + 4000);
+  assert.deepEqual(s.origins, [{ key: 'app', n: 1 }, { key: 'web', n: 1 }], 'web y app por separado');
   assert.equal(s.days.at(-1).n, 2);
   assert.deepEqual(s.screens, [{ key: 'stage', n: 2 }, { key: 'home', n: 1 }]);
   assert.deepEqual(s.countries, [{ key: 'ES', n: 1 }, { key: 'FR', n: 1 }]);
   assert.equal(s.online, 2);
   // Una fila por día y tipo, no una por aviso.
-  assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM counts').get().n, 5);
+  assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM counts').get().n, 7);
 });
 
 test('D1: «en línea ahora» olvida a quien lleva más de 2 minutos sin latido; la limpieza borra sesiones viejas', async () => {

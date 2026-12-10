@@ -497,12 +497,15 @@ configurarse):
     a los 6 s y sin esperar ni lanzar: con Cloudflare bloqueado en el fútbol, la app no se entera. No envía nada en
     `localhost`/`*.local`, con navegador automatizado (`navigator.webdriver`: e2e) ni con «no rastrear» o GPC. La API
     vive en otro origen (`API_BASE`, `app/js/api-base.js`): el service worker no la toca.
+  - App Android (10/12, María quiere que cuente): dentro de Capacitor la página va en `https://localhost`, que de por sí
+    no cuenta; con `isNative()` sí, y cada aviso lleva `o: 'app'` (en la web, `o: 'web'`; sin `o`, web). Web Analytics
+    no se carga en la app. CORS admite también `https://localhost`.
   - Worker: `/api/ping`: sesión nueva → +1 visita del día y +1 a su país (`request.cf.country`, nunca la IP ni el
-    agente); cada pantalla +1 a la suya; el latido solo renueva la sesión. Contadores agregados por día/tipo/clave con
+    agente); cada pantalla +1 a la suya; la sesión nueva suma también +1 a su origen (`origen`: `web` o `app`); el latido solo renueva la sesión. Contadores agregados por día/tipo/clave con
     upsert (tabla `counts`), no una fila por evento; `sessions(id, seen)` para «en línea» (vistas en los últimos
     2 min). Limpieza en 1 de cada 50 avisos: sesiones de más de 6 h y contadores de más de 400 días. CORS solo para
     `https://sfumato.dibulios.com` (`worker/lib/cors.js`).
-  - `POST /api/stats` → visitas por día (14 días, hora de España), pantallas y países de ese tramo, en línea ahora. Sin
+  - `POST /api/stats` → visitas por día (14 días, hora de España), origen web/app, pantallas y países de ese tramo, en línea ahora. Sin
     clave (decisión de María, 29/11): son agregados sin nada personal; el panel solo se ve en el modo superusuario.
   - Esquema en `worker/lib/schema.js` (tablas `counts` y `sessions`).
   - **Desplegar el Worker** (no se publica con el push): empaquetar `worker/index.js` en un solo módulo (esbuild, o
