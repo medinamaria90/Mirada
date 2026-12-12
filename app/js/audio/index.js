@@ -3,13 +3,13 @@
 // setVolume, getState (+ restore para que la app persista las preferencias).
 // Listas (activas por defecto): cada sitio (época o rama) tiene un tema principal y hasta dos
 // secundarios (playlists.js); al entrar y al acabar cada pieza, rotation.js decide la siguiente según
-// la hora y lo que ya ha sonado en la visita. onPiece avisa de cada cambio. setEra acepta cualquier lista.
+// la hora y lo que ya ha sonado allí en la sesión. onPiece avisa de cada cambio. setEra acepta cualquier lista.
 // Ninguna función pública lanza: si algo falla o no hay Web Audio, simplemente no hace nada.
 import { SCORES, ERAS } from './scores.js';
 import { SFX_NAMES, playSfx } from './sfx.js';
 import { createGraph, createMusicPlayer } from './player.js';
 import { piecesOf, pieceKey, getPiece, DEFAULT_VARIANT } from './variants.js';
-import { nextPiece, hasList, playlistOf } from './rotation.js';
+import { rotate, hasList, playlistOf } from './rotation.js';
 import { pieceInfo, allPieces } from './piece-info.js';
 import { PLAYLISTS } from './playlists.js';
 import { listOrder, followingList } from './list-names.js';
@@ -26,7 +26,7 @@ const DEFAULT_STATE = { unlocked: false, era: 'menu', musicEnabled: true, sfxEna
 const state = { ...DEFAULT_STATE, variants: {} };
 const chosen = {}; // lista -> clave de pieza elegida (por la lista o a mano)
 let pinned = null;           // lista escogida a mano en el modo secreto: suena en lugar de la de la pantalla
-let visit = { list: null, mainRuns: 0, altsPlayed: 0 }; // lo que ha sonado desde que se entró en el sitio
+const visits = {}; // lista -> lo que ha sonado allí en esta sesión (rotation.js, rotate)
 const listeners = new Set();
 
 let ctx = null;
@@ -76,12 +76,9 @@ function bindVisibility() {
  */
 function pickPiece(list, last = null) {
   if (!state.shuffle) return;
-  if (last === null || visit.list !== list) visit = { list, mainRuns: 0, altsPlayed: 0 };
-  const main = playlistOf(list)?.main;
-  if (last !== null) visit.mainRuns = last === main ? visit.mainRuns + 1 : 0;
-  const key = nextPiece(list, { last, mainRuns: visit.mainRuns, altsPlayed: visit.altsPlayed, date: new Date(), night: isGameNight() });
+  const { key, memo } = rotate(list, visits[list] ?? null, { last, date: new Date(), night: isGameNight() });
   if (!key) return;
-  if (key !== main) { visit.altsPlayed += 1; visit.mainRuns = 0; }
+  visits[list] = memo;
   chosen[list] = key;
   emitPiece(list, key);
 }
