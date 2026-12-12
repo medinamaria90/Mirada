@@ -238,8 +238,9 @@ export function nextStep(progress, index, today, opts = {}) {
   return lore ? { ...step, lore: loreKey(lore) } : step;
 }
 
-// Pasos que no son otra opción para seguir jugando.
-const NO_ALT = new Set(['path', 'done', 'retry', 'closure', 'origin', 'deepen']);
+// La otra opción solo es avanzar por el camino (una parada, lo pendiente atrás, la rama) u otro imprescindible: nunca
+// «Repasar» ni el reto semanal (decisión de María, 12/12).
+const ALT_KINDS = new Set(['stop', 'debt', 'branch', 'essential']);
 const PROFUNDIZAR = new Set(['deepen', 'deep', 'essential']);
 
 // La otra opción junto al paso recomendado (decisión de María, 12/12): siempre que haya más de una, se ofrecen las dos.
@@ -253,7 +254,7 @@ export function alternativeStep(progress, index, today, main, opts = {}) {
     const other = otherEssential(progress, index, main.artistId);
     alt = other ? { kind: 'essential', to: essentialRoute(progress, index, other), label: essentialStepLabel(index, other, progress), artistId: other.artistId } : null;
   }
-  if (!alt || NO_ALT.has(alt.kind) || alt.to === main.to || alt.label === main.label) return null;
+  if (!alt || !ALT_KINDS.has(alt.kind) || alt.to === main.to || alt.label === main.label) return null;
   return alt;
 }
 

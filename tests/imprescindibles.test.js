@@ -270,3 +270,13 @@ test('dos opciones: con «Profundiza en…» de recomendado, la otra es la parad
   assert.match(alt.label, /^Sigue: /);
   assert.equal(alternativeStep(p, real, TODAY, alt, opts), null, 'avanzar no trae otra opción');
 });
+
+test('dos opciones: la otra es siempre para avanzar, nunca «Repasar» ni el reto semanal', () => {
+  const p = emptyProgress();
+  for (const s of real.steps) (s.type === 'sala' ? p.salas : p.artists)[s.id] = done();
+  masterEssentials(p, eras);
+  const opts = { plan: { kind: 'map' } };
+  const advance = nextStep(p, real, TODAY, { ...opts, advance: true });
+  assert.ok(['weekly', 'review', 'rank', 'path'].includes(advance.kind), `con el camino dominado no hay a dónde avanzar: ${advance.kind}`);
+  assert.equal(alternativeStep(p, real, TODAY, { kind: 'deepen', to: 'a-fondo-x-2', label: 'Profundiza en X' }, opts), null);
+});
