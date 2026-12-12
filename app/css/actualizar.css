@@ -1,0 +1,11 @@
+/* Aviso de versión nueva en la app Android (app/js/native/app-update.js) */
+.upd-banner {
+  position: fixed; left: 50%; top: calc(.75rem + var(--safe-t)); z-index: 20; translate: -50% 0;
+  width: min(92vw, 420px); display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem;
+  padding: .75rem .75rem .75rem 1.1rem; border-radius: var(--radius); background: var(--surface); color: var(--ink);
+  box-shadow: var(--shadow-card); animation: upd-in var(--dur-pop) var(--ease);
+}
+.upd-text { flex: 1 1 12rem; margin: 0; font-weight: 600; }
+.upd-banner .btn { min-height: var(--hit); }
+@keyframes upd-in { from { opacity: 0; translate: -50% -8px; } }
+@media (prefers-reduced-motion: reduce) { .upd-banner { animation: none; } }
