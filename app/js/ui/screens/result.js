@@ -162,12 +162,13 @@ export function renderResult(ctx, el, opts) {
   const goalJustMet = opts.goalJustMet ?? Boolean(goal);
   // El siguiente paso (engine/next-step.js).
   const week = typeof ctx.dailyDay === 'function' ? isoWeek(ctx.dailyDay()).key : '';
-  const next = nextStep(p, index, ctx.today(), { plan, outcome, goalJustMet, prevKind: opts.prevKind, branchId: inBranch?.branch.id || opts.branchId || '', week, origin: opts.origin || '', prevStep: lastStep() });
+  const prevStep = lastStep(); // el de la sesión anterior: se lee antes de guardar el de ahora
+  const next = nextStep(p, index, ctx.today(), { plan, outcome, goalJustMet, prevKind: opts.prevKind, branchId: inBranch?.branch.id || opts.branchId || '', week, origin: opts.origin || '', prevStep });
   rememberStep(next.kind);
   // «Profundiza en…» a la vista: cuenta para la rotación; «Ahora no» o jugar otra cosa la saltan (engine/deepen.js).
   if (next.kind === 'deepen') ctx.store.update((s) => ({ ...s, progress: noteOffer(s.progress, index, next.offer) }));
   // Siempre que haya otra opción (avanzar en vez de profundizar, otro imprescindible), se ofrecen las dos.
-  const alt = alternativeStep(p, index, ctx.today(), next, { plan, outcome, prevKind: opts.prevKind, branchId: inBranch?.branch.id || opts.branchId || '', week, prevStep: lastStep() });
+  const alt = alternativeStep(p, index, ctx.today(), next, { plan, outcome, prevKind: opts.prevKind, branchId: inBranch?.branch.id || opts.branchId || '', week, prevStep });
   const blocked = next.kind === 'retry';
   const gated = Boolean(blocked && nextOf && !isStepUnlocked(p, index, nextOf));
   const toPath = next.kind === 'path' || next.kind === 'done';
@@ -254,6 +255,7 @@ export function renderResult(ctx, el, opts) {
       return actions.done();
     },
     alt: (b) => {
+      rememberStep(alt.kind);
       if (next.kind === 'deepen') ctx.store.update((s) => ({ ...s, progress: skipOffer(s.progress, ctx.today()) }));
       return actions.go(b);
     },
