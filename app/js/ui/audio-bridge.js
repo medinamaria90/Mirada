@@ -214,6 +214,15 @@ function resumeFromBackground() {
 
 export const isPausedInBackground = () => pausedInBackground;
 
+// Suspende o reanuda el AudioContext de la app (si existe), sin romper nada si falla.
+function setContextAwake(awake) {
+  const c = getContext();
+  if (!c) return;
+  const op = awake ? c.resume : c.suspend;
+  if (typeof op !== 'function') return;
+  Promise.resolve(op.call(c)).catch((err) => console.info('Audio sin cambiar de estado:', err?.message));
+}
+
 // `listen(plugin, evento, fn)`: escucha de eventos nativos (cambiable en las pruebas).
 export function bindBackgroundPause(doc = globalThis.document, win = globalThis.window, graceMs = BLUR_GRACE_MS, listen = listenNative) {
   if (!doc || !win || typeof doc.addEventListener !== 'function') return;
@@ -232,6 +241,15 @@ export function bindBackgroundPause(doc = globalThis.document, win = globalThis.
   });
   win.addEventListener('focus', resumeFromBackground);
   win.addEventListener('pageshow', resumeFromBackground);
-  listen('App', 'pause', () => { nativePaused = true; pauseInBackground(); });
-  listen('App', 'resume', () => { nativePaused = false; resumeFromBackground(); });
+  // Además del motor, se duerme el propio contexto: aunque algo pidiera sonido con la app detrás, no saldría nada.
+  listen('App', 'pause', () => {
+    nativePaused = true;
+    pauseInBackground();
+    setContextAwake(false);
+  });
+  listen('App', 'resume', () => {
+    nativePaused = false;
+    setContextAwake(true);
+    resumeFromBackground();
+  });
 }

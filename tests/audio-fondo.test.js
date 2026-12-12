@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { audio, bindBackgroundPause, isPausedInBackground, startWithoutGesture } from '../app/js/ui/audio-bridge.js';
-import { forgetContext } from '../app/js/audio/context.js';
+import { forgetContext, getContext, contextState } from '../app/js/audio/context.js';
 
 const GRACE = 20; // ms de gracia al perder el foco (en la app, 800)
 
@@ -161,6 +161,27 @@ test('el arranque sin gesto no hace sonar nada si ya se ha salido de la app', as
     assert.equal(resumed, false, 'el contexto no se reanuda en segundo plano');
     assert.deepEqual(calls, []);
     native.fire('resume');
+  } finally {
+    delete globalThis.AudioContext;
+    forgetContext();
+  }
+});
+
+test('en la app Android, «pause» duerme el contexto de audio y «resume» lo despierta', async () => {
+  globalThis.AudioContext = class {
+    constructor() { this.state = 'running'; }
+    suspend() { this.state = 'suspended'; return Promise.resolve(); }
+    resume() { this.state = 'running'; return Promise.resolve(); }
+  };
+  forgetContext();
+  try {
+    const native = fakeNative();
+    bindBackgroundPause(fakeTarget(), fakeTarget(), GRACE, native.listen);
+    getContext();
+    native.fire('pause');
+    assert.equal(contextState(), 'suspended', 'detrás: el contexto no puede sonar');
+    native.fire('resume');
+    assert.equal(contextState(), 'running');
   } finally {
     delete globalThis.AudioContext;
     forgetContext();
