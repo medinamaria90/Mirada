@@ -139,6 +139,12 @@ html.reduce-motion .res-title, html.reduce-motion .res-chip, html.reduce-motion 
 /* Aviso de los niveles de un pintor (screens/result-levels.js): tarjetita discreta bajo los logros, texto con ✕ y «Ver
    niveles» como enlace. Con ella el cuadro de arriba cede su alto para que todo siga cabiendo sin desplazarse. */
 .res.has-note { --res-art-h: clamp(96px, calc(var(--screen-h) - 35rem), 380px); }
+/* Dos opciones (profundizar o avanzar, screens/result.js): la segunda, a lo ancho junto al principal; el cuadro cede su alto. */
+.res.has-alt { --res-art-h: clamp(104px, calc(var(--screen-h) - 33rem), 380px); }
+.res.has-alt.has-note { --res-art-h: clamp(88px, calc(var(--screen-h) - 38.6rem), 380px); }
+.res-foot > .res-alt { order: 1; }
+.res.has-alt .res-foot > [data-primary] { order: 2; } /* el recomendado, abajo del todo, a mano del pulgar */
+.res-alt .res-next-art { box-shadow: 0 0 0 2px var(--line); }
 .res-note {
   flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: .25rem; width: 100%;
   margin-top: .7rem; padding: .6rem .35rem .3rem .9rem; border-radius: var(--radius-sm); background: var(--surface-2); text-align: start;

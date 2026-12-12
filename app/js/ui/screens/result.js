@@ -9,7 +9,7 @@ import { icons } from '../icons.js';
 import { levelLabel, fichaLabel, fichaRoute } from '../../engine/result-labels.js';
 import { mediumSrc, tinySrc, coverOf } from '../art.js';
 import { MASTERY, UNLOCK_MIN, isStepUnlocked, gateSteps } from '../../engine/progress.js';
-import { nextStep } from '../../engine/next-step.js';
+import { nextStep, alternativeStep } from '../../engine/next-step.js';
 import { RANKS } from '../../engine/ranks.js';
 import { isoWeek } from '../../engine/dates.js';
 import { tierOf, isMasterTier, avatarCrop, avatarWork, seenOf } from '../../engine/painters.js';
@@ -109,11 +109,19 @@ function mainButtonHtml(ctx, step, primaryText) {
   if (step.kind === 'path' || step.kind === 'done') {
     return `<button class="btn btn-primary btn-wide" data-action="done" data-primary>${esc(step.kind === 'path' ? primaryText || step.label : step.label)}</button>`;
   }
-  const work = ['stop', 'debt', 'practice', 'deep', 'recall', 'deepen', 'essential'].includes(step.kind) && step.artistId ? coverOf(ctx.index, step.artistId) : null;
-  const lead = work ? `<span class="res-next-art" aria-hidden="true"><img src="${esc(tinySrc(work))}" alt="" decoding="async"></span>`
-    : STEP_ICON[step.kind] ? icons[STEP_ICON[step.kind]](20) : '';
-  return `<button class="btn btn-primary btn-wide" data-action="go" data-to="${esc(step.to)}" data-primary>${lead}<span>${esc(step.label)}</span></button>`;
+  return `<button class="btn btn-primary btn-wide" data-action="go" data-to="${esc(step.to)}" data-primary>${stepLead(ctx, step)}<span>${esc(step.label)}</span></button>`;
 }
+
+// Miniatura del pintor o icono del paso, delante de su texto.
+function stepLead(ctx, step) {
+  const work = ['stop', 'debt', 'practice', 'deep', 'recall', 'deepen', 'essential', 'branch'].includes(step.kind) && step.artistId ? coverOf(ctx.index, step.artistId) : null;
+  return work ? `<span class="res-next-art" aria-hidden="true"><img src="${esc(tinySrc(work))}" alt="" decoding="async"></span>`
+    : STEP_ICON[step.kind] ? icons[STEP_ICON[step.kind]](20) : '';
+}
+
+// La otra opción (engine/next-step.js alternativeStep): a lo ancho, junto al principal, con el estilo secundario. Si el
+// principal es «Profundiza en…», elegirla cuenta como «Ahora no» para la rotación.
+const altButtonHtml = (ctx, alt) => `<button class="btn btn-secondary btn-wide res-alt" data-action="alt" data-to="${esc(alt.to)}">${stepLead(ctx, alt)}<span>${esc(alt.label)}</span></button>`;
 
 // opts: { plan, outcome, title, accent, firstTry, primary?, onDone?, before?, branchId?, prevKind?,
 // goalJustMet? } (prevKind: tipo de la sesión anterior; goalJustMet: esta sesión cumple la meta del día).
@@ -158,6 +166,8 @@ export function renderResult(ctx, el, opts) {
   rememberStep(next.kind);
   // «Profundiza en…» a la vista: cuenta para la rotación; «Ahora no» o jugar otra cosa la saltan (engine/deepen.js).
   if (next.kind === 'deepen') ctx.store.update((s) => ({ ...s, progress: noteOffer(s.progress, index, next.offer) }));
+  // Siempre que haya otra opción (avanzar en vez de profundizar, otro imprescindible), se ofrecen las dos.
+  const alt = alternativeStep(p, index, ctx.today(), next, { plan, outcome, prevKind: opts.prevKind, branchId: inBranch?.branch.id || opts.branchId || '', week, prevStep: lastStep() });
   const blocked = next.kind === 'retry';
   const gated = Boolean(blocked && nextOf && !isStepUnlocked(p, index, nextOf));
   const toPath = next.kind === 'path' || next.kind === 'done';
@@ -167,12 +177,13 @@ export function renderResult(ctx, el, opts) {
   // Ronda elegida desde un pintor: repetirla queda como secundario discreto, «Repetir <pintor>».
   const replay = opts.contextArtist && plan.kind === 'stage' && plan.artistId === opts.contextArtist && index.artist(plan.artistId)
     ? { to: isDeep ? deepRoute(plan.artistId, plan.level) : stageRoute(plan.artistId, inBranch?.branch.id), name: index.artist(plan.artistId).short || index.artist(plan.artistId).name } : null;
-  const practice = blocked ? null : practiceAction(ctx, plan, { retry, prevKind: opts.prevKind, main: next.to, mainLabel: next.label, weak: outcome.accuracy < MASTERY, replay });
+  const practiceAny = blocked ? null : practiceAction(ctx, plan, { retry, prevKind: opts.prevKind, main: next.to, mainLabel: next.label, weak: outcome.accuracy < MASTERY, replay });
+  const practice = practiceAny && practiceAny.to !== alt?.to ? practiceAny : null;
   // La guía propone el Cuadro del día una sola vez al día.
   if (practice?.to === CUADRO_ROUTE) ctx.store.update((s) => ({ ...s, progress: markNudged(s.progress, ctx.dailyDay()) }));
   const backLabel = opts.branchId && plan.kind === 'stage' && !isDeep ? 'Volver a la rama' : 'Volver al camino';
   const secondary = [
-    toPath ? null : next.kind === 'deepen' ? { action: 'not-now', label: 'Ahora no' } : { action: 'done', label: backLabel },
+    toPath ? null : next.kind === 'deepen' ? { action: 'not-now', label: alt ? backLabel : 'Ahora no' } : { action: 'done', label: backLabel },
     practice ? { action: 'go', to: practice.to, label: practice.label, icon: practice.icon } : null,
     isDaily && !blocked ? { action: 'share', label: 'Copiar resultado', icon: 'copy' } : null,
   ].filter(Boolean);
@@ -195,7 +206,7 @@ export function renderResult(ctx, el, opts) {
   const art = work ? heroArt(work) : '';
   const reduce = prefersReducedMotion();
   const fresh = newWorksCount(opts.before, p);
-  el.innerHTML = `<div class="res${heroMedal || deepDone ? ' has-medal' : ''}${art ? '' : ' no-art'}${levelsNote ? ' has-note' : ''}" style="${accentStyle(opts.accent)}">
+  el.innerHTML = `<div class="res${heroMedal || deepDone ? ' has-medal' : ''}${art ? '' : ' no-art'}${levelsNote ? ' has-note' : ''}${alt ? ' has-alt' : ''}" style="${accentStyle(opts.accent)}">
     <main class="res-mid" id="main">
       <div class="res-art">${art}</div>
       <div class="res-head">
@@ -216,6 +227,7 @@ export function renderResult(ctx, el, opts) {
       <p class="copy-status" role="status"></p>
       <textarea class="copy-fallback" readonly hidden aria-label="Texto para compartir" rows="3"></textarea>
       ${mainButtonHtml(ctx, next, opts.primary)}
+      ${alt ? altButtonHtml(ctx, alt) : ''}
       ${secondary.length ? `<div class="res-row${secondary.length === 1 ? ' is-one' : secondary.length === 3 ? ' has-icon' : ''}">${secondary.map(secondaryBtn).join('')}</div>` : ''}
     </footer>
   </div>`;
@@ -240,6 +252,10 @@ export function renderResult(ctx, el, opts) {
     'not-now': () => {
       ctx.store.update((s) => ({ ...s, progress: skipOffer(s.progress, ctx.today()) }));
       return actions.done();
+    },
+    alt: (b) => {
+      if (next.kind === 'deepen') ctx.store.update((s) => ({ ...s, progress: skipOffer(s.progress, ctx.today()) }));
+      return actions.go(b);
     },
     done: () => {
       ctx.audio.sfx('tap');

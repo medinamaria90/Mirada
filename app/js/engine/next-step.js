@@ -152,7 +152,7 @@ export function artistStep(progress, index, artistId, today = '') {
   return { kind: 'practice', to: stageRoute(artistId), label: `Nivel 1 de ${shortName(a)}`, artistId };
 }
 
-function pathStep(progress, index, today, { plan = {}, outcome = null, goalJustMet = false, prevKind = null, prevStep = null, branchId = '', week = '', origin = '' } = {}) {
+function pathStep(progress, index, today, { plan = {}, outcome = null, goalJustMet = false, prevKind = null, prevStep = null, branchId = '', week = '', origin = '', advance = false } = {}) {
   const kind = plan.kind;
   let reviewCount = null;
   const count = () => (reviewCount ??= reviewSession(progress, index, today).works.length);
@@ -179,7 +179,7 @@ function pathStep(progress, index, today, { plan = {}, outcome = null, goalJustM
   const many = startedArtists(progress, index).length >= STARTED_FOR_REVIEW || reviewFallados(progress, index).length >= FALLADOS_FOR_REVIEW;
   if (many && canReview(count, plan, prevKind)) return review();
   // 5. Lo que sigue en el nivel o en la rama.
-  const deepDone = outcome?.events?.find((e) => e.type === 'deep-mastered');
+  const deepDone = advance ? null : outcome?.events?.find((e) => e.type === 'deep-mastered');
   if (deepDone) {
     const next = index.deepLevels(deepDone.artistId).find((l) => l.id > deepDone.level);
     if (next && deepStatus(progress, index, deepDone.artistId, next.id) !== 'locked') {
@@ -200,7 +200,7 @@ function pathStep(progress, index, today, { plan = {}, outcome = null, goalJustM
   const debt = prevStep === 'debt' ? null : backDebt(progress, index, open);
   if (debt) return debt;
   // 5 quater. Profundizar, intercalado.
-  const offer = currentOffer(progress, index, today);
+  const offer = advance ? null : currentOffer(progress, index, today);
   if (offer && index.artist(offer.artistId)) return deepenStep(index, offer);
   // 6. Parada abierta y sin jugar.
   if (open) {
@@ -228,11 +228,41 @@ const NO_LORE = new Set(['closure', 'origin']);
 // El paso recomendado. Si lleva a un pintor o a una época con una parada didáctica sin ver antes (la presentación de una
 // época o el cartel de un tramo, engine/lore.js), lo dice en `lore` («tramo:Los tres genios»): la interfaz la enseña antes
 // del destino (ui/screens/flows.js withLore), así que el itinerario nunca se salta un cartel ni una época.
+// Con `advance`, el paso para avanzar sin profundizar: sin el siguiente nivel recién abierto (regla 5), sin «Profundiza en…»
+// (5 quater) ni el respiro entre dos pintores nuevos (engine/pacing.js).
 export function nextStep(progress, index, today, opts = {}) {
-  const step = paced(progress, index, today, alternate(progress, index, pathStep(progress, index, today, opts)), opts);
+  const base = alternate(progress, index, pathStep(progress, index, today, opts));
+  const step = opts.advance ? base : paced(progress, index, today, base, opts);
   const target = NO_LORE.has(step.kind) ? null : stepTarget(step);
   const lore = target && pendingLore(progress, index, target);
   return lore ? { ...step, lore: loreKey(lore) } : step;
+}
+
+// Pasos que no son otra opción para seguir jugando.
+const NO_ALT = new Set(['path', 'done', 'retry', 'closure', 'origin', 'deepen']);
+const PROFUNDIZAR = new Set(['deepen', 'deep', 'essential']);
+
+// La otra opción junto al paso recomendado (decisión de María, 12/12): siempre que haya más de una, se ofrecen las dos.
+// Tras «Profundiza en…» o el siguiente nivel de un pintor, la de avanzar por el camino («Sigue: <pintor>»); con la puerta de
+// época cerrada por varios imprescindibles, otro de ellos (de otro pintor). null si no hay otra (p. ej. un solo
+// imprescindible pendiente para cruzar de época).
+export function alternativeStep(progress, index, today, main, opts = {}) {
+  if (!PROFUNDIZAR.has(main?.kind)) return null;
+  let alt = nextStep(progress, index, today, { ...opts, advance: true });
+  if (alt.kind === 'essential' && alt.artistId === main.artistId) {
+    const other = otherEssential(progress, index, main.artistId);
+    alt = other ? { kind: 'essential', to: essentialRoute(progress, index, other), label: essentialStepLabel(index, other, progress), artistId: other.artistId } : null;
+  }
+  if (!alt || NO_ALT.has(alt.kind) || alt.to === main.to || alt.label === main.label) return null;
+  return alt;
+}
+
+// Otro imprescindible de la puerta cerrada, de un pintor distinto de `artistId`, o null.
+function otherEssential(progress, index, artistId) {
+  const step = gateSteps(progress, index.steps).find((s) => stepStatus(progress, index, s) === 'locked');
+  const gate = step && gateBefore(progress, index, step);
+  if (!gate || !stepPassed(progress, gate)) return null;
+  return gateEssentials(progress, index, step, gate).find((e) => e.artistId !== artistId && index.artist(e.artistId)) || null;
 }
 
 // Lo que recomienda el mapa (el mismo criterio que el resultado, sin una ronda recién jugada): la parada abierta, «Repasar»
