@@ -29,6 +29,7 @@ import { noteOffer, skipOffer } from '../../engine/deepen.js';
 import { levelsTourDue, markLevelsTourDone } from '../../engine/levels-tour.js';
 import { levelsNoteHtml, levelsNoteActions } from './result-levels.js';
 import { shareBase } from '../../native/bridge.js';
+import { resultSound } from '../result-sound.js';
 
 export { extraRounds } from './result-actions.js';
 
@@ -314,13 +315,8 @@ function countUp(node) {
   requestAnimationFrame(step);
 }
 
-// Sonidos del cierre, al ritmo de las animaciones: la medalla suena cuando se estampa.
+// Un solo sonido en el cierre (ui/result-sound.js); la medalla, cuando se estampa.
 function playSequence(ctx, events, heroMedal) {
-  const queue = [['complete', 0]];
-  let t = 0;
-  if (heroMedal || events.some((e) => e.type === 'medal')) queue.push(['medal', (t = 700)]);
-  if (events.some((e) => e.type === 'rank')) queue.push(['levelup', (t += 650)]);
-  if (events.some((e) => e.type === 'goal')) queue.push(['streak', (t += 600)]);
-  if (events.some((e) => e.type === 'unlock' || e.type === 'review-unlock')) queue.push(['unlock', (t += 550)]);
-  queue.forEach(([name, at]) => setTimeout(() => ctx.audio.sfx(name), at));
+  const { name, at } = resultSound(events, heroMedal);
+  setTimeout(() => ctx.audio.sfx(name), at);
 }

@@ -113,8 +113,9 @@ export async function renderEraEnd(ctx, el, key) {
   </div>`;
 
   playEra(movement?.era || 'menu');
-  ctx.audio.sfx('complete');
+  // Un solo sonido: la medalla cuando se estampa o, si no hay, el final.
   if (medal) setTimeout(() => ctx.audio.sfx('medal'), MEDAL_AT_MS);
+  else ctx.audio.sfx('complete');
   focusHeading(el);
   announce(`${title}. ${tally.seen} cuadros vistos, ${tally.hits} acertados.${bridge ? ` ${bridge.text}` : ''}`);
 
