@@ -1,16 +1,17 @@
 // Qué pieza suena en cada sitio (función pura, sin Web Audio). Cada lista (época o rama) tiene un
 // tema principal y como mucho dos secundarios (playlists.js):
 //  - al entrar suena el principal; de noche, el secundario del día;
-//  - al acabar el principal dos veces seguidas (un rato largo en el mismo sitio), entra un secundario;
-//    de noche basta una vez; tras un secundario vuelve el principal;
+//  - al acabar el principal entra un secundario y tras él vuelve el principal (principal, secundario,
+//    principal, el otro secundario…), para que un rato en el mismo sitio no sea siempre el mismo tema;
 //  - el secundario «del día» cambia cada día (variación suave) y, si suenan varios en la misma visita,
 //    se van alternando.
 // El modo secreto recorre todas las piezas de la lista, estén o no en ella (piece-info.js, allPieces).
 import { pieceKey, getPiece } from './variants.js';
 import { PLAYLISTS, MAX_ALT } from './playlists.js';
 
-/** Veces seguidas que acaba el principal antes de dar paso a un secundario (de día). */
-export const MAIN_RUNS_BEFORE_ALT = 2;
+/** Veces seguidas que acaba el principal antes de dar paso a un secundario (de día). María (12/12): con 2,
+ * en el Renacimiento sonaba «todo el rato» la misma; ahora se alternan. */
+export const MAIN_RUNS_BEFORE_ALT = 1;
 /** Noche a efectos de música por hora local (si quien llama no da `night`; la app da la del reloj del juego). */
 export const NIGHT_FROM_HOUR = 21;
 export const NIGHT_TO_HOUR = 7;
@@ -59,4 +60,23 @@ export function nextPiece(list, { last = null, mainRuns = 0, altsPlayed = 0, dat
   if (last === null) return night ? alt : pl.main;
   if (last !== pl.main) return pl.main;
   return mainRuns >= (night ? 1 : MAIN_RUNS_BEFORE_ALT) ? alt : pl.main;
+}
+
+/**
+ * Siguiente pieza de un sitio y lo que hay que recordar de él (sesión): al volver a un sitio la rotación
+ * sigue donde se quedó, en vez de empezar otra vez por el principal.
+ * @param memo  lo recordado de la lista ({ last, mainRuns, altsPlayed }) o null la primera vez
+ * @param o.last pieza que acaba de terminar; null al entrar (cuenta entonces la última que sonó allí)
+ * @returns { key, memo } (key null si la lista no tiene)
+ */
+export function rotate(list, memo, { last = null, date, night } = {}) {
+  const pl = playlistOf(list);
+  if (!pl) return { key: null, memo };
+  const prev = last ?? memo?.last ?? null;
+  const mainRuns = prev === pl.main ? (memo?.mainRuns ?? 0) : 0;
+  const altsPlayed = memo?.altsPlayed ?? 0;
+  const key = nextPiece(list, { last: prev, mainRuns, altsPlayed, date, night });
+  return key === pl.main
+    ? { key, memo: { last: key, mainRuns: mainRuns + 1, altsPlayed } }
+    : { key, memo: { last: key, mainRuns: 0, altsPlayed: altsPlayed + 1 } };
 }

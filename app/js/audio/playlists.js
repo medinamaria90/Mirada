@@ -2,7 +2,7 @@
 // según lo que vaya diciendo María, sin tocar el motor.
 //
 //   main  tema principal: suena casi siempre
-//   alt   como mucho dos secundarios: salen de noche, tras un rato largo en el mismo sitio y, cada día,
+//   alt   como mucho dos secundarios: se alternan con el principal (de noche abren) y, cada día, empieza
 //         uno distinto (ver rotation.js)
 //
 // Los ids son los de la lista de su época (`base` = la original, o el id de la variante/clásico);

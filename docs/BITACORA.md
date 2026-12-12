@@ -792,3 +792,6 @@ general en `tests/itinerario.test.js`.
   de no subir el paquete (`tests/hd-respaldo.test.js`).
 - Alarma del calendario: desde el 22/12. Textos revisados por un evaluador independiente nuevo en cada ronda: aprobados en la cuarta
   (`docs/eval/cuadro-dia-tanda-2.md`).
+- Música (12/12, María: «en el Renacimiento suena todo el rato la misma»): los secundarios se alternan con el principal
+  (principal, secundario, principal, el otro…) en vez de esperar a dos vueltas del principal, y al volver a un sitio la
+  rotación sigue donde se quedó (`rotate` en `app/js/audio/rotation.js`).

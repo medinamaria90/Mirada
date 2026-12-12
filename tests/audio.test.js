@@ -12,7 +12,7 @@ import { INSTRUMENTS, WET, KS } from '../app/js/audio/instruments.js';
 import { STYLES } from '../app/js/audio/styles.js';
 import { variantsOf, piecesOf, pieceKey, splitKey, getPiece, allPieceKeys, BRANCHES, DEFAULT_VARIANT } from '../app/js/audio/variants.js';
 import { audio, getState, restore } from '../app/js/audio/index.js';
-import { playlistOf, nextPiece, hasList, isNight, dayIndex, MAIN_RUNS_BEFORE_ALT, NIGHT_FROM_HOUR, NIGHT_TO_HOUR } from '../app/js/audio/rotation.js';
+import { playlistOf, nextPiece, rotate, hasList, isNight, dayIndex, MAIN_RUNS_BEFORE_ALT, NIGHT_FROM_HOUR, NIGHT_TO_HOUR } from '../app/js/audio/rotation.js';
 import { MAX_ALT, PLAYLISTS } from '../app/js/audio/playlists.js';
 
 const CONTRACT_ERAS = ['menu', 'gothic', 'renaissance', 'northern', 'baroque', 'rococo', 'neoclassic', 'romantic',
@@ -365,14 +365,14 @@ test('listas: cada sitio tiene un principal y como mucho dos secundarios que exi
   assert.equal(nextPiece('nada'), null);
 });
 
-test('listas: de día, al entrar suena el principal y tras dos vueltas entra un secundario', () => {
+test('listas: de día, al entrar suena el principal y tras una vuelta entra un secundario', () => {
+  assert.equal(MAIN_RUNS_BEFORE_ALT, 1, 'el principal no se repite seguido (María, 12/12)');
   for (const list of [...CONTRACT_ERAS, ...BRANCHES]) {
     const { main, alt } = playlistOf(list);
     assert.equal(nextPiece(list, { date: NOON }), main, `${list}: al entrar`);
-    assert.equal(nextPiece(list, { last: main, mainRuns: 1, date: NOON }), main, `${list}: una vuelta`);
     const after2 = nextPiece(list, { last: main, mainRuns: MAIN_RUNS_BEFORE_ALT, date: NOON });
     if (alt.length) {
-      assert.ok(alt.includes(after2), `${list}: tras dos vueltas, secundario`);
+      assert.ok(alt.includes(after2), `${list}: tras una vuelta, secundario`);
       assert.equal(nextPiece(list, { last: after2, date: NOON }), main, `${list}: y vuelve el principal`);
     } else assert.equal(after2, main);
   }
@@ -398,6 +398,23 @@ test('listas: la noche de la música la da el reloj del juego (como el mapa), no
   assert.equal(nextPiece('renaissance', { date: NIGHT, night: false }), main, 'de día en el juego, de noche real, no suena el principal');
   const index = readFileSync(new URL('../app/js/audio/index.js', import.meta.url), 'utf8');
   assert.ok(/night: isGameNight\(\)/.test(index), 'la música no usa el reloj del juego');
+});
+
+test('listas: un rato en el Renacimiento alterna los tres temas y al volver sigue la rotación', () => {
+  const { main, alt } = playlistOf('renaissance');
+  let memo = null;
+  const heard = [];
+  for (let i = 0; i < 4; i++) {
+    const r = rotate('renaissance', memo, { last: heard.at(-1) ?? null, date: NOON, night: false });
+    memo = r.memo;
+    heard.push(r.key);
+  }
+  assert.deepEqual(heard, [main, alt[dayIndex(NOON) % 2], main, alt[(dayIndex(NOON) + 1) % 2]], 'principal, secundario, principal, el otro');
+  // se va a la portada a mitad del principal y vuelve: no empieza otra vez por el principal
+  const back = rotate('renaissance', { last: main, mainRuns: 1, altsPlayed: 0 }, { date: NOON, night: false });
+  assert.ok(alt.includes(back.key), 'al volver, sigue la rotación');
+  assert.equal(rotate('renaissance', null, { date: NOON, night: false }).key, main, 'la primera vez de la sesión, el principal');
+  assert.equal(rotate('nada', null, {}).key, null);
 });
 
 test('listas: el secundario cambia cada día', () => {
