@@ -9,7 +9,7 @@ import { essentialsOf, missingEssentials, allMissingEssentials, essentialStepLab
 import {
   DEEPEN_EVERY, ROTATION, COOL_DAYS, COOL_FLOOR, currentOffer, pickOffer, noteOffer, skipOffer, settleOffer, offerWeight, deepenCandidates, deepenState,
 } from '../app/js/engine/deepen.js';
-import { nextStep } from '../app/js/engine/next-step.js';
+import { nextStep, alternativeStep } from '../app/js/engine/next-step.js';
 import { doorLock, eraLore } from '../app/js/ui/screens/path-lore.js';
 import { addDays } from '../app/js/engine/dates.js';
 import { realIndex } from './helpers-real.js';
@@ -238,4 +238,35 @@ test('«Profundiza» nunca propone al pintor de la última ronda si hay otro (tr
   assert.ok(cand.some((c) => c.artistId !== id), 'hay otros pintores con niveles abiertos');
   const after = { ...p, recent: [...(p.recent || []), [`artist:${id}`]] };
   for (let i = 0; i < 200; i += 1) assert.notEqual(pickOffer(after, real, TODAY, { ...deepenState(after), count: i }).artistId, id);
+});
+
+// Dos opciones (decisión de María, 12/12): siempre que haya más de una, profundizar y avanzar.
+test('dos opciones: con varios imprescindibles pendientes para cruzar, se ofrece otro; con uno solo, ninguna otra', () => {
+  const upTo = eras.slice(0, eras.indexOf('barroco') + 1);
+  const p = masterEssentials(masterEras(emptyProgress(), upTo), upTo.filter((id) => id !== 'barroco'));
+  const list = essentialsOf(real, 'barroco');
+  assert.ok(new Set(list.map((e) => e.artistId)).size >= 2, 'el Barroco tiene imprescindibles de varios pintores');
+  const opts = { plan: { kind: 'map' } };
+  const main = nextStep(p, real, TODAY, opts);
+  const alt = alternativeStep(p, real, TODAY, main, opts);
+  assert.equal(alt.kind, 'essential');
+  assert.notEqual(alt.artistId, main.artistId);
+  assert.ok(alt.label.startsWith('Sigue: '));
+  // Con solo uno pendiente no hay otra opción: hay que profundizar para pasar de época.
+  for (const e of list.filter((x) => x.artistId !== main.artistId)) p.deep[`${e.artistId}:${e.level}`] = done();
+  const only = nextStep(p, real, TODAY, opts);
+  assert.equal(only.kind, 'essential');
+  assert.equal(alternativeStep(p, real, TODAY, only, opts), null);
+});
+
+test('dos opciones: con «Profundiza en…» de recomendado, la otra es la parada siguiente del camino; sin profundizar, ninguna', () => {
+  const p = emptyProgress();
+  for (const a of real.path.slice(0, 4)) p.artists[a.id] = done();
+  const opts = { plan: { kind: 'map' } };
+  const main = nextStep(p, real, TODAY, opts);
+  assert.equal(main.kind, 'deepen', main.label);
+  const alt = alternativeStep(p, real, TODAY, main, opts);
+  assert.equal(alt.kind, 'stop');
+  assert.match(alt.label, /^Sigue: /);
+  assert.equal(alternativeStep(p, real, TODAY, alt, opts), null, 'avanzar no trae otra opción');
 });

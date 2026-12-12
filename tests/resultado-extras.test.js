@@ -93,13 +93,15 @@ test('resultado: tras dominar a un pintor, un solo botón principal (el siguient
   assert.match(actions, /data-action="done"[^>]*><span>Volver al camino<\/span>/, '«Volver al camino» como secundario');
 });
 
-test('resultado: «Profundiza en…» como principal cuando toca, con «Ahora no» como secundario', () => {
+test('resultado: «Profundiza en…» como principal y, al lado, la opción de avanzar («Sigue: <pintor>»); volver al camino la salta', () => {
   const p = withReview();
   p.deepen.at = 0;
   const outcome = { xp: 60, score: 8, total: 8, accuracy: 1, mastered: true, events: [] };
   const actions = resultActions(p, { kind: 'stage', artistId: 'veronese', seed: 3 }, outcome);
   assert.match(actions.match(/<button[^>]*data-primary[^]*?<\/button>/)[0], /Profundiza en [^<]+: nivel \d/);
-  assert.match(actions, /data-action="not-now"[^>]*><span>Ahora no<\/span>/);
+  assert.match(actions, /class="[^"]*res-alt"[^>]*data-action="alt" data-to="etapa-[^"]+">[^]*?<span>Sigue: [^<]+<\/span>/);
+  assert.equal((actions.match(/data-primary/g) || []).length, 1, 'el recomendado sigue siendo uno');
+  assert.match(actions, /data-action="not-now"[^>]*><span>Volver al camino<\/span>/);
 });
 
 test('resultado: una sola acción para practicar, por prioridad (repetir y, si no, otra ronda), nunca la del principal', () => {
