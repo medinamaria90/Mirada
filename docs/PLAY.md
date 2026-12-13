@@ -23,6 +23,11 @@ dentro del paquete (no es una web envuelta ni una TWA), así que Play cuenta el 
   de Testers Community, plan Starter) y versión 21 (1.0.21) con sus notas. **Enviada a revisión de Google el
   02/12/2026** (suele tardar hasta 7 días). Alta en Testers Community hecha el mismo día (crédito gastado). Enlace para apuntarse:
   https://play.google.com/apps/testing/com.dibulios.sfumato
+- **12/12/2026**: versión 38 (1.0.38) publicada en la prueba cerrada: estadísticas de la app separadas de la web, aviso
+  de versión nueva con botón «Actualizar» (Google Play In-App Updates, `AppUpdatePlugin.java`; sale a partir de la
+  siguiente versión), músicas sin solaparse, temas de época alternos y dos opciones en el resultado. Para subir un AAB
+  desde Chrome se sirvió un momento en `app/play/` de la web y se quitó después (con él, `app/` pasa de 80 MB y falla la
+  APK de prueba).
 - **Falta**: que Google apruebe la versión; luego, 12 testers apuntados 14 días seguidos y pedir acceso a producción
   (paso 7).
 
