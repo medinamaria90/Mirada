@@ -32,6 +32,9 @@ dentro del paquete (no es una web envuelta ni una TWA), así que Play cuenta el 
   «atrás» en la portada pide un segundo toque, enlace «Valorar Sfumato en Google Play» en Ajustes y el arreglo de la
   música en segundo plano (no entró en la 1.0.38). Antes de construir un AAB, comprobar que no queda nada fusionado
   después.
+- **14/12/2026**: ficha nueva guardada (sin enviar aún): capturas rotuladas (`docs/play/graficos/rotuladas/`, con
+  `node tools/play_rotulos.mjs`) y un párrafo más en la descripción. Se envía a revisión cuando Google apruebe la 1.0.42
+  (enviarla antes reinicia esa revisión).
 - **Falta**: que Google apruebe la versión; luego, 12 testers apuntados 14 días seguidos y pedir acceso a producción
   (paso 7).
 
