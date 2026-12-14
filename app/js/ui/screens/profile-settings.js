@@ -15,6 +15,7 @@ import { bindDjTaps } from '../dj-sheet.js';
 import { superHtml, wireSuper } from '../su-section.js';
 import { accountHtml, wireAccount } from '../account-section.js';
 import { reminderHtml, wireReminder } from '../reminder-section.js';
+import { rateHtml } from '../rate-section.js';
 import { wipeButtonHtml, wipeDialogHtml, wireWipe } from '../wipe-section.js';
 
 const GOAL_NAMES = { 50: 'Tranquila', 100: 'Constante', 200: 'Intensa' };
@@ -49,6 +50,7 @@ export function settingsHtml(ctx) {
       ${superHtml()}
       <button type="button" class="settings-credits" data-action="how" aria-haspopup="dialog">Cómo se juega</button>
       <button type="button" class="settings-credits" data-action="about">Acerca de Sfumato</button>
+      ${rateHtml()}
       <button type="button" class="settings-credits" data-action="credits">Fuentes y créditos</button>
       ${wipeButtonHtml()}
       ${wipeDialogHtml()}

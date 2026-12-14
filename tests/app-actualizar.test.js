@@ -28,3 +28,18 @@ test('la app registra el plugin AppUpdate y lleva la librería de Play', () => {
   const boot = readFileSync(new URL('../app/js/native/boot.js', import.meta.url), 'utf8');
   assert.match(boot, /startUpdateCheck\(\)/);
 });
+
+test('«atrás» en la portada: el primero avisa y el segundo, seguido, sale', async () => {
+  const { exitStep, EXIT_WINDOW_MS, EXIT_HINT } = await import('../app/js/native/back-button.js');
+  assert.equal(exitStep(null, 10_000), 'warn');
+  assert.equal(exitStep(10_000, 10_000 + EXIT_WINDOW_MS - 1), 'exit');
+  assert.equal(exitStep(10_000, 10_000 + EXIT_WINDOW_MS), 'warn');
+  assert.doesNotMatch(EXIT_HINT, /ayer|mañana/i);
+});
+
+test('«Valorar Sfumato» solo en la app y lleva a su ficha de Play', async () => {
+  const { rateHtml, PLAY_URL } = await import('../app/js/ui/rate-section.js');
+  assert.equal(rateHtml(false), '');
+  assert.match(rateHtml(true), new RegExp(PLAY_URL.replace(/[.?]/g, '\\$&')));
+  assert.match(PLAY_URL, /id=com\.dibulios\.sfumato$/);
+});
