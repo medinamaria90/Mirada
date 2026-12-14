@@ -27,7 +27,7 @@ Si cambia el dominio: además de estos tres campos, la app pide las imágenes gr
 
 > Reconoce a Velázquez, Vermeer o Monet de un vistazo. Jugando, cada día.
 
-**Descripción completa** (1706 de 4.000; se copia tal cual):
+**Descripción completa** (rehecha el 14/12 tras el informe de Testers Community; se copia tal cual):
 
 ```text
 ¿Sabrías distinguir un Velázquez de un Zurbarán? ¿Un Monet de un Renoir? Sfumato te enseña a mirar pintura como se aprende un idioma: poco a poco, jugando, y con una historia fascinante detrás de cada cuadro.
@@ -45,6 +45,9 @@ Un poco cada día
 
 Tu colección
 Cada cuadro que reconoces entra en tu colección, ordenada por épocas y pintores. Ábrelo a pantalla completa y usa la lupa para ver la pincelada de cerca.
+
+Para entender lo que ves en un museo
+Si alguna vez has recorrido el Prado, el Louvre o los Uffizi sin saber muy bien qué mirar, Sfumato es para ti. No hace falta saber nada de arte: empiezas con Giotto y Leonardo, llegas hasta Van Gogh y, por el camino, aprendes historia del arte casi sin darte cuenta.
 
 Siete siglos de pintura
 Más de 1.400 cuadros y más de 170 pintores. Los españoles, de El Greco a Sorolla pasando por Velázquez, Murillo y Goya, aparecen en su época junto a sus contemporáneos. Cada época tiene su propia música, compuesta para la app.
