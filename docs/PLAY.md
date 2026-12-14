@@ -28,6 +28,10 @@ dentro del paquete (no es una web envuelta ni una TWA), así que Play cuenta el 
   siguiente versión), músicas sin solaparse, temas de época alternos y dos opciones en el resultado. Para subir un AAB
   desde Chrome se sirvió un momento en `app/play/` de la web y se quitó después (con él, `app/` pasa de 80 MB y falla la
   APK de prueba).
+- **14/12/2026**: versión 42 (1.0.42) enviada a revisión en la prueba cerrada, por el informe de Testers Community:
+  «atrás» en la portada pide un segundo toque, enlace «Valorar Sfumato en Google Play» en Ajustes y el arreglo de la
+  música en segundo plano (no entró en la 1.0.38). Antes de construir un AAB, comprobar que no queda nada fusionado
+  después.
 - **Falta**: que Google apruebe la versión; luego, 12 testers apuntados 14 días seguidos y pedir acceso a producción
   (paso 7).
 
