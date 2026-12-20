@@ -30,8 +30,8 @@ Si cambia el dominio: además de estos tres campos, la app pide las imágenes gr
 **Icono de la ficha** (20/12/2026, elegido por María): la cara de *El nacimiento de Venus* de Botticelli
 (`docs/play/graficos/icono-512.png`, recorte de la HD `w151047`). El icono del móvil sigue siendo el arco de la marca.
 
-**Capturas** (20/12/2026): las 8 de `docs/play/graficos/rotuladas/`, en ese orden (historia de Vermeer, celebración,
-camino, ronda, cuadro del día, cómo reconocer, colección, ficha del pintor). Se rehacen con `tools/play_graficos.mjs` y
+**Capturas** (20/12/2026): las 8 de `docs/play/graficos/rotuladas/`, en ese orden (historia de Vermeer, celebración con Velázquez,
+camino, ronda, cuadro del día, cómo reconocer a Caravaggio, colección, ficha de Tiziano: un pintor distinto en cada una, como pidió María). Se rehacen con `tools/play_graficos.mjs` y
 `tools/play_rotulos.mjs`.
 
 **Descripción completa** (rehecha el 20/12; se copia tal cual):
