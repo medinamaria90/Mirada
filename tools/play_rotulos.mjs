@@ -10,15 +10,16 @@ const PLAYWRIGHT_PATH = process.env.MIRADA_PLAYWRIGHT || '/opt/node22/lib/node_m
 const { chromium } = require(PLAYWRIGHT_PATH);
 
 const root = new URL('../', import.meta.url);
-const src = new URL('docs/play/graficos/', root);
+const src = process.env.MIRADA_PLAY_SRC ? new URL(`file://${process.env.MIRADA_PLAY_SRC}/`) : new URL('docs/play/graficos/', root);
 const out = new URL('docs/play/graficos/rotuladas/', root);
 mkdirSync(out, { recursive: true });
 
 // Orden de la ficha y frase de cada captura.
 export const ROTULOS = [
+  ['captura-3-historia', 'Detrás de cada cuadro, una historia'],
+  ['captura-8-celebracion', 'Celebra cada gran pintor que dominas'],
   ['captura-1-camino', 'Recorre la historia de la pintura, pintor a pintor'],
   ['captura-2-ronda', 'Adivina quién pintó cada cuadro'],
-  ['captura-3-historia', 'Detrás de cada cuadro, una historia'],
   ['captura-7-cuadro-del-dia', 'Cada día, un detalle para adivinar'],
   ['captura-4-como-reconocer', 'Aprende en qué fijarte para reconocerlos'],
   ['captura-6-coleccion', 'Cada cuadro que reconoces, a tu colección'],
@@ -37,7 +38,7 @@ const page = (img, text) => `<!doctype html><html><head><meta charset="utf-8">
 </style></head><body><h1>${text}</h1><div class="phone"><img src="${img}"></div></body></html>`;
 
 const tmp = new URL('.rotulo.html', out);
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.MIRADA_CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const tab = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
 for (const [i, [name, text]] of ROTULOS.entries()) {
   writeFileSync(tmp, page(new URL(`${name}.png`, src).href, text)); // desde file:// para poder cargar archivos locales
