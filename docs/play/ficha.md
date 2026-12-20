@@ -19,41 +19,63 @@ Si cambia el dominio: además de estos tres campos, la app pide las imágenes gr
 
 ## Ficha de Play Store
 
-**Nombre de la app** (29 de 30):
+**Nombre de la app** (30 de 30; cambiado el 20/12/2026 por decisión de María: el nombre de la ficha no tiene por qué ser el de dentro de la app, que sigue siendo «Sfumato»):
 
-> Sfumato: aprende a mirar arte
+> Aprende historia de la pintura
 
-**Descripción breve** (71 de 80):
+**Descripción breve** (76 de 80):
 
-> Reconoce a Velázquez, Vermeer o Monet de un vistazo. Jugando, cada día.
+> Sfumato: historia de la pintura de forma interactiva, de Leonardo a Van Gogh
 
-**Descripción completa** (rehecha el 14/12 tras el informe de Testers Community; se copia tal cual):
+**Icono de la ficha** (20/12/2026, elegido por María): la cara de *El nacimiento de Venus* de Botticelli
+(`docs/play/graficos/icono-512.png`, recorte de la HD `w151047`). El icono del móvil sigue siendo el arco de la marca.
+
+**Capturas** (20/12/2026): las 8 de `docs/play/graficos/rotuladas/`, en ese orden (historia de Vermeer, celebración,
+camino, ronda, cuadro del día, cómo reconocer, colección, ficha del pintor). Se rehacen con `tools/play_graficos.mjs` y
+`tools/play_rotulos.mjs`.
+
+**Descripción completa** (rehecha el 20/12; se copia tal cual):
 
 ```text
-¿Sabrías distinguir un Velázquez de un Zurbarán? ¿Un Monet de un Renoir? Sfumato te enseña a mirar pintura como se aprende un idioma: poco a poco, jugando, y con una historia fascinante detrás de cada cuadro.
+Sfumato te enseña la historia de la pintura de forma interactiva: jugando, un poco cada día y con una historia fascinante detrás de cada cuadro. ¿Sabrías distinguir un Velázquez de un Zurbarán? ¿Un Monet de un Renoir? En unas semanas, sí.
 
-Un camino de pintores
-Avanzas por un mapa que recorre la historia del arte, del Renacimiento a las vanguardias. Cada parada es un pintor: primero su historia en unas pocas tarjetas (quién era, por qué importa y la anécdota que no olvidarás) y luego una ronda de preguntas con sus cuadros, mezclados con los de quienes ya conoces.
+UN CAMINO POR SIETE SIGLOS DE PINTURA
+Avanzas por un mapa que recorre la historia del arte, del Renacimiento a las vanguardias: Leonardo, Botticelli, El Greco, Caravaggio, Velázquez, Rembrandt, Vermeer, Goya, Monet, Van Gogh, Klimt… Cada parada es un pintor y cada época tiene su propio paisaje.
 
-Aprender a mirar
-«¿Quién lo pintó?», «¿De qué época es?», «¿Cuál es de Goya?». Cada pintor trae sus pistas: en qué fijarte para reconocerlo y con quién no confundirlo. Los cuadros que fallas vuelven más adelante, hasta que se quedan.
+HISTORIAS QUE ENGANCHAN
+Antes de jugar, cada pintor se presenta en unas pocas tarjetas: quién era, por qué importa y la anécdota que no olvidarás. Como unas stories, pero de historia del arte.
 
-Un poco cada día
-• El Cuadro del día: un detalle de una obra y pocas pistas para adivinar de quién es.
-• Racha y meta diaria para coger el hábito, con un recordatorio opcional a la hora que elijas.
-• Rangos y medallas según avanzas, y niveles para profundizar en tus pintores favoritos.
+ADIVINA QUIÉN LO PINTÓ
+«¿Quién lo pintó?», «¿De qué época es?», «¿Cuál es de Goya?». Rondas cortas con cuadros de verdad, mezclados con los de los pintores que ya conoces. Los que fallas vuelven más adelante, hasta que se quedan.
 
-Tu colección
+APRENDE A MIRAR
+Cada pintor trae sus pistas: en qué fijarte para reconocerlo y con quién no confundirlo. Poco a poco empiezas a ver la luz de Vermeer, la pincelada de Van Gogh o el humo del sfumato de Leonardo.
+
+CELEBRA CADA MAESTRO
+Cuando dominas a un gran pintor, lo celebras con su sello de maestro. Sube de rango, gana medallas y desbloquea niveles para profundizar en tus favoritos, con historias nuevas en cada nivel.
+
+EL CUADRO DEL DÍA
+Cada día, un detalle de una obra y pocos intentos para adivinar de quién es. Rápido, adictivo y perfecto para el café.
+
+TU COLECCIÓN
 Cada cuadro que reconoces entra en tu colección, ordenada por épocas y pintores. Ábrelo a pantalla completa y usa la lupa para ver la pincelada de cerca.
 
-Para entender lo que ves en un museo
-Si alguna vez has recorrido el Prado, el Louvre o los Uffizi sin saber muy bien qué mirar, Sfumato es para ti. No hace falta saber nada de arte: empiezas con Giotto y Leonardo, llegas hasta Van Gogh y, por el camino, aprendes historia del arte casi sin darte cuenta.
+RAMAS PARA IR MÁS ALLÁ
+Además del camino principal, ramas para descubrir más: escuelas, épocas, el gótico o la estampa japonesa de Hokusai.
 
-Siete siglos de pintura
-Más de 1.400 cuadros y más de 170 pintores. Los españoles, de El Greco a Sorolla pasando por Velázquez, Murillo y Goya, aparecen en su época junto a sus contemporáneos. Cada época tiene su propia música, compuesta para la app.
+UN POCO CADA DÍA
+Racha y meta diaria para coger el hábito, con un recordatorio opcional a la hora que elijas. Cada época suena con su propia música, compuesta para la app.
 
-Sin anuncios y sin cuenta
-No hace falta registrarse: tu progreso se queda en tu móvil, y lo que ya has visto se puede ver sin conexión. Todas las obras son de dominio público; sus fuentes y créditos están dentro de la app.
+PARA ENTENDER LO QUE VES EN UN MUSEO
+Si alguna vez has recorrido el Prado, el Louvre o los Uffizi sin saber muy bien qué mirar, Sfumato es para ti. No hace falta saber nada de arte: empiezas con Botticelli y Leonardo y, casi sin darte cuenta, aprendes historia del arte.
+
+EN CIFRAS
+• Más de 170 pintores y casi 1.500 cuadros.
+• Once épocas y estilos, del gótico a las vanguardias.
+• Los grandes españoles, de El Greco a Sorolla pasando por Velázquez, Murillo y Goya, en su época junto a sus contemporáneos.
+
+SIN ANUNCIOS Y SIN CUENTA
+No hace falta registrarse: tu progreso se queda en tu móvil y lo que ya has visto funciona sin conexión. Todas las obras son de dominio público; sus fuentes y créditos están dentro de la app.
 ```
 
 **Notas de la versión** (primera prueba cerrada):
