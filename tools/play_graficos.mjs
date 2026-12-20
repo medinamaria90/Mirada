@@ -26,7 +26,8 @@ const NOON_MADRID = `${new Date().toISOString().slice(0, 10)}T11:30:00Z`; // el 
 const DONE_STEPS = 29;                                    // paradas del camino ya hechas (hasta Murillo, en el Barroco)
 const SETTLE_MS = 2500;
 const MAP_SCROLL_PX = 320;
-const STAR = 'vermeer';             // pintor de la historia, su ficha, «cómo reconocerlo» y la celebración: muy conocido
+// Un pintor muy conocido y distinto en cada captura, para que la ficha no parezca de uno solo.
+const STARS = { story: 'vermeer', match: 'velazquez', recall: 'caravaggio', page: 'tiziano' };
 // Cuadros que se reconocen al instante, para la captura de la ronda (las preguntas salen al azar: se repite hasta que sale uno).
 const ICONIC = new Set(['w12418', 'w128910', 'w151047', 'w549847', 'w208758', 'w185372', 'w219831', 'w167605', 'w2470123',
   'w969377', 'w1212937', 'w474338', 'w984058', 'w6402081', 'w1133420', 'w661378']);
@@ -137,7 +138,7 @@ for (let i = 0; i < ROUND_TRIES; i++) {
 }
 await shot(page, 'captura-2-ronda');
 
-await go(page, `pintor-${STAR}`, '.ap-name');
+await go(page, `pintor-${STARS.page}`, '.ap-name');
 await shot(page, 'captura-5-pintor');
 
 await go(page, 'coleccion', '.cx-card, .aw-grid, .collection');
@@ -146,19 +147,19 @@ await shot(page, 'captura-6-coleccion');
 await go(page, 'cuadro-del-dia', '.cdd-opt');
 await shot(page, 'captura-7-cuadro-del-dia');
 
-await go(page, `repasar-${STAR}`, '.recall');
+await go(page, `repasar-${STARS.recall}`, '.recall');
 await shot(page, 'captura-4-como-reconocer');
 
-await go(page, `historia-${STAR}-1`, '.story[open] .story-text');
+await go(page, `historia-${STARS.story}-1`, '.story[open] .story-text');
 await shot(page, 'captura-3-historia');
 
 // La celebración al dominar a un maestro (ui/match-moment.js), sobre su ficha, como sale al acabar su ronda.
-await go(page, `pintor-${STAR}`, '.ap-name');
+await go(page, `pintor-${STARS.match}`, '.ap-name');
 await page.evaluate(async (id) => {
   const [{ buildIndex: build }, { showMatchMoment }] = await Promise.all([import('./js/engine/catalog.js'), import('./js/ui/match-moment.js')]);
   const idx = build(await (await fetch('data/catalog.json')).json());
   showMatchMoment({ index: idx }, id);
-}, STAR);
+}, STARS.match);
 await page.waitForSelector('dialog.match .match-art img');
 await page.evaluate(() => document.querySelector('dialog.match .match-art img').decode().catch(() => {}));
 await shot(page, 'captura-8-celebracion');
