@@ -39,8 +39,10 @@ dentro del paquete (no es una web envuelta ni una TWA), así que Play cuenta el 
   reales, en lenguaje sencillo: proveedor de pruebas de pago sin nombrarlo, gente del entorno de María, y los cambios de
   la 1.0.38 y la 1.0.42. Google contesta en unos 7 días. Si la rechaza, Testers Community devuelve los 25 € o da 14 días
   más reenviándoles el correo del rechazo en 14 días (support@testerscommunity.com).
-- **Falta**: que Google apruebe la versión; luego, 12 testers apuntados 14 días seguidos y pedir acceso a producción
-  (paso 7).
+- **20/12/2026**: Google concede el acceso a producción. Versión de producción con la 1.0.49 (código 49), en todos los
+  países (los 177 de la prueba y el resto del mundo), lanzamiento completo, enviada a revisión ese mismo día. La
+  publicación gestionada está desactivada: en cuanto Google la apruebe, sale sola en Google Play.
+- **Falta**: que Google apruebe la versión de producción (suele tardar hasta 7 días).
 
 ## Lo que ya está
 
