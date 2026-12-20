@@ -11,6 +11,12 @@ const ALL_IDS = Array.from({ length: REMINDER_DAYS + 1 }, (_, i) => ({ id: REMIN
 const GRANTED = 'granted';
 const SYNC_DELAY_MS = 800; // agrupa los cambios seguidos del estado en una sola reprogramación
 
+// Avisos sin hora exacta: la app no declara el permiso de alarmas exactas (restringido en Google Play) y, si el plugin
+// las pidiera, abriría «Alarmas y recordatorios» con el interruptor bloqueado. El aviso llega en torno a la hora.
+export const toNotifications = (plan) => plan.map(({ id, at, body }) => ({
+  id, title: 'Sfumato', body, isExactNotification: false, schedule: { at: at.toISOString(), allowWhileIdle: true },
+}));
+
 export async function notificationsAllowed() {
   const res = await callNative('LocalNotifications', 'checkPermissions');
   return res?.display === GRANTED;
@@ -31,8 +37,7 @@ export async function syncReminder(state, now = new Date()) {
   if (!settings.reminder || !(await notificationsAllowed().catch(() => false))) return;
   const today = dayKey(now);
   const plan = reminderPlan({ now, time: settings.reminderTime, playedToday: progress.streak?.last === today, streak: visibleStreak(progress.streak || {}, today) });
-  const notifications = plan.map(({ id, at, body }) => ({ id, title: 'Sfumato', body, schedule: { at: at.toISOString(), allowWhileIdle: true } }));
-  await callNative('LocalNotifications', 'schedule', { notifications }).catch((err) => console.info('Sin recordatorio:', err?.message));
+  await callNative('LocalNotifications', 'schedule', { notifications: toNotifications(plan) }).catch((err) => console.info('Sin recordatorio:', err?.message));
 }
 
 // Lo que cambia los avisos: el recordatorio, su hora y el último día jugado.

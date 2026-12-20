@@ -8,6 +8,7 @@ import { hapticFor } from '../app/js/native/haptics.js';
 import { reminderPlan, reminderText, REMINDER_DAYS, REMINDER_ID_BASE } from '../app/js/native/reminder-plan.js';
 import { backAction } from '../app/js/native/back-button.js';
 import { reminderHtml } from '../app/js/ui/reminder-section.js';
+import { toNotifications } from '../app/js/native/reminder.js';
 import { cloudReady } from '../app/js/cloud/config.js';
 import { defaultState, migrate, normalizeReminderTime, DEFAULT_REMINDER_TIME } from '../app/js/state/schema.js';
 import { storyUrl, eraUrl } from '../app/js/ui/story-share.js';
@@ -69,6 +70,12 @@ test('la hora del recordatorio se normaliza y el estado guardado lo recibe apaga
   const out = migrate(old);
   assert.equal(out.settings.reminder, false);
   assert.equal(out.settings.reminderTime, DEFAULT_REMINDER_TIME);
+});
+
+test('recordatorio: los avisos no piden alarmas exactas (sin permiso, Android abriría un ajuste bloqueado)', () => {
+  const [n] = toNotifications(reminderPlan({ now: new Date(2026, 10, 30, 10, 0), time: '20:30', streak: 2 }));
+  assert.equal(n.isExactNotification, false);
+  assert.equal(n.schedule.allowWhileIdle, true);
 });
 
 test('Ajustes: el recordatorio solo aparece en la app, con su hora, y sin textos de ayuda', () => {
