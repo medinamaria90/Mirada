@@ -41,8 +41,9 @@ dentro del paquete (no es una web envuelta ni una TWA), así que Play cuenta el 
   más reenviándoles el correo del rechazo en 14 días (support@testerscommunity.com).
 - **20/12/2026**: Google concede el acceso a producción. Versión de producción con la 1.0.49 (código 49), en todos los
   países (los 177 de la prueba y el resto del mundo), lanzamiento completo, enviada a revisión ese mismo día. La
-  publicación gestionada está desactivada: en cuanto Google la apruebe, sale sola en Google Play.
-- **Falta**: que Google apruebe la versión de producción (suele tardar hasta 7 días).
+  publicación gestionada está desactivada: Google la aprobó en minutos y quedó **publicada en Google Play el 20/12 a las
+  22:20** (178 países, 100 %). Notas de la versión: «El recordatorio de la racha ya se activa sin problemas en Ajustes.
+  También hemos pulido la música, el camino principal y pequeños detalles.»
 
 ## Lo que ya está
 
