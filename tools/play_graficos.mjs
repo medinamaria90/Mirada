@@ -26,7 +26,11 @@ const NOON_MADRID = `${new Date().toISOString().slice(0, 10)}T11:30:00Z`; // el 
 const DONE_STEPS = 29;                                    // paradas del camino ya hechas (hasta Murillo, en el Barroco)
 const SETTLE_MS = 2500;
 const MAP_SCROLL_PX = 320;
-
+const STAR = 'vermeer';             // pintor de la historia, su ficha, «cómo reconocerlo» y la celebración: muy conocido
+// Cuadros que se reconocen al instante, para la captura de la ronda (las preguntas salen al azar: se repite hasta que sale uno).
+const ICONIC = new Set(['w12418', 'w128910', 'w151047', 'w549847', 'w208758', 'w185372', 'w219831', 'w167605', 'w2470123',
+  'w969377', 'w1212937', 'w474338', 'w984058', 'w6402081', 'w1133420', 'w661378']);
+const ROUND_TRIES = 24;
 const daysBack = (n) => { const d = new Date(NOON_MADRID); d.setUTCDate(d.getUTCDate() - n); return madridDayKey(d); };
 const TODAY = daysBack(0);
 
@@ -116,20 +120,24 @@ await page.evaluate((dy) => {
 }, MAP_SCROLL_PX);
 await shot(page, 'captura-1-camino');
 
-// Repaso de la época: a veces abre antes su tarjeta («Cuándo y dónde»); luego, las preguntas con un cuadro.
-const era = index.artist(painter).movementId;
-await go(page, `repaso-${era}`, '.lesson');
-await page.waitForTimeout(SETTLE_MS);
-const toQuestions = page.locator('[data-deck]:visible', { hasText: 'Ir a las preguntas' });
-if (await toQuestions.count()) {
-  await shot(page, 'captura-extra-epoca');
-  await toQuestions.first().click();
+// Repaso de una época: a veces abre antes su tarjeta («Cuándo y dónde»); luego, las preguntas con un cuadro. Se repite,
+// pasando por las épocas ya hechas, hasta que la pregunta lleva un cuadro de ICONIC.
+const eras = [...new Set(known.map((s) => s.movementId))];
+for (let i = 0; i < ROUND_TRIES; i++) {
+  const era = eras[i % eras.length];
+  await go(page, 'inicio', '.path');
+  await go(page, `repaso-${era}`, '.lesson');
+  await page.waitForTimeout(SETTLE_MS);
+  const toQuestions = page.locator('[data-deck]:visible', { hasText: 'Ir a las preguntas' });
+  if (await toQuestions.count()) await toQuestions.first().click();
+  await page.waitForSelector('.lesson-stage .option');
+  await page.waitForSelector('.lesson-stage .art.is-loaded', { timeout: 15000 }).catch(() => {});
+  const shown = await page.locator('.lesson-stage .art[data-art]').first().getAttribute('data-art').catch(() => null);
+  if (ICONIC.has(shown)) break;
 }
-await page.waitForSelector('.lesson-stage .option');
-await page.waitForSelector('.lesson-stage .art.is-loaded', { timeout: 15000 }).catch(() => {});
 await shot(page, 'captura-2-ronda');
 
-await go(page, `pintor-${painter}`, '.ap-name');
+await go(page, `pintor-${STAR}`, '.ap-name');
 await shot(page, 'captura-5-pintor');
 
 await go(page, 'coleccion', '.cx-card, .aw-grid, .collection');
@@ -138,11 +146,22 @@ await shot(page, 'captura-6-coleccion');
 await go(page, 'cuadro-del-dia', '.cdd-opt');
 await shot(page, 'captura-7-cuadro-del-dia');
 
-await go(page, `repasar-${painter}`, '.recall');
+await go(page, `repasar-${STAR}`, '.recall');
 await shot(page, 'captura-4-como-reconocer');
 
-await go(page, `historia-${painter}-1`, '.story[open] .story-text');
+await go(page, `historia-${STAR}-1`, '.story[open] .story-text');
 await shot(page, 'captura-3-historia');
+
+// La celebración al dominar a un maestro (ui/match-moment.js), sobre su ficha, como sale al acabar su ronda.
+await go(page, `pintor-${STAR}`, '.ap-name');
+await page.evaluate(async (id) => {
+  const [{ buildIndex: build }, { showMatchMoment }] = await Promise.all([import('./js/engine/catalog.js'), import('./js/ui/match-moment.js')]);
+  const idx = build(await (await fetch('data/catalog.json')).json());
+  showMatchMoment({ index: idx }, id);
+}, STAR);
+await page.waitForSelector('dialog.match .match-art img');
+await page.evaluate(() => document.querySelector('dialog.match .match-art img').decode().catch(() => {}));
+await shot(page, 'captura-8-celebracion');
 
 console.log('siguiente parada:', next?.id, '· pintor de la ficha:', painter);
 
